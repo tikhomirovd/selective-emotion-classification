@@ -1,0 +1,26 @@
+{
+  "seed": 44,
+  "temperature": 1.2675470115657015,
+  "config": {
+    "classifier_model": "roberta-base",
+    "classifier_max_length": 256,
+    "confidence_method": "margin",
+    "confidence_threshold": 0.7206151785111136,
+    "verifier_type": null,
+    "use_temperature_scaling": true
+  },
+  "val_fitness": {
+    "macro_f1_accepted": 0.856831368401929,
+    "coverage_at_5pct_risk": 0.22594913380022116,
+    "avg_cost": 1.1,
+    "scalar": 0.4742004243410308
+  },
+  "test_fitness": {
+    "macro_f1_all": 0.6186609908612031,
+    "macro_f1_accepted": 0.8303694732689452,
+    "coverage_at_5pct_risk": 0.22627602727105214,
+    "coverage_at_10pct_risk": 0.37663534180947117,
+    "avg_cost": 1.1,
+    "verifier_call_rate": 0.6578220011055832
+  }
+}

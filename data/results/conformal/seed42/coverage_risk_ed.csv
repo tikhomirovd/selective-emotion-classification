@@ -1,0 +1,7 @@
+method,alpha,empirical_coverage,empirical_risk,f1_accepted,acceptance_rate,avg_set_size,p_singleton,p_empty
+marginal,0.05,0.9634,0.0366,0.1358,0.0126,4.831,0.0126,0.0
+class_conditional,0.05,0.987,0.013,0.1224,0.0016,5.624,0.0016,0.0
+marginal,0.1,0.9186,0.0814,0.2752,0.0633,3.701,0.0633,0.0
+class_conditional,0.1,0.9453,0.0547,0.1352,0.0622,4.683,0.0622,0.0
+marginal,0.2,0.8222,0.1778,0.5186,0.251,2.329,0.251,0.0
+class_conditional,0.2,0.8505,0.1495,0.209,0.142,3.258,0.142,0.0

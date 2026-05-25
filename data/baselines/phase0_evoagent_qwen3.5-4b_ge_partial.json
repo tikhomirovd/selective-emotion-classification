@@ -1,0 +1,17 @@
+{
+  "system": "EvoAgent (ind=2, qwen3.5:4b)",
+  "dataset": "goemotions",
+  "n_samples": 5427,
+  "n_completed": 450,
+  "is_partial": true,
+  "macro_f1": 0.2394,
+  "accuracy": 0.2978,
+  "avg_llm_calls_per_sample": 9.0,
+  "cost_overhead_vs_baseline": 9.0,
+  "avg_time_per_sample_s": 137.84,
+  "wall_time_s": 62030.0,
+  "baseline_macro_f1": 0.6224,
+  "baseline_accuracy": 0.6853,
+  "delta_f1_vs_baseline": -0.383,
+  "implementation_barriers": []
+}

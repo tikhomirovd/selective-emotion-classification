@@ -1,0 +1,115 @@
+{
+  "per_seed": [
+    {
+      "seed": 42,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/best_automaslite_config.json",
+      "config_method": "margin",
+      "config_theta": 0.8629,
+      "T": null,
+      "macro_f1_all": 0.6227,
+      "macro_f1_accepted": 0.8258,
+      "coverage_at_5pct_risk": 0.2226,
+      "coverage_at_10pct_risk": NaN,
+      "avg_cost": 1.1,
+      "verifier_call_rate": 0.6672
+    },
+    {
+      "seed": 43,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/multiseed/seed43/best_automaslite_config.json",
+      "config_method": "max_prob",
+      "config_theta": 0.9,
+      "T": 1.2771,
+      "macro_f1_all": 0.6278,
+      "macro_f1_accepted": 0.8265,
+      "coverage_at_5pct_risk": 0.2301,
+      "coverage_at_10pct_risk": 0.3774,
+      "avg_cost": 1.1,
+      "verifier_call_rate": 0.6475
+    },
+    {
+      "seed": 44,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/multiseed/seed44/best_automaslite_config.json",
+      "config_method": "margin",
+      "config_theta": 0.7206,
+      "T": 1.2675,
+      "macro_f1_all": 0.6187,
+      "macro_f1_accepted": 0.8304,
+      "coverage_at_5pct_risk": 0.2263,
+      "coverage_at_10pct_risk": 0.3766,
+      "avg_cost": 1.1,
+      "verifier_call_rate": 0.6578
+    }
+  ],
+  "summary": [
+    {
+      "metric": "macro_f1_all",
+      "n_seeds": 3,
+      "mean": 0.6231,
+      "std": 0.0046,
+      "min": 0.6187,
+      "max": 0.6278
+    },
+    {
+      "metric": "macro_f1_accepted",
+      "n_seeds": 3,
+      "mean": 0.8276,
+      "std": 0.0025,
+      "min": 0.8258,
+      "max": 0.8304
+    },
+    {
+      "metric": "coverage_at_5pct_risk",
+      "n_seeds": 3,
+      "mean": 0.2263,
+      "std": 0.0038,
+      "min": 0.2226,
+      "max": 0.2301
+    },
+    {
+      "metric": "coverage_at_10pct_risk",
+      "n_seeds": 3,
+      "mean": NaN,
+      "std": NaN,
+      "min": NaN,
+      "max": NaN
+    },
+    {
+      "metric": "avg_cost",
+      "n_seeds": 3,
+      "mean": 1.1,
+      "std": 0.0,
+      "min": 1.1,
+      "max": 1.1
+    },
+    {
+      "metric": "verifier_call_rate",
+      "n_seeds": 3,
+      "mean": 0.6575,
+      "std": 0.0099,
+      "min": 0.6475,
+      "max": 0.6672
+    }
+  ],
+  "paired_acceptance": [
+    {
+      "seed": 43,
+      "n_accepted": 1913,
+      "n_total": 5427,
+      "acc_on_accepted": 0.9054,
+      "acc_overall": 0.6961,
+      "acc_diff_accepted_vs_all": 0.2092,
+      "ci95_lo": 0.1956,
+      "ci95_hi": 0.2223
+    },
+    {
+      "seed": 44,
+      "n_accepted": 1857,
+      "n_total": 5427,
+      "acc_on_accepted": 0.9133,
+      "acc_overall": 0.6967,
+      "acc_diff_accepted_vs_all": 0.2166,
+      "ci95_lo": 0.2037,
+      "ci95_hi": 0.2284
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "system": "AutoAgents (observer, qwen3.5:4b)",
+  "dataset": "goemotions",
+  "n_samples": 5427,
+  "n_completed": 1450,
+  "is_partial": true,
+  "macro_f1": 0.3764,
+  "accuracy": 0.4359,
+  "avg_llm_calls_per_sample": 5.0,
+  "cost_overhead_vs_baseline": 5.0,
+  "avg_time_per_sample_s": 45.91,
+  "wall_time_s": 66569.4,
+  "baseline_macro_f1": 0.6224,
+  "baseline_accuracy": 0.6853,
+  "delta_f1_vs_baseline": -0.246,
+  "implementation_barriers": []
+}

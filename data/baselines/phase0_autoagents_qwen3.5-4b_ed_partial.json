@@ -1,0 +1,17 @@
+{
+  "system": "AutoAgents (observer, qwen3.5:4b)",
+  "dataset": "empathetic_dialogues",
+  "n_samples": 2542,
+  "n_completed": 1450,
+  "is_partial": true,
+  "macro_f1": 0.5269,
+  "accuracy": 0.5834,
+  "avg_llm_calls_per_sample": 5.0,
+  "cost_overhead_vs_baseline": 5.0,
+  "avg_time_per_sample_s": 45.91,
+  "wall_time_s": 66566.4,
+  "baseline_macro_f1": 0.4835,
+  "baseline_accuracy": 0.5653,
+  "delta_f1_vs_baseline": 0.0434,
+  "implementation_barriers": []
+}

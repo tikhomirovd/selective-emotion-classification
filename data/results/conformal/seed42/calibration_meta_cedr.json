@@ -1,0 +1,76 @@
+{
+  "dataset": "cedr",
+  "checkpoint": "experiments/single_model_xlmr_ge_cedr",
+  "n_calib": 400,
+  "n_test": 748,
+  "temperature": 1.243552662463816,
+  "seed": 42,
+  "alphas": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "methods": [
+    {
+      "method": "marginal",
+      "alpha": 0.05,
+      "q_hat": 0.9416322708129883,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.05,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.9947850704193115,
+        0.9416322708129883,
+        0.9534895420074463,
+        0.8114496469497681,
+        0.8952771425247192,
+        0.99298495054245,
+        0.9416322708129883
+      ]
+    },
+    {
+      "method": "marginal",
+      "alpha": 0.1,
+      "q_hat": 0.8085688352584839,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.1,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.9858589172363281,
+        0.8085688352584839,
+        0.895426869392395,
+        0.5718525648117065,
+        0.5756410360336304,
+        0.9686453938484192,
+        0.8085688352584839
+      ]
+    },
+    {
+      "method": "marginal",
+      "alpha": 0.2,
+      "q_hat": 0.3312487006187439,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.2,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.9508979320526123,
+        0.3312487006187439,
+        0.30598223209381104,
+        0.19159138202667236,
+        0.20874619483947754,
+        0.47149765491485596,
+        0.3312487006187439
+      ]
+    }
+  ],
+  "hoeffding_bound_95pct": 0.06790507578703098
+}

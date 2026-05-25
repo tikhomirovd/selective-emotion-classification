@@ -1,0 +1,7 @@
+{"ratios": [
+  {"cost_ratio": 2, "llm_share_on_pareto": 0.1333},
+  {"cost_ratio": 5, "llm_share_on_pareto": 0.0},
+  {"cost_ratio": 10, "llm_share_on_pareto": 0.0},
+  {"cost_ratio": 20, "llm_share_on_pareto": 0.0},
+  {"cost_ratio": 50, "llm_share_on_pareto": 0.0}
+]}

@@ -1,0 +1,100 @@
+{
+  "by_dataset": {
+    "goemotions": {
+      "evoagent": {
+        "system": "EvoAgent (ind=2, Qwen2.5:3b)",
+        "dataset": "goemotions",
+        "n_samples": 100,
+        "macro_f1": 0.2352,
+        "accuracy": 0.37,
+        "avg_llm_calls_per_sample": 9.0,
+        "cost_overhead_vs_baseline": 9.0,
+        "avg_time_per_sample_s": 19.29,
+        "baseline_macro_f1": 0.6181,
+        "baseline_accuracy": 0.6958,
+        "delta_f1_vs_baseline": -0.3829,
+        "implementation_barriers": [
+          "Requires openai==1.14.1 but uses old 0.x API (ChatCompletion.create) — version conflict",
+          "Hard-coded benchmarks: logic puzzles, TravelPlanner, ScienceWorld — no classification mode",
+          "No dataset loading interface; each sample requires manual integration",
+          "Local endpoint hardcoded to localhost:8701 (not Ollama's 11434)",
+          "Langchain 0.0.231 required — deprecated API, incompatible with modern langchain",
+          "Evaluation loop assumes free-form text output, not categorical labels"
+        ],
+        "evoagent_iterations": 2,
+        "expected_calls_per_sample": 9,
+        "note": "Preliminary: n=100 samples (subset). Run with n_samples=None for full dataset."
+      },
+      "autoagents": {
+        "system": "AutoAgents (observer, Qwen2.5:3b)",
+        "dataset": "goemotions",
+        "n_samples": 100,
+        "macro_f1": 0.4411,
+        "accuracy": 0.41,
+        "avg_llm_calls_per_sample": 5.0,
+        "cost_overhead_vs_baseline": 5.0,
+        "avg_time_per_sample_s": 10.38,
+        "baseline_macro_f1": 0.6181,
+        "baseline_accuracy": 0.6958,
+        "delta_f1_vs_baseline": -0.177,
+        "implementation_barriers": [
+          "Requires openai==0.27.2 (incompatible with modern openai>=1.0 API)",
+          "Requires SERPAPI_KEY for web search functionality (core dependency)",
+          "Django-based web application — no batch classification API",
+          "GPT-4 assumed as default model; no local LLM support in config",
+          "No dataset loading — designed for open-ended text queries via --idea flag",
+          "Observer generates roles for each query dynamically → uncontrolled #agents"
+        ],
+        "note": "Preliminary: n=100 samples (subset). Run with n_samples=None for full dataset."
+      }
+    },
+    "empathetic_dialogues": {
+      "evoagent": {
+        "system": "EvoAgent (ind=2, Qwen2.5:3b)",
+        "dataset": "empathetic_dialogues",
+        "n_samples": 100,
+        "macro_f1": 0.4731,
+        "accuracy": 0.68,
+        "avg_llm_calls_per_sample": 9.0,
+        "cost_overhead_vs_baseline": 9.0,
+        "avg_time_per_sample_s": 20.0,
+        "baseline_macro_f1": 0.4782,
+        "baseline_accuracy": 0.5555,
+        "delta_f1_vs_baseline": -0.0051,
+        "implementation_barriers": [
+          "Requires openai==1.14.1 but uses old 0.x API (ChatCompletion.create) — version conflict",
+          "Hard-coded benchmarks: logic puzzles, TravelPlanner, ScienceWorld — no classification mode",
+          "No dataset loading interface; each sample requires manual integration",
+          "Local endpoint hardcoded to localhost:8701 (not Ollama's 11434)",
+          "Langchain 0.0.231 required — deprecated API, incompatible with modern langchain",
+          "Evaluation loop assumes free-form text output, not categorical labels"
+        ],
+        "evoagent_iterations": 2,
+        "expected_calls_per_sample": 9,
+        "note": "Preliminary: n=100 samples (subset). Run with n_samples=None for full dataset."
+      },
+      "autoagents": {
+        "system": "AutoAgents (observer, Qwen2.5:3b)",
+        "dataset": "empathetic_dialogues",
+        "n_samples": 100,
+        "macro_f1": 0.3609,
+        "accuracy": 0.52,
+        "avg_llm_calls_per_sample": 5.0,
+        "cost_overhead_vs_baseline": 5.0,
+        "avg_time_per_sample_s": 10.76,
+        "baseline_macro_f1": 0.4782,
+        "baseline_accuracy": 0.5555,
+        "delta_f1_vs_baseline": -0.1173,
+        "implementation_barriers": [
+          "Requires openai==0.27.2 (incompatible with modern openai>=1.0 API)",
+          "Requires SERPAPI_KEY for web search functionality (core dependency)",
+          "Django-based web application — no batch classification API",
+          "GPT-4 assumed as default model; no local LLM support in config",
+          "No dataset loading — designed for open-ended text queries via --idea flag",
+          "Observer generates roles for each query dynamically → uncontrolled #agents"
+        ],
+        "note": "Preliminary: n=100 samples (subset). Run with n_samples=None for full dataset."
+      }
+    }
+  }
+}

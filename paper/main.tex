@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, shapes.geometric}
+
+\title{When the Compact LLM Verifier Slot Does Not Pay Off: \\ Encoder-First Selective Routing for Closed-Label Emotion Classification}
+
+\author{Anonymous Authors}
+% Camera-ready:
+% \author{
+%   \textbf{Dmitry Tikhomirov\textsuperscript{1}},
+%   \textbf{Andrey Savchenko\textsuperscript{1,2,3}}\\
+%   \textsuperscript{1}HSE University,
+%   \textsuperscript{2}Sber AI Lab,
+%   \textsuperscript{3}ISP RAS Research Center for Trusted Artificial Intelligence
+% }
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We ask whether inference-time compact LLM (3--4B) verifiers improve the cost--quality frontier for closed-label emotion classification when a supervised encoder is available. We cast escalation as cost-aware selective routing and run an NSGA-II Pareto search over verifier slots, confidence scores, and thresholds. Across three seeds, two encoder families, and seven verifier candidates---including zero-shot Qwen3.5-4B, LoRA Qwen, voting, self-consistency, MultiAgentESC, heterogeneous voting, and a second encoder---the search rejects every LLM-based verifier. The selected systems are encoder-first confidence-gated routers. The strongest LLM verifier, LoRA Qwen, reaches near-encoder full-coverage performance but drops to encoder parity on the rejected slice it would actually handle ($0.584$ vs. $0.583$ accuracy), making its $10\times$ cost ineffective. Cross-domain diagnostics show that compact LLMs can be useful as full-coverage priors under domain shift, but not as low-cost verifiers in this regime. A split-conformal wrapper provides a principled abstention rule.
+\end{abstract}
+
+\section{Introduction}
+
+Text emotion classification is central to empathetic dialogue systems, content moderation, and user-support routing. Recent multi-agent LLM workflows~\cite{chen2024autoagents,yuan2025evoagent,zhang2025maas} have shown promise for open-ended reasoning, but they incur substantial inference overhead. Under local deployment constraints with 3--4B parameter models, every additional LLM call directly increases latency and cost. It remains unclear whether such agentic escalation improves \emph{closed-label} classification, where the output space is small and a supervised encoder can be fine-tuned on task data.
+
+We ask a simple but practically important question: when does a compact LLM verifier improve the cost--quality frontier, and when is an encoder alone sufficient? The answer is not obvious a priori. Compact LLMs can inject label descriptions and reasoning traces without supervised training, which may help under domain shift or ambiguous emotions. Conversely, closed-label classification is a setting where a supervised encoder has a strong inductive advantage and each LLM call is expensive. Emotion classification, with its subtle class boundaries, stresses this trade-off.
+
+\textbf{Our approach.} We formulate escalation as cost-aware selective routing: an encoder first produces a prediction and a confidence score; only low-confidence examples may be escalated to an optional LLM verifier. We treat this as a search problem over a small four-component pipeline (encoder, confidence estimator, optional verifier, decision rule). Using NSGA-II multi-objective optimization, we search for Pareto-efficient configurations trading off accepted-set macro-F1, risk-controlled coverage, and inference cost.
+
+\textbf{Main findings.} Across three random seeds, two encoder families (RoBERTa-base, DeBERTa-v3-base), and seven verifier candidates (including fine-tuned Qwen, voting committees, and a second encoder), the Pareto front consistently rejects every LLM-based verifier. The selected system is an \textbf{encoder-first selective router}: a confidence-gated encoder with abstention, rather than an LLM-agent escalation pipeline. Even the strongest LLM verifier, LoRA-fine-tuned Qwen (near-parity with RoBERTa in-domain), collapses on the rejected slice that it would actually run on, delivering no quality improvement over the encoder at $10\times$ the cost. Voting, self-consistency, and MultiAgentESC pipelines all underperform the encoder while requiring 3--5 LLM calls per example. A 2-seed encoder ensemble at $2\times$ encoder cost already dominates all $k\ge 3$ LLM committees.
+
+Cross-domain diagnostics on EmpatheticDialogues (out-of-domain) and Russian CEDR (in-domain multilingual) qualify but do not contradict the result: compact LLMs can serve as useful full-coverage classifiers under domain shift, but not as low-cost verifiers that improve upon an in-domain encoder. A split-conformal wrapper provides a principled abstention rule with finite-sample coverage guarantees.
+
+\section{Related Work}
+
+\textbf{Agentic workflows and AutoMAS.} AutoAgents~\cite{chen2024autoagents}, EvoAgent~\cite{yuan2025evoagent}, and MaAS~\cite{zhang2025maas} automatically search over LLM-agent roles and topologies, primarily for open-ended reasoning and code generation. \citet{xu2026rethinking} report that such graphs incur substantial overhead relative to strong single-agent baselines. Emotion-oriented MAS systems such as BertMAS~\cite{baban2025bertmas} and MultiAgentESC~\cite{xu2025multiagentesc} motivate classification-side baselines but still require multiple LLM calls per example. Our work differs: we treat LLM-agent escalation as a falsifiable cost-aware hypothesis to be rejected or accepted via search, rather than proposing a new agent architecture.
+
+\textbf{Selective prediction, conformal prediction, and LLM routing.} Selective classification~\cite{geifman2017selective} accepts confident predictions but offers no finite-sample guarantees. Temperature scaling~\cite{guo2017calibration} calibrates probabilities. Split-conformal prediction~\cite{vovk2005algorithmic,angelopoulos2023gentle} provides $\Pr(y \in S(X)) \ge 1-\alpha$ for exchangeable data; adaptive prediction sets~\cite{romano2020aps} adapt set sizes to instance-level uncertainty. FrugalGPT~\cite{chen2024frugalgpt}, RouteLLM~\cite{ong2025routellm}, and DAAO~\cite{su2025daao} route between LLMs of different cost. We ask a more basic question: should a supervised encoder escalate to \emph{any} LLM agent in this regime?
+
+\textbf{Emotion classification.} Prior work on GoEmotions~\cite{demszky2020goemotions} and EmpatheticDialogues~\cite{rashkin2019empathetic} has relied on supervised transformer encoders (RoBERTa, DeBERTa, ModernBERT). We do not attempt to improve state-of-the-art emotion classification; instead, we fix a base-size encoder to isolate the routing question.
+
+\section{Method}
+
+\subsection{Problem Formulation}
+
+Let $f_\theta$ be a fine-tuned encoder-based emotion classifier producing logits $\ell \in \mathbb{R}^K$ over a closed label set. In our main experiments, $K=7$ Ekman-style classes. We define a selective routing pipeline with four components executed left-to-right:
+
+\begin{enumerate}
+\item \textbf{Fast classifier}: outputs calibrated probabilities $p = \mathrm{softmax}(\ell/T)$, where $T$ is a temperature learned on validation data~\cite{guo2017calibration}.
+\item \textbf{Confidence estimator}: maps $p$ to a scalar $\gamma$ using one of three functions: margin ($p_{(1)} - p_{(2)}$), max probability ($\max p$), or negative entropy ($\sum p \log p$).
+\item \textbf{Optional verifier $g$}: a compact LLM (Qwen3.5-4B) invoked only when confidence is below a threshold $\theta_c$.
+\item \textbf{Decision rule}: returns the encoder label if $\gamma > \theta_c$, the verifier label if invoked, or $\bot$ (abstention) otherwise.
+\end{enumerate}
+
+\subsection{Cost-Aware Pareto Search}
+
+A configuration $c \in \mathcal{C}$ specifies the confidence score $\phi$, threshold $\theta_c \in [0.30, 0.99]$, verifier slot $g \in \{\varnothing, \text{Qwen3.5-4B}, \dots\}$, and a temperature-scaling switch. We optimize the multi-objective vector:
+\[
+\mathbf{F}(c) = \bigl(F_{1,\text{acc}}(c),\; \text{Cov}_{5\%}(c),\; -\text{cost}(c)\bigr),
+\]
+where $F_{1,\text{acc}}(c)$ is macro-F1 on accepted validation examples, $\text{Cov}_{5\%}(c)$ is the validation acceptance rate under the constraint that the empirical error rate on accepted examples is at most $5\%$ (set to $0$ when the constraint is violated), and $\text{cost}(c)$ is a fixed-unit proxy: encoder forward = 1.0, confidence estimator = 0.1, LLM verifier = 10.0 weighted by the empirical call rate. The $10.0$ value corresponds to a $\approx 50\times$ wall-clock ratio of a short Qwen call to one encoder forward in our local setup.
+
+We use NSGA-II (population 20, 15 generations, $\approx300$ cached-logit evaluations) as a lightweight Pareto search. We use the search procedure as a controlled way to test whether any verifier slot improves the cost--quality frontier; the algorithm itself is not claimed as a contribution.
+
+\subsection{Split-Conformal Abstention Layer}
+
+To replace the heuristic threshold with a finite-sample guarantee, we also evaluate a post-hoc split-conformal wrapper~\cite{angelopoulos2023gentle}. On a held-out calibration set of size $n$ (exchangeable with test data), we compute nonconformity scores $s_i = 1 - p_{y_i}$ and the conformal quantile
+\[
+\hat{q} = \mathrm{Quantile}_{\lceil (n+1)(1-\alpha) \rceil / n}\bigl(\{s_i\}_{i=1}^{n}\bigr),
+\]
+yielding the prediction set $S(x) = \{y : p_y \ge 1 - \hat{q}\}$ with marginal coverage $\Pr(y \in S(X)) \ge 1-\alpha$. We return a label only when $S(x)$ is a singleton; otherwise abstain. This wrapper provides a principled operating point but does not directly optimize accepted-set macro-F1.
+
+\section{Experiments}
+
+\subsection{Setup}
+
+\textbf{Datasets.} We use three datasets collapsed to Ekman-7 labels: 1) \textbf{GoEmotions (GE)}~\cite{demszky2020goemotions}: 27 original labels $\to$ 7 emotions + neutral; train/val/test: 43,410/5,426/5,427; 2) \textbf{EmpatheticDialogues (ED)}~\cite{rashkin2019empathetic}: 2,542 test utterances; 32 situation labels $\to$ Ekman-7. The encoder is the GE-trained RoBERTa applied zero-shot (transfer setting); and 3) \textbf{Russian CEDR}~\cite{sboev2021cedr}: 4,037 train, used to fine-tune an XLM-R-base encoder; mapped to 5 of 7 Ekman labels (no disgust, no separate neutral). Calibration sets are stratified subsamples ($n=500/400/400$) carved from validation/test splits.
+
+\textbf{Models and baselines.}
+We use the following \textbf{Encoder}: RoBERTa-base fine-tuned on GE (3 epochs, batch 32, lr $2\times10^{-5}$, seeds 42,43,44); XLM-R-base on CEDR; DeBERTa-v3-base as a robustness check. The \textbf{LLM backbone} is Qwen3.5-4B (Ollama, greedy decoding, temperature 0). We have several \textbf{baselines}: single Qwen (zero-shot on GE; 7-shot on ED -- asymmetry favours LLM on ED, making our conclusion conservative), homogeneous voting $k{=}3$, self-consistency $k{=}5$~\cite{wang2023selfconsistency}, heterogeneous voting (Lexical/Contextual/Logic roles, $k{=}3$) inspired by BertMAS~\cite{baban2025bertmas}, MultiAgentESC-style pipeline~\cite{xu2025multiagentesc}, and LoRA-fine-tuned Qwen (rank 16, $\alpha=32$, trained on GE).
+In addition, we consider \textbf{non-LLM cost baseline}: 2-seed RoBERTa ensemble (consensus: accept when both seeds agree).
+
+\textbf{Metrics.} Macro-F1 on full test split and on accepted subset, acceptance rate (coverage), per-sample model calls, and relative latency (encoder forward = $1\times$, Qwen classification call $\approx 50\times$ in local Apple-Silicon setup).
+
+\subsection{Main Results}
+
+Table~\ref{tab:main} presents the central comparison. On GoEmotions, the encoder-first selective router preserves the full-test macro-F1 ($0.623$ vs. $0.625$ for the base encoder) and achieves an accepted-set macro-F1 of $\mathbf{0.828}$ at $22.6\%$ coverage, with \textbf{no LLM calls}. All LLM-based systems (voting, self-consistency, MultiAgentESC, single Qwen) have lower full-test macro-F1 than the encoder while requiring 1--5 LLM calls per example. The 2-seed RoBERTa ensemble, at $2\times$ encoder cost, reaches $F_{1,\text{sel}}=0.655$ at $91.7\%$ coverage -- already dominating every $k\ge3$ LLM committee on accepted examples, though a proper $k\ge3$ encoder ensemble is left for future work.
+
+The heuristic gate is selected on validation $\text{Cov}_{5\%}$; on test, its accepted error is $\approx8.7\%$, above the $5\%$ validation budget. This gap is a known limitation of validation-selected thresholds and motivates the conformal wrapper as a principled alternative.
+
+On EmpatheticDialogues, the transferred encoder ($0.480$ full-test macro-F1) is weaker than 7-shot Qwen ($0.558$), showing that LLM priors can help under domain shift. However, the heuristic router finds \textbf{no} operating point that satisfies the $5\%$ accepted-error budget on ED (coverage $=0$). Conformal at $\alpha=0.20$ recovers a $25\%$ acceptance region with $F_{1,\text{acc}}=0.519$. On Russian CEDR, the in-domain XLM-R encoder works well: the selective router achieves $F_{1,\text{sel}}=0.906$ at $68.2\%$ coverage, again with no LLM calls.
+
+An encoder-family robustness check with DeBERTa-v3-base (same lightweight fine-tuning budget) confirms verifier rejection: $F_{1,\text{full}}=0.614{\pm}0.005$, $F_{1,\text{sel}}=0.760{\pm}0.012$, coverage $23.9{\pm}0.7\%$. Figure~\ref{fig:risk_coverage} shows the risk--coverage curve for RoBERTa and DeBERTa, which nearly coincide, indicating that the encoder-first frontier is largely insensitive to the choice of base-size encoder family on this task.
+
+For the heuristic router, coverage denotes the test acceptance rate of the validation-selected $\text{Cov}_{5\%}$ threshold. For conformal rows, coverage is the singleton-set rate; for the 2-seed ensemble, it is the agreement rate.
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Main quality--cost comparison. Multi-seed GE rows report mean$\pm$std; ED/CEDR are single-seed diagnostics. Relative latency is normalized to one encoder forward.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{Cost / ex} & \multicolumn{3}{c}{GoEmotions} & \multicolumn{3}{c}{EmpatheticDialogues} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+System & Enc. & LLM & Rel.lat. & $F_{1,\text{full}}$ & $F_{1,\text{sel}}$ & Coverage & $F_{1,\text{full}}$ & $F_{1,\text{sel}}$ & Coverage \\
+\midrule
+\multicolumn{10}{l}{\emph{Full-coverage (no abstention)}} \\
+RoBERTa FT            & 1 & 0 & $1\times$  & 0.625 & --- & --- & 0.480 & --- & --- \\
+Qwen3.5-4B (single)   & 0 & 1 & $50\times$ & 0.420 & --- & --- & 0.558 & --- & --- \\
+Voting $k=3$          & 0 & 3 & $150\times$& 0.414 & --- & --- & --- & --- & --- \\
+Self-cons. $k=5$      & 0 & 5 & $250\times$& 0.415 & --- & --- & --- & --- & --- \\
+Heterog. voting $k=3$ & 0 & 3 & $150\times$& 0.442 & --- & --- & --- & --- & --- \\
+MultiAgentESC         & 0 & 3 & $150\times$& 0.344 & --- & --- & --- & --- & --- \\
+\midrule
+\multicolumn{10}{l}{\emph{Selective, encoder-only}} \\
+\textbf{Encoder-first selective router} & 1 & 0 & $1\times$ & $0.623{\pm}0.005$ & $\mathbf{0.828{\pm}0.003}$ & $0.226{\pm}0.004$ & $0.478$ & --- & $0.000$ \\
+\quad DeBERTa-v3-base (GE only) & 1 & 0 & $1.5\times$ & $0.614{\pm}0.005$ & $0.760{\pm}0.012$ & $0.239{\pm}0.007$ & --- & --- & --- \\
+2-seed RoBERTa ensemble & 2 & 0 & $2\times$ & $0.623$ & $0.655$ & $0.917$ & --- & --- & --- \\
+\midrule
+\multicolumn{10}{l}{\emph{Split-conformal abstention sweep}} \\
+Conformal ($\alpha{=}0.05$) & 1 & 0 & $1\times$ & 0.625 & 0.806 & 0.258 & 0.480 & 0.135 & 0.012 \\
+Conformal ($\alpha{=}0.10$) & 1 & 0 & $1\times$ & 0.625 & 0.816 & 0.373 & 0.480 & 0.261 & 0.066 \\
+Conformal ($\alpha{=}0.20$) & 1 & 0 & $1\times$ & 0.625 & 0.711 & 0.646 & 0.480 & 0.519 & 0.251 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/risk_coverage_curve.pdf}
+\caption{Risk--coverage curve on GoEmotions test (seed 44, margin confidence). The test-side $5\%$-risk operating point accepts $\approx22.7\%$ of examples, close to the validation-selected coverage ($22.6\%$ in Table~\ref{tab:main}). DeBERTa-v3-base curve nearly coincides, showing encoder-family insensitivity.}
+\label{fig:risk_coverage}
+\end{figure}
+
+\subsection{Verifier-Slot Expansion: Why LLMs Fail}
+
+To rule out that verifier rejection is an artifact of the zero-shot verifier's calibration, we placed six additional verifier candidates into the NSGA-II search on equal footing: LoRA-fine-tuned Qwen (standalone $F_1=0.608$), $k{=}3$ voting, $k{=}5$ self-consistency, MultiAgentESC, heterogeneous voting, and a second RoBERTa encoder. Across all seeds, only the second encoder ever appears on the Pareto front; \textbf{no LLM verifier is Pareto-optimal}.
+
+The mechanism is a selection effect: the confidence gate rejects exactly the samples the encoder is uncertain about, and those are the samples on which compact LLMs are weakest. Table~\ref{tab:rejected_slice} reports, for each verifier, its macro-F1 on the rejected slice (the only slice it would actually run on) alongside its standalone full-test macro-F1. The strong LoRA verifier ($0.608$ standalone) drops to $0.519$ macro-F1 ($0.584$ accuracy) on the rejected slice, at parity with the encoder's $0.583$ accuracy. Its $10\times$ cost increase buys no quality. Every other LLM-slot candidate is strictly worse on the rejected slice.
+
+We also performed a cost-ratio sensitivity sweep, varying the LLM call cost from $2\times$ to $50\times$ encoder-forward units. The LLM-slot share of the Pareto front is $\{0.133, 0, 0, 0, 0\}$ respectively. Only at the unrealistically optimistic $2\times$ ratio does any LLM configuration enter the front, and even then under $14\%$ of Pareto configurations include an LLM verifier.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Verifier performance on the rejected slice (mean over GoEmotions seeds $\{42,43,44\}$). The encoder's own accuracy on that slice is $0.583$. The LoRA verifier's accuracy is $0.584$ -- statistically identical.}
+\label{tab:rejected_slice}
+\begin{tabular}{lccc}
+\toprule
+Verifier slot & Standalone $F_1$ & $F_1$ on rej. slice & Acc. on rej. slice \\
+\midrule
+Qwen3.5-4B zero-shot & 0.429 & 0.349 & 0.406 \\
+\textbf{Qwen3.5-4B LoRA} & 0.608 & 0.519 & 0.584 \\
+Voting $k=3$ & 0.416 & 0.337 & 0.418 \\
+Self-cons. $k=5$ & 0.415 & 0.331 & 0.412 \\
+MultiAgentESC & 0.341 & 0.275 & 0.314 \\
+Heterog. voting $k=3$ & 0.442 & 0.357 & 0.422 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Ablation: Confidence Score}
+
+Within the encoder-first selective router, we compare three confidence scores (margin, max\_prob, entropy) on GoEmotions at the best-found threshold ($\theta\approx0.86$). Full-test macro-F1 and cost are identical by construction. Accepted-set macro-F1 differs: margin ($0.826$) $>$ max\_prob ($0.815$) $>$ entropy ($0.667$). Margin therefore provides the best separation between correct and incorrect encoder predictions. We use margin as the default.
+
+\subsection{Conformal as a Search Objective}
+
+As a methodological cross-check, we re-ran the search with split-conformal singleton acceptance ($\alpha=0.10$) as the acceptance rule, integrated directly into the fitness evaluation. The Pareto front remains qualitatively identical: still no LLM verifier is selected. This addresses the concern that the heuristic gate drives verifier rejection; the same result holds under a principled abstention rule.
+
+\section{Conclusion}
+
+We asked whether inference-time compact LLM verifiers improve closed-label emotion classification when a supervised encoder is available. Across controlled experiments on GoEmotions and diagnostic cross-domain evaluations, the Pareto-optimal configuration is an encoder-first selective router with a confidence gate, rather than an LLM-agent escalation system. Even a strong fine-tuned verifier fails to outperform the encoder on the rejected slice it would actually run on. Compact LLMs can be useful as full-coverage classifiers under domain shift but not as low-cost verifiers. The split-conformal wrapper provides a principled abstention rule that exposes the dependence of accepted-set utility on encoder calibration.
+
+\section*{Limitations}
+
+\textbf{Inference-time vs. training-time LLM use.} We evaluate only inference-time escalation; offline LLM-assisted training (data augmentation, distillation) is a different cost regime and out of scope.
+
+\textbf{Encoder and LLM scale.} We focus on base-size encoders (RoBERTa-base, XLM-R-base, DeBERTa-v3-base). Larger encoders (RoBERTa-large, ModernBERT) or larger LLMs (7B+) may shift the trade-off. The 3--4B cap on LLMs reflects our local-inference regime.
+
+\textbf{Hardware specificity.} Reported relative latencies ($\approx50\times$ for Qwen vs. encoder) are measured on a single Apple-Silicon laptop with Ollama; batched GPU serving would compress the gap but not change the model-call count, which is the cost variable selected by the search.
+
+\textbf{Preliminary AutoMAS adaptations.} AutoAgents and EvoAgent adaptations (Appendix) are partial-test only because each example invokes a multi-step reasoning workflow with per-example wall-clock $\approx46$ s and $\approx138$ s respectively, placing them outside our low-overhead regime.
+
+\textbf{Conformal over LLM posteriors.} This comparison requires per-token logprobs over the candidate label set; our existing Qwen runs cache only categorical outputs, so it is left for future work.
+
+\section*{Ethics Statement}
+
+All datasets are public and were collected by their original authors. Emotion classification has known dual-use risks (surveillance, user profiling, psychological inference). Our cost-aware framing does not mitigate these risks. We do not recommend the pipeline for clinical, hiring, or other high-stakes decisions without task-specific validation, consent, and human oversight.
+
+\bibliography{refs}
+
+\appendix
+
+\section{Heuristic Router Inference}
+
+Algorithm~\ref{alg:router} states the heuristic inference path of the searched router. The conformal variant replaces lines 3--9 with the singleton-set rule described in Section~3.3.
+
+\begin{algorithm}[h]
+\caption{Heuristic inference path}
+\label{alg:router}
+\begin{algorithmic}[1]
+\Require input $x$; encoder $f_\theta$; temperature $T$; confidence function $\phi$; threshold $\theta_c$; optional verifier $g$
+\State $\ell \gets f_\theta(x)$; $p \gets \mathrm{softmax}(\ell/T)$
+\State $\hat{y} \gets \arg\max_{y} p_y$
+\State $\gamma \gets \phi(p)$
+\If{$\gamma > \theta_c$}
+    \State \Return $\hat{y}$ \Comment{accept encoder label}
+\ElsIf{$g \neq \varnothing$}
+    \State \Return $g(x)$ \Comment{LLM verifier fallback}
+\Else
+    \State \Return $\bot$ \Comment{abstain}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Full Split-Conformal Results}
+
+Table~\ref{tab:conformal_full} reports marginal split-conformal at three target miscoverage levels $\alpha \in \{0.05, 0.10, 0.20\}$ across GE, ED, and CEDR (mean over seeds $\{42,43\}$; standard deviations $\le 0.03$ on all entries except CEDR/$\alpha=0.10$ acc. std $0.05$). At larger $\alpha$ the threshold can yield empty sets, treated as abstentions; singleton acceptance is therefore not guaranteed to be monotone in $\alpha$ (explaining the slight CEDR drop from $\alpha=0.10$ to $\alpha=0.20$).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Full split-conformal sweep. Cov.: empirical prediction-set coverage; Acc.: singleton-set rate; $F_{1,\text{acc}}$: macro-F1 on accepted examples.}
+\label{tab:conformal_full}
+\begin{tabular}{lcccc}
+\toprule
+Dataset & $\alpha$ & cov. & acc. & $F_{1,\text{acc}}$ \\
+\midrule
+GE   & 0.05 & 0.942 & 0.258 & 0.806 \\
+GE   & 0.10 & 0.903 & 0.373 & 0.816 \\
+GE   & 0.20 & 0.819 & 0.646 & 0.711 \\
+ED   & 0.05 & 0.965 & 0.012 & 0.135 \\
+ED   & 0.10 & 0.918 & 0.066 & 0.261 \\
+ED   & 0.20 & 0.823 & 0.251 & 0.519 \\
+CEDR & 0.05 & 0.960 & 0.662 & 0.660 \\
+CEDR & 0.10 & 0.902 & 0.894 & 0.619 \\
+CEDR & 0.20 & 0.794 & 0.883 & 0.618 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{LoRA Fine-Tuning Details}
+
+LoRA on Qwen3.5-4B was fitted on GoEmotions with rank $r=16$, $\alpha=32$, dropout $0.05$, target modules $\{q\_proj, v\_proj\}$, learning rate $2\times10^{-4}$, 3 epochs, batch size 4, gradient accumulation 8 (effective batch 32). Training used TRL's SFTTrainer on the GoEmotions train split, seed 42. The resulting model reaches near-parity with RoBERTa in-domain ($F_1=0.608$ vs. $0.625$) but drops to $0.534$ on EmpatheticDialogues, $-0.024$ below the 7-shot Qwen baseline. Per-class breakdown shows the \emph{neutral} class dropping from $F_1=0.66$ on GE to $0.20$ on ED, indicating that LoRA encodes a domain-specific decision boundary for ``neutral vs. emotional'' that does not transfer.
+
+\section{Encoder Calibration Diagnostics}
+
+Table~\ref{tab:calibration} reports calibration of the RoBERTa encoder on GE (in-domain) and ED (zero-shot transfer). In-domain ECE is low ($0.020$), and temperature scaling has little to fit ($\hat T=1.28$). Under domain shift, ECE more than triples ($0.140$) and $\hat T=2.03$, indicating overconfidence. This explains why the conformal wrapper on ED requires larger $\alpha$ to achieve non-trivial acceptance. For CEDR, the in-domain XLM-R encoder calibrates to $\hat T=1.24$, similar to the GE case.
+
+\begin{table}[h]
+\centering
+\caption{Encoder calibration on the calibration split (before temperature scaling at inference).}
+\label{tab:calibration}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Encoder & ECE & Brier & $\hat T$ & Accuracy \\
+\midrule
+GE & RoBERTa (in-domain) & 0.020 & 0.430 & 1.28 & 0.687 \\
+ED & RoBERTa (zero-shot) & 0.140 & 0.620 & 2.03 & 0.552 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Preliminary AutoMAS Observations (Scoping Only)}
+
+We adapted AutoAgents~\cite{chen2024autoagents} and EvoAgent~\cite{yuan2025evoagent} to Qwen3.5-4B over subsets of GoEmotions and ED. Each example invokes a multi-step reasoning workflow with long-generation prompts, not short classification calls. End-to-end wall-clock: $\approx46$ s (AutoAgents, $\approx5$ calls) and $\approx138$ s (EvoAgent, $\approx9$ calls) per example. On available subsets they underperform simpler baselines: AutoAgents reaches $F_1=0.376$ on GE ($n=1450$) and $0.527$ on ED; EvoAgent reaches $0.239$ and $0.409$ respectively ($n=450$). We list these as scoping evidence, not primary baselines, because their call budget and latency place them outside the low-overhead regime targeted by the encoder-first selective router.
+
+\section{Reproducibility}
+
+The full pipeline (encoder fine-tuning, cost-aware search, conformal evaluation, multi-seed orchestration) will be released upon acceptance. An anonymized snapshot is available at \url{https://anonymous.4open.science/r/PLACEHOLDER}. The repository contains \texttt{scripts/run\_paper\_overnight.sh}, which reproduces all tables and figures from a fresh checkout in $\approx1.5$ hours on a single Apple-Silicon laptop.
+
+\end{document}

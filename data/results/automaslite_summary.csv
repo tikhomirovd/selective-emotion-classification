@@ -1,0 +1,7 @@
+metric,n_seeds,mean,std,min,max
+macro_f1_all,3,0.6231,0.0046,0.6187,0.6278
+macro_f1_accepted,3,0.8276,0.0025,0.8258,0.8304
+coverage_at_5pct_risk,3,0.2263,0.0038,0.2226,0.2301
+coverage_at_10pct_risk,3,nan,nan,nan,nan
+avg_cost,3,1.1,0.0,1.1,1.1
+verifier_call_rate,3,0.6575,0.0099,0.6475,0.6672

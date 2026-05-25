@@ -1,0 +1,4 @@
+System,Dataset,macro-F1,Accuracy,macro-F1 (accepted),Coverage@5%,Coverage@10%,Verifier rate,Avg cost,ECE,Brier
+Baseline A (RoBERTa-base),GoEmotions,0.6245,0.6866,—,—,—,—,—,0.0200,0.4297
+Baseline A (RoBERTa-base),EmpatheticDialogues (transfer),0.4799,0.5519,—,—,—,—,—,0.1403,0.6202
+Baseline A (RoBERTa-base),CEDR (transfer),0.0385,0.0409,—,—,—,—,—,0.7099,1.4211

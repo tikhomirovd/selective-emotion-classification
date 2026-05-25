@@ -1,0 +1,22 @@
+{
+  "model": "qwen3.5:4b",
+  "dataset": "goemotions",
+  "split": "test",
+  "n_samples": 5427,
+  "few_shot_k": 7,
+  "elapsed_sec": 2849.3,
+  "macro_f1": 0.3752,
+  "accuracy": 0.4102,
+  "per_class_f1": {
+    "anger": 0.4372,
+    "disgust": 0.2626,
+    "fear": 0.5368,
+    "joy": 0.386,
+    "sadness": 0.3284,
+    "surprise": 0.2184,
+    "neutral": 0.4566
+  },
+  "roberta_baseline_macro_f1": 0.6224,
+  "roberta_baseline_accuracy": 0.6853,
+  "delta_vs_roberta": -0.2472
+}

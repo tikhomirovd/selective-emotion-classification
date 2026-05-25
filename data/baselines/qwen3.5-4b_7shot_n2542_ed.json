@@ -1,0 +1,21 @@
+{
+  "model": "qwen3.5:4b",
+  "dataset": "empathetic_dialogues",
+  "split": "test",
+  "n_samples": 2542,
+  "few_shot_k": 7,
+  "elapsed_sec": 1240.5,
+  "macro_f1": 0.5577,
+  "accuracy": 0.5688,
+  "per_class_f1": {
+    "anger": 0.6335,
+    "disgust": 0.7021,
+    "fear": 0.7509,
+    "joy": 0.6459,
+    "sadness": 0.6553,
+    "surprise": 0.259,
+    "neutral": 0.2574
+  },
+  "roberta_baseline_macro_f1": 0.4782,
+  "delta_vs_roberta": 0.0795
+}

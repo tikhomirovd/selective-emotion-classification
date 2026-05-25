@@ -1,0 +1,7 @@
+verifier_type,n_seeds,mean_verifier_acc_on_rejected,mean_verifier_macro_f1_on_rejected,verifier_macro_f1_standalone
+llm_lora,1,0.58,0.5142,0.6082
+llm_heterogeneous_k3,1,0.4208,0.3563,0.4415
+llm_zs,1,0.4053,0.3484,0.4291
+llm_vote_k3,1,0.4176,0.3367,0.4157
+llm_self_consistency_k5,1,0.4129,0.3311,0.4148
+llm_mas_esc,1,0.3123,0.2741,0.3412

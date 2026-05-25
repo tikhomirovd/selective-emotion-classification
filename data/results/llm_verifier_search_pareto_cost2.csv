@@ -1,0 +1,16 @@
+seed,classifier_model,confidence_method,confidence_threshold,verifier_type,use_temperature_scaling,macro_f1_all,macro_f1_accepted,coverage_at_5pct_risk,coverage_at_10pct_risk,avg_cost,verifier_call_rate,scalar
+42,roberta-base,margin,0.7,none,False,0.6137,0.7786,0.23,0.3753,1.1,0.517,0.4363
+42,roberta-base,margin,0.88,llm_zs,False,0.4761,0.8318,0.23,0.3331,2.4757,0.6879,0.4354
+42,roberta-base,margin,0.88,llm_zs,False,0.4761,0.8318,0.23,0.3331,2.4757,0.6879,0.4354
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,entropy,0.6068,none,True,0.6137,0.8251,0.2139,0.3617,1.1,0.6081,0.4547
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511
+42,roberta-base,margin,0.6443,none,True,0.6137,0.8099,0.2272,0.3818,1.1,0.5917,0.4511

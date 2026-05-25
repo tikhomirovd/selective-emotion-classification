@@ -1,0 +1,33 @@
+{
+  "ge_config_on_ed": {
+    "config": {
+      "classifier_model": "roberta-base",
+      "classifier_max_length": 128,
+      "confidence_method": "margin",
+      "confidence_threshold": 0.8628517390042092,
+      "verifier_type": null,
+      "use_temperature_scaling": false
+    },
+    "f1_all": 0.49272435008854915,
+    "f1_accepted": 0.5782651446262497,
+    "coverage_at_5pct_risk": 0.0,
+    "avg_cost": 1.1,
+    "verifier_call_rate": 0.6199842643587726
+  },
+  "ed_optimized_config": {
+    "config": {
+      "classifier_model": "roberta-base",
+      "classifier_max_length": 128,
+      "confidence_method": "max_prob",
+      "confidence_threshold": 0.8628517390042092,
+      "verifier_type": null,
+      "use_temperature_scaling": false
+    },
+    "f1_all": 0.49272435008854915,
+    "f1_accepted": 0.5993781821491548,
+    "coverage_at_5pct_risk": 0.0,
+    "avg_cost": 1.1,
+    "verifier_call_rate": 0.5263571990558615
+  },
+  "ed_temperature": 1.981974282454451
+}

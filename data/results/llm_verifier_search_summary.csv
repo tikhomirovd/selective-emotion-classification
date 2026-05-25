@@ -1,0 +1,4 @@
+verifier_type,n_pareto_appearances,n_seeds_present,pareto_share,mean_macro_f1_all,mean_macro_f1_accepted,mean_avg_cost,mean_verifier_call_rate
+second_encoder,15,3,0.1948,0.6156,0.8179,3.0319,0.644
+none,61,3,0.7922,0.615,0.8258,1.1,0.6525
+llm_vote_k3,1,1,0.013,0.4695,0.8238,22.0176,0.6973

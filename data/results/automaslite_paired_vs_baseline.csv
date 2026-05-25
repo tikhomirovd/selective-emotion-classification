@@ -1,0 +1,3 @@
+seed,n_accepted,n_total,acc_on_accepted,acc_overall,acc_diff_accepted_vs_all,ci95_lo,ci95_hi
+43,1913,5427,0.9054,0.6961,0.2092,0.1956,0.2223
+44,1857,5427,0.9133,0.6967,0.2166,0.2037,0.2284

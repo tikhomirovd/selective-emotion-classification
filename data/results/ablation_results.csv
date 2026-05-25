@@ -1,0 +1,9 @@
+Condition,macro-F1,F1 (accepted),Cov@5%,Avg cost,Ver rate
+AutoMAS-lite (full),0.6227,0.8258,0.2226,1.10,66.72%
+No verifier,0.6227,0.8258,0.2226,1.10,66.72%
+No temperature scaling,0.6227,0.8258,0.2226,1.10,66.72%
+Low threshold (θ=0.3),0.6227,0.6893,0.2226,1.10,20.84%
+High threshold (θ=0.99),0.6227,0.2482,0.2226,1.10,90.99%
+Max-prob method,0.6227,0.8153,0.2156,1.10,57.62%
+Entropy method,0.6227,0.6665,0.2167,1.10,73.48%
+Margin method,0.6227,0.8258,0.2226,1.10,66.72%

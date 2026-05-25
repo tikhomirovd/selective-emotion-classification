@@ -1,0 +1,17 @@
+{
+  "system": "EvoAgent (ind=2, qwen3.5:4b)",
+  "dataset": "empathetic_dialogues",
+  "n_samples": 2542,
+  "n_completed": 450,
+  "is_partial": true,
+  "macro_f1": 0.4094,
+  "accuracy": 0.4711,
+  "avg_llm_calls_per_sample": 9.02,
+  "cost_overhead_vs_baseline": 9.0,
+  "avg_time_per_sample_s": 138.09,
+  "wall_time_s": 62141.3,
+  "baseline_macro_f1": 0.4835,
+  "baseline_accuracy": 0.5653,
+  "delta_f1_vs_baseline": -0.0741,
+  "implementation_barriers": []
+}

@@ -1,0 +1,125 @@
+{
+  "per_seed": [
+    {
+      "seed": 42,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed42/best_automaslite_config.json",
+      "config_method": "margin",
+      "config_theta": 0.667,
+      "T": 1.3254,
+      "macro_f1_all": 0.6083,
+      "macro_f1_accepted": 0.7661,
+      "coverage_at_5pct_risk": 0.2458,
+      "coverage_at_10pct_risk": 0.3682,
+      "avg_cost": 1.3,
+      "verifier_call_rate": 0.4688
+    },
+    {
+      "seed": 43,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed43/best_automaslite_config.json",
+      "config_method": "margin",
+      "config_theta": 0.62,
+      "T": 1.3351,
+      "macro_f1_all": 0.6181,
+      "macro_f1_accepted": 0.746,
+      "coverage_at_5pct_risk": 0.239,
+      "coverage_at_10pct_risk": 0.3805,
+      "avg_cost": 1.3,
+      "verifier_call_rate": 0.4245
+    },
+    {
+      "seed": 44,
+      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed44/best_automaslite_config.json",
+      "config_method": "max_prob",
+      "config_theta": 0.7077,
+      "T": 1.3112,
+      "macro_f1_all": 0.615,
+      "macro_f1_accepted": 0.7681,
+      "coverage_at_5pct_risk": 0.2316,
+      "coverage_at_10pct_risk": 0.3669,
+      "avg_cost": 1.3,
+      "verifier_call_rate": 0.4861
+    }
+  ],
+  "summary": [
+    {
+      "metric": "macro_f1_all",
+      "n_seeds": 3,
+      "mean": 0.6138,
+      "std": 0.005,
+      "min": 0.6083,
+      "max": 0.6181
+    },
+    {
+      "metric": "macro_f1_accepted",
+      "n_seeds": 3,
+      "mean": 0.7601,
+      "std": 0.0122,
+      "min": 0.746,
+      "max": 0.7681
+    },
+    {
+      "metric": "coverage_at_5pct_risk",
+      "n_seeds": 3,
+      "mean": 0.2388,
+      "std": 0.0071,
+      "min": 0.2316,
+      "max": 0.2458
+    },
+    {
+      "metric": "coverage_at_10pct_risk",
+      "n_seeds": 3,
+      "mean": 0.3719,
+      "std": 0.0075,
+      "min": 0.3669,
+      "max": 0.3805
+    },
+    {
+      "metric": "avg_cost",
+      "n_seeds": 3,
+      "mean": 1.3,
+      "std": 0.0,
+      "min": 1.3,
+      "max": 1.3
+    },
+    {
+      "metric": "verifier_call_rate",
+      "n_seeds": 3,
+      "mean": 0.4598,
+      "std": 0.0318,
+      "min": 0.4245,
+      "max": 0.4861
+    }
+  ],
+  "paired_acceptance": [
+    {
+      "seed": 42,
+      "n_accepted": 2883,
+      "n_total": 5427,
+      "acc_on_accepted": 0.8418,
+      "acc_overall": 0.6875,
+      "acc_diff_accepted_vs_all": 0.1543,
+      "ci95_lo": 0.1412,
+      "ci95_hi": 0.1679
+    },
+    {
+      "seed": 43,
+      "n_accepted": 3123,
+      "n_total": 5427,
+      "acc_on_accepted": 0.8332,
+      "acc_overall": 0.693,
+      "acc_diff_accepted_vs_all": 0.1402,
+      "ci95_lo": 0.1277,
+      "ci95_hi": 0.153
+    },
+    {
+      "seed": 44,
+      "n_accepted": 2789,
+      "n_total": 5427,
+      "acc_on_accepted": 0.8483,
+      "acc_overall": 0.6923,
+      "acc_diff_accepted_vs_all": 0.1561,
+      "ci95_lo": 0.1421,
+      "ci95_hi": 0.1697
+    }
+  ]
+}
