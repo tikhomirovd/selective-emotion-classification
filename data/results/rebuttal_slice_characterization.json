@@ -1,0 +1,210 @@
+{
+  "join_coverage": {
+    "joined": 5427,
+    "n_test": 5427
+  },
+  "per_seed_slice_comparison": [
+    {
+      "seed": 42,
+      "rejected": {
+        "n": 3657,
+        "mean_plurality_frac": 0.7116,
+        "full_agreement_rate": 0.2447,
+        "mean_gold_support": 0.7045,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.4028,
+        "mean_knn_novelty": 0.5357
+      },
+      "accepted": {
+        "n": 1770,
+        "mean_plurality_frac": 0.8806,
+        "full_agreement_rate": 0.6407,
+        "mean_gold_support": 0.8771,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.1661,
+        "mean_knn_novelty": 0.3492
+      },
+      "mannwhitney_p_plurality": 1.4561276956847487e-181,
+      "mannwhitney_p_knn": 0.0
+    },
+    {
+      "seed": 43,
+      "rejected": {
+        "n": 3461,
+        "mean_plurality_frac": 0.709,
+        "full_agreement_rate": 0.241,
+        "mean_gold_support": 0.7016,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.4034,
+        "mean_knn_novelty": 0.5387
+      },
+      "accepted": {
+        "n": 1966,
+        "mean_plurality_frac": 0.8683,
+        "full_agreement_rate": 0.6078,
+        "mean_gold_support": 0.865,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.1887,
+        "mean_knn_novelty": 0.3625
+      },
+      "mannwhitney_p_plurality": 6.139943869234324e-170,
+      "mannwhitney_p_knn": 0.0
+    },
+    {
+      "seed": 44,
+      "rejected": {
+        "n": 3936,
+        "mean_plurality_frac": 0.7178,
+        "full_agreement_rate": 0.2569,
+        "mean_gold_support": 0.7107,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.3968,
+        "mean_knn_novelty": 0.5296
+      },
+      "accepted": {
+        "n": 1491,
+        "mean_plurality_frac": 0.8961,
+        "full_agreement_rate": 0.6828,
+        "mean_gold_support": 0.8932,
+        "any_very_unclear_rate": 0.0,
+        "minority_class_share": 0.1375,
+        "mean_knn_novelty": 0.3304
+      },
+      "mannwhitney_p_plurality": 6.156111228535238e-184,
+      "mannwhitney_p_knn": 0.0
+    }
+  ],
+  "agreement_buckets_on_rejected": [
+    {
+      "seed": 42,
+      "bucket_plurality": "<=0.50",
+      "n": 523,
+      "share_of_rejected": 0.143,
+      "enc_acc": 0.4054,
+      "lora_acc": 0.413,
+      "zs_acc": 0.3614,
+      "mean_gold_support": 0.4149
+    },
+    {
+      "seed": 42,
+      "bucket_plurality": "0.50-0.75",
+      "n": 2048,
+      "share_of_rejected": 0.56,
+      "enc_acc": 0.5444,
+      "lora_acc": 0.5605,
+      "zs_acc": 0.3916,
+      "mean_gold_support": 0.6461
+    },
+    {
+      "seed": 42,
+      "bucket_plurality": "0.75-1.00",
+      "n": 191,
+      "share_of_rejected": 0.0522,
+      "enc_acc": 0.7487,
+      "lora_acc": 0.6754,
+      "zs_acc": 0.4764,
+      "mean_gold_support": 0.7832
+    },
+    {
+      "seed": 42,
+      "bucket_plurality": "1.00",
+      "n": 895,
+      "share_of_rejected": 0.2447,
+      "enc_acc": 0.7363,
+      "lora_acc": 0.7017,
+      "zs_acc": 0.4469,
+      "mean_gold_support": 0.9908
+    },
+    {
+      "seed": 43,
+      "bucket_plurality": "<=0.50",
+      "n": 510,
+      "share_of_rejected": 0.1474,
+      "enc_acc": 0.4,
+      "lora_acc": 0.4196,
+      "zs_acc": 0.3588,
+      "mean_gold_support": 0.4151
+    },
+    {
+      "seed": 43,
+      "bucket_plurality": "0.50-0.75",
+      "n": 1943,
+      "share_of_rejected": 0.5614,
+      "enc_acc": 0.5435,
+      "lora_acc": 0.5538,
+      "zs_acc": 0.3875,
+      "mean_gold_support": 0.6457
+    },
+    {
+      "seed": 43,
+      "bucket_plurality": "0.75-1.00",
+      "n": 174,
+      "share_of_rejected": 0.0503,
+      "enc_acc": 0.6724,
+      "lora_acc": 0.6552,
+      "zs_acc": 0.4713,
+      "mean_gold_support": 0.7793
+    },
+    {
+      "seed": 43,
+      "bucket_plurality": "1.00",
+      "n": 834,
+      "share_of_rejected": 0.241,
+      "enc_acc": 0.7326,
+      "lora_acc": 0.7014,
+      "zs_acc": 0.446,
+      "mean_gold_support": 0.991
+    },
+    {
+      "seed": 44,
+      "bucket_plurality": "<=0.50",
+      "n": 540,
+      "share_of_rejected": 0.1372,
+      "enc_acc": 0.3944,
+      "lora_acc": 0.4241,
+      "zs_acc": 0.3667,
+      "mean_gold_support": 0.4154
+    },
+    {
+      "seed": 44,
+      "bucket_plurality": "0.50-0.75",
+      "n": 2164,
+      "share_of_rejected": 0.5498,
+      "enc_acc": 0.5587,
+      "lora_acc": 0.5661,
+      "zs_acc": 0.3933,
+      "mean_gold_support": 0.6458
+    },
+    {
+      "seed": 44,
+      "bucket_plurality": "0.75-1.00",
+      "n": 221,
+      "share_of_rejected": 0.0561,
+      "enc_acc": 0.7602,
+      "lora_acc": 0.7014,
+      "zs_acc": 0.4706,
+      "mean_gold_support": 0.7837
+    },
+    {
+      "seed": 44,
+      "bucket_plurality": "1.00",
+      "n": 1011,
+      "share_of_rejected": 0.2569,
+      "enc_acc": 0.7705,
+      "lora_acc": 0.7359,
+      "zs_acc": 0.454,
+      "mean_gold_support": 0.9912
+    }
+  ],
+  "config": {
+    "knn_k": 10,
+    "minority_classes": [
+      "anger",
+      "disgust",
+      "fear",
+      "sadness",
+      "surprise"
+    ],
+    "raw_config": "google-research-datasets/go_emotions:raw"
+  }
+}

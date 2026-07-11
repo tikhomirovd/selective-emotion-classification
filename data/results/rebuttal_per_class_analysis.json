@@ -1,0 +1,575 @@
+[
+  {
+    "seed": 42,
+    "n_total": 5427,
+    "n_rejected": 3657,
+    "n_accepted": 1770,
+    "full_distribution": {
+      "anger": 703,
+      "disgust": 84,
+      "fear": 90,
+      "joy": 2054,
+      "sadness": 317,
+      "surprise": 573,
+      "neutral": 1606
+    },
+    "accepted_distribution": {
+      "anger": 109,
+      "disgust": 8,
+      "fear": 27,
+      "joy": 1294,
+      "sadness": 83,
+      "surprise": 67,
+      "neutral": 182
+    },
+    "rejected_distribution": {
+      "anger": 594,
+      "disgust": 76,
+      "fear": 63,
+      "joy": 760,
+      "sadness": 234,
+      "surprise": 506,
+      "neutral": 1424
+    },
+    "rejection_rate_per_class": {
+      "anger": 0.845,
+      "disgust": 0.9048,
+      "fear": 0.7,
+      "joy": 0.37,
+      "sadness": 0.7382,
+      "surprise": 0.8831,
+      "neutral": 0.8867
+    },
+    "encoder_acc_per_class_rejected": {
+      "anger": 0.5657,
+      "disgust": 0.4342,
+      "fear": 0.5714,
+      "joy": 0.6632,
+      "sadness": 0.4274,
+      "surprise": 0.6126,
+      "neutral": 0.5688
+    },
+    "encoder_acc_per_class_full": {
+      "anger": 0.6003,
+      "disgust": 0.4643,
+      "fear": 0.6778,
+      "joy": 0.8724,
+      "sadness": 0.5489,
+      "surprise": 0.6143,
+      "neutral": 0.5741
+    },
+    "mean_confidence_per_class": {
+      "anger": 0.4183,
+      "disgust": 0.4227,
+      "fear": 0.4766,
+      "joy": 0.7233,
+      "sadness": 0.4766,
+      "surprise": 0.4,
+      "neutral": 0.3999
+    },
+    "top_confusions_on_rejected": [
+      {
+        "true": "neutral",
+        "predicted": "joy",
+        "count": 224,
+        "pct_of_class_errors": 36.5
+      },
+      {
+        "true": "neutral",
+        "predicted": "anger",
+        "count": 167,
+        "pct_of_class_errors": 27.2
+      },
+      {
+        "true": "neutral",
+        "predicted": "surprise",
+        "count": 149,
+        "pct_of_class_errors": 24.3
+      },
+      {
+        "true": "joy",
+        "predicted": "neutral",
+        "count": 142,
+        "pct_of_class_errors": 55.5
+      },
+      {
+        "true": "anger",
+        "predicted": "neutral",
+        "count": 114,
+        "pct_of_class_errors": 44.2
+      },
+      {
+        "true": "surprise",
+        "predicted": "neutral",
+        "count": 79,
+        "pct_of_class_errors": 40.3
+      },
+      {
+        "true": "surprise",
+        "predicted": "joy",
+        "count": 66,
+        "pct_of_class_errors": 33.7
+      },
+      {
+        "true": "joy",
+        "predicted": "anger",
+        "count": 56,
+        "pct_of_class_errors": 21.9
+      },
+      {
+        "true": "neutral",
+        "predicted": "sadness",
+        "count": 52,
+        "pct_of_class_errors": 8.5
+      },
+      {
+        "true": "anger",
+        "predicted": "joy",
+        "count": 49,
+        "pct_of_class_errors": 19.0
+      },
+      {
+        "true": "sadness",
+        "predicted": "neutral",
+        "count": 43,
+        "pct_of_class_errors": 32.1
+      },
+      {
+        "true": "anger",
+        "predicted": "surprise",
+        "count": 36,
+        "pct_of_class_errors": 14.0
+      },
+      {
+        "true": "sadness",
+        "predicted": "anger",
+        "count": 35,
+        "pct_of_class_errors": 26.1
+      },
+      {
+        "true": "surprise",
+        "predicted": "anger",
+        "count": 32,
+        "pct_of_class_errors": 16.3
+      },
+      {
+        "true": "joy",
+        "predicted": "surprise",
+        "count": 31,
+        "pct_of_class_errors": 12.1
+      },
+      {
+        "true": "sadness",
+        "predicted": "joy",
+        "count": 31,
+        "pct_of_class_errors": 23.1
+      },
+      {
+        "true": "anger",
+        "predicted": "sadness",
+        "count": 30,
+        "pct_of_class_errors": 11.6
+      },
+      {
+        "true": "anger",
+        "predicted": "disgust",
+        "count": 23,
+        "pct_of_class_errors": 8.9
+      },
+      {
+        "true": "disgust",
+        "predicted": "anger",
+        "count": 18,
+        "pct_of_class_errors": 41.9
+      },
+      {
+        "true": "sadness",
+        "predicted": "surprise",
+        "count": 17,
+        "pct_of_class_errors": 12.7
+      }
+    ]
+  },
+  {
+    "seed": 43,
+    "n_total": 5427,
+    "n_rejected": 3461,
+    "n_accepted": 1966,
+    "full_distribution": {
+      "anger": 703,
+      "disgust": 84,
+      "fear": 90,
+      "joy": 2054,
+      "sadness": 317,
+      "surprise": 573,
+      "neutral": 1606
+    },
+    "accepted_distribution": {
+      "anger": 136,
+      "disgust": 16,
+      "fear": 28,
+      "joy": 1323,
+      "sadness": 96,
+      "surprise": 95,
+      "neutral": 272
+    },
+    "rejected_distribution": {
+      "anger": 567,
+      "disgust": 68,
+      "fear": 62,
+      "joy": 731,
+      "sadness": 221,
+      "surprise": 478,
+      "neutral": 1334
+    },
+    "rejection_rate_per_class": {
+      "anger": 0.8065,
+      "disgust": 0.8095,
+      "fear": 0.6889,
+      "joy": 0.3559,
+      "sadness": 0.6972,
+      "surprise": 0.8342,
+      "neutral": 0.8306
+    },
+    "encoder_acc_per_class_rejected": {
+      "anger": 0.545,
+      "disgust": 0.3676,
+      "fear": 0.629,
+      "joy": 0.632,
+      "sadness": 0.3937,
+      "surprise": 0.6213,
+      "neutral": 0.5765
+    },
+    "encoder_acc_per_class_full": {
+      "anger": 0.5946,
+      "disgust": 0.4167,
+      "fear": 0.7222,
+      "joy": 0.8608,
+      "sadness": 0.5394,
+      "surprise": 0.63,
+      "neutral": 0.5909
+    },
+    "mean_confidence_per_class": {
+      "anger": 0.6398,
+      "disgust": 0.6206,
+      "fear": 0.6748,
+      "joy": 0.8269,
+      "sadness": 0.6609,
+      "surprise": 0.6465,
+      "neutral": 0.6424
+    },
+    "top_confusions_on_rejected": [
+      {
+        "true": "neutral",
+        "predicted": "joy",
+        "count": 198,
+        "pct_of_class_errors": 35.0
+      },
+      {
+        "true": "joy",
+        "predicted": "neutral",
+        "count": 163,
+        "pct_of_class_errors": 60.6
+      },
+      {
+        "true": "neutral",
+        "predicted": "anger",
+        "count": 163,
+        "pct_of_class_errors": 28.8
+      },
+      {
+        "true": "neutral",
+        "predicted": "surprise",
+        "count": 148,
+        "pct_of_class_errors": 26.2
+      },
+      {
+        "true": "anger",
+        "predicted": "neutral",
+        "count": 122,
+        "pct_of_class_errors": 47.3
+      },
+      {
+        "true": "surprise",
+        "predicted": "neutral",
+        "count": 78,
+        "pct_of_class_errors": 43.1
+      },
+      {
+        "true": "joy",
+        "predicted": "anger",
+        "count": 53,
+        "pct_of_class_errors": 19.7
+      },
+      {
+        "true": "surprise",
+        "predicted": "joy",
+        "count": 53,
+        "pct_of_class_errors": 29.3
+      },
+      {
+        "true": "sadness",
+        "predicted": "neutral",
+        "count": 48,
+        "pct_of_class_errors": 35.8
+      },
+      {
+        "true": "anger",
+        "predicted": "joy",
+        "count": 47,
+        "pct_of_class_errors": 18.2
+      },
+      {
+        "true": "neutral",
+        "predicted": "sadness",
+        "count": 41,
+        "pct_of_class_errors": 7.3
+      },
+      {
+        "true": "anger",
+        "predicted": "surprise",
+        "count": 40,
+        "pct_of_class_errors": 15.5
+      },
+      {
+        "true": "sadness",
+        "predicted": "anger",
+        "count": 34,
+        "pct_of_class_errors": 25.4
+      },
+      {
+        "true": "joy",
+        "predicted": "surprise",
+        "count": 33,
+        "pct_of_class_errors": 12.3
+      },
+      {
+        "true": "surprise",
+        "predicted": "anger",
+        "count": 29,
+        "pct_of_class_errors": 16.0
+      },
+      {
+        "true": "anger",
+        "predicted": "sadness",
+        "count": 27,
+        "pct_of_class_errors": 10.5
+      },
+      {
+        "true": "sadness",
+        "predicted": "joy",
+        "count": 25,
+        "pct_of_class_errors": 18.7
+      },
+      {
+        "true": "disgust",
+        "predicted": "anger",
+        "count": 22,
+        "pct_of_class_errors": 51.2
+      },
+      {
+        "true": "sadness",
+        "predicted": "surprise",
+        "count": 19,
+        "pct_of_class_errors": 14.2
+      },
+      {
+        "true": "anger",
+        "predicted": "disgust",
+        "count": 18,
+        "pct_of_class_errors": 7.0
+      }
+    ]
+  },
+  {
+    "seed": 44,
+    "n_total": 5427,
+    "n_rejected": 3936,
+    "n_accepted": 1491,
+    "full_distribution": {
+      "anger": 703,
+      "disgust": 84,
+      "fear": 90,
+      "joy": 2054,
+      "sadness": 317,
+      "surprise": 573,
+      "neutral": 1606
+    },
+    "accepted_distribution": {
+      "anger": 63,
+      "disgust": 13,
+      "fear": 15,
+      "joy": 1159,
+      "sadness": 64,
+      "surprise": 50,
+      "neutral": 127
+    },
+    "rejected_distribution": {
+      "anger": 640,
+      "disgust": 71,
+      "fear": 75,
+      "joy": 895,
+      "sadness": 253,
+      "surprise": 523,
+      "neutral": 1479
+    },
+    "rejection_rate_per_class": {
+      "anger": 0.9104,
+      "disgust": 0.8452,
+      "fear": 0.8333,
+      "joy": 0.4357,
+      "sadness": 0.7981,
+      "surprise": 0.9127,
+      "neutral": 0.9209
+    },
+    "encoder_acc_per_class_rejected": {
+      "anger": 0.5625,
+      "disgust": 0.3803,
+      "fear": 0.6667,
+      "joy": 0.6894,
+      "sadness": 0.4862,
+      "surprise": 0.6195,
+      "neutral": 0.5869
+    },
+    "encoder_acc_per_class_full": {
+      "anger": 0.5789,
+      "disgust": 0.4405,
+      "fear": 0.7111,
+      "joy": 0.8637,
+      "sadness": 0.571,
+      "surprise": 0.623,
+      "neutral": 0.589
+    },
+    "mean_confidence_per_class": {
+      "anger": 0.4325,
+      "disgust": 0.4452,
+      "fear": 0.4991,
+      "joy": 0.7175,
+      "sadness": 0.4742,
+      "surprise": 0.4234,
+      "neutral": 0.4121
+    },
+    "top_confusions_on_rejected": [
+      {
+        "true": "neutral",
+        "predicted": "joy",
+        "count": 225,
+        "pct_of_class_errors": 36.8
+      },
+      {
+        "true": "neutral",
+        "predicted": "surprise",
+        "count": 165,
+        "pct_of_class_errors": 27.0
+      },
+      {
+        "true": "joy",
+        "predicted": "neutral",
+        "count": 163,
+        "pct_of_class_errors": 58.6
+      },
+      {
+        "true": "neutral",
+        "predicted": "anger",
+        "count": 154,
+        "pct_of_class_errors": 25.2
+      },
+      {
+        "true": "anger",
+        "predicted": "neutral",
+        "count": 127,
+        "pct_of_class_errors": 45.4
+      },
+      {
+        "true": "surprise",
+        "predicted": "neutral",
+        "count": 88,
+        "pct_of_class_errors": 44.2
+      },
+      {
+        "true": "surprise",
+        "predicted": "joy",
+        "count": 58,
+        "pct_of_class_errors": 29.1
+      },
+      {
+        "true": "joy",
+        "predicted": "anger",
+        "count": 55,
+        "pct_of_class_errors": 19.8
+      },
+      {
+        "true": "anger",
+        "predicted": "joy",
+        "count": 47,
+        "pct_of_class_errors": 16.8
+      },
+      {
+        "true": "neutral",
+        "predicted": "sadness",
+        "count": 47,
+        "pct_of_class_errors": 7.7
+      },
+      {
+        "true": "sadness",
+        "predicted": "anger",
+        "count": 41,
+        "pct_of_class_errors": 31.5
+      },
+      {
+        "true": "anger",
+        "predicted": "surprise",
+        "count": 39,
+        "pct_of_class_errors": 13.9
+      },
+      {
+        "true": "sadness",
+        "predicted": "neutral",
+        "count": 38,
+        "pct_of_class_errors": 29.2
+      },
+      {
+        "true": "anger",
+        "predicted": "sadness",
+        "count": 37,
+        "pct_of_class_errors": 13.2
+      },
+      {
+        "true": "joy",
+        "predicted": "surprise",
+        "count": 32,
+        "pct_of_class_errors": 11.5
+      },
+      {
+        "true": "surprise",
+        "predicted": "anger",
+        "count": 30,
+        "pct_of_class_errors": 15.1
+      },
+      {
+        "true": "sadness",
+        "predicted": "joy",
+        "count": 27,
+        "pct_of_class_errors": 20.8
+      },
+      {
+        "true": "anger",
+        "predicted": "disgust",
+        "count": 25,
+        "pct_of_class_errors": 8.9
+      },
+      {
+        "true": "disgust",
+        "predicted": "anger",
+        "count": 20,
+        "pct_of_class_errors": 45.5
+      },
+      {
+        "true": "joy",
+        "predicted": "sadness",
+        "count": 18,
+        "pct_of_class_errors": 6.5
+      }
+    ]
+  }
+]

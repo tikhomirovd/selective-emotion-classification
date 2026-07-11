@@ -117,14 +117,26 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     return e / e.sum(axis=1, keepdims=True)
 
 
-def find_checkpoint(cfg: Dict) -> str:
+def find_checkpoint(cfg: Dict, ckpt_root_override: Optional[str] = None) -> str:
+    # Optional override: if provided and the cfg uses a glob, replace the
+    # `experiments/single_model_roberta` prefix with the override. Used to
+    # point conformal eval at a seed-specific checkpoint under
+    # experiments/multiseed/seedX/single_model_roberta/.
     if "ckpt_dir" in cfg:
+        if ckpt_root_override and "xlmr" in cfg["ckpt_dir"]:
+            return ckpt_root_override
         return cfg["ckpt_dir"]
+    glob_pattern = cfg["ckpt_glob"]
+    if ckpt_root_override:
+        glob_pattern = glob_pattern.replace(
+            "experiments/single_model_roberta",
+            ckpt_root_override.rstrip("/"),
+        )
     matches = sorted(
-        Path().glob(cfg["ckpt_glob"]), key=lambda p: int(p.name.split("-")[-1])
+        Path().glob(glob_pattern), key=lambda p: int(p.name.split("-")[-1])
     )
     if not matches:
-        raise FileNotFoundError(f"No checkpoint matching {cfg['ckpt_glob']}")
+        raise FileNotFoundError(f"No checkpoint matching {glob_pattern}")
     return str(matches[-1])
 
 
@@ -218,9 +230,10 @@ def run_dataset(
     alphas: List[float],
     seed: int,
     freeze_only: bool = False,
+    ckpt_root_override: Optional[str] = None,
 ) -> Optional[Dict]:
     log.info(f"=== {ds_key.upper()} ===")
-    ckpt = find_checkpoint(cfg)
+    ckpt = find_checkpoint(cfg, ckpt_root_override=ckpt_root_override)
     log.info(f"  checkpoint: {ckpt}")
 
     tokenizer = AutoTokenizer.from_pretrained(cfg["tokenizer"])
@@ -397,14 +410,22 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--freeze-only", action="store_true",
                    help="Just freeze the calibration index splits and exit.")
+    p.add_argument("--ckpt-root", type=str, default=None,
+                   help="Override checkpoint root. For RoBERTa, replaces the "
+                        "default 'experiments/single_model_roberta' prefix in "
+                        "the glob (use e.g. 'experiments/multiseed/seed44/single_model_roberta'). "
+                        "For CEDR/XLM-R, replaces ckpt_dir when 'xlmr' is in the path.")
     args = p.parse_args()
 
     log.info(f"device = {DEVICE}")
     log.info(f"datasets = {args.datasets}, alphas = {args.alphas}, seed = {args.seed}")
+    if args.ckpt_root:
+        log.info(f"ckpt-root override = {args.ckpt_root}")
 
     for ds_key in args.datasets:
         run_dataset(ds_key, DATASETS[ds_key], args.alphas, args.seed,
-                    freeze_only=args.freeze_only)
+                    freeze_only=args.freeze_only,
+                    ckpt_root_override=args.ckpt_root)
 
 
 if __name__ == "__main__":

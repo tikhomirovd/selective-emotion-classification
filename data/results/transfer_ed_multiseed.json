@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "macro_f1_per_seed": {
+    "42": 0.4937,
+    "43": 0.4959,
+    "44": 0.4883
+  },
+  "macro_f1_mean": 0.4926,
+  "macro_f1_std": 0.0039,
+  "n_seeds": 3,
+  "dataset": "empathetic_dialogues",
+  "split": "test",
+  "target_taxonomy": "ekman",
+  "note": "GE-trained RoBERTa-base applied zero-shot to ED test. Full coverage (no abstention)."
+}

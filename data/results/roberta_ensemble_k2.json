@@ -10,5 +10,5 @@
   "macro_f1_mean": 0.6233,
   "consensus_agreement_rate": 0.9171,
   "macro_f1_on_consensus": 0.6549,
-  "note": "k=2 cannot perform majority vote without arbitrary tie-breaking; we report (a) per-seed macro-F1 mean as the k=2 ensemble proxy, and (b) macro-F1 on the consensus subset where both seeds agree. A k>=3 ensemble would give a proper majority vote and likely a higher single number; left to future work."
+  "note": "k=2 cannot perform majority vote without arbitrary tie-breaking; we report (a) per-seed macro-F1 mean and (b) macro-F1 on the consensus subset where both seeds agree. See roberta_ensemble_k3.json for the proper majority-vote ensemble."
 }

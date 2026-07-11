@@ -1,0 +1,23 @@
+{
+  "n": 5427,
+  "n_seeds": 3,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "macro_f1_per_seed": {
+    "42": 0.6137,
+    "43": 0.6219,
+    "44": 0.6187
+  },
+  "macro_f1_mean": 0.6181,
+  "macro_f1_std": 0.0041,
+  "macro_f1_ensemble_majority_vote": 0.6216,
+  "three_way_tie_rate": 0.0042,
+  "all_three_agreement_rate": 0.8753,
+  "any_pair_agreement_rate": 0.9958,
+  "macro_f1_on_unanimous_subset": 0.6594,
+  "unanimous_coverage": 0.8753,
+  "note": "k=3 majority vote with deterministic tie-break to seed-42 on three-way disagreement. macro_f1_on_unanimous_subset reports the selective-accept variant: accept only when all three seeds agree."
+}

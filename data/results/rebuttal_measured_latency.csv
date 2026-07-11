@@ -1,0 +1,9 @@
+system,latency_s_per_sample,wall_s_per_sample,calls_per_sample,ratio_to_encoder_bs1,source
+encoder_roberta_base (bs=1),0.00723,0.00519,1.0,1.0,measured now
+llm_zs,0.7398,0.7398,1.0,102.3,experiments/e01/ge_v6_n5427_s42.json
+llm_lora,0.5028,0.5028,1.0,69.5,experiments/e05/eval/ep1/ge_test.json
+llm_vote_k3,5.3386,1.9682,3.0,738.4,experiments/e25/voting_ge_multisenti_k3_T0.70_n5427_s42.json
+llm_self_consistency_k5,8.9106,3.2755,5.0,1232.4,experiments/e26/voting_ge_self_consistency_k5_T0.70_n5427_s42.json
+llm_mas_esc,7.1172,2.6249,3.0,984.4,experiments/e27/multiagentesc_ge_n5427_s42.json
+llm_heterogeneous_k3,5.3151,1.9619,3.0,735.1,experiments/e28/voting_ge_heterogeneous_voting_k3_T0.00_n5427_s42.json
+llm_zs_gemma3_4b,1.5331,0.1918,1.0,212.0,experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json

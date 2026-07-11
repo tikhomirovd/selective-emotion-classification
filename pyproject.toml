@@ -5,7 +5,7 @@ description = "Selective prediction with conformal guarantees for compact-LLM em
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-authors = [{ name = "Dmitry Tikhomirov", email = "dimasta00@gmail.com" }]
+authors = [{ name = "Anonymous Authors" }]
 
 dependencies = [
   # Core ML

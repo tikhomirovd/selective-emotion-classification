@@ -1,0 +1,74 @@
+{
+  "dataset": "ag_news",
+  "n_test": 2000,
+  "encoder": {
+    "model": "roberta-base (20k subsample, 2 epochs, seed 42)",
+    "full_macro_f1": 0.9344,
+    "full_accuracy": 0.9345,
+    "temperature": 1.2124770576521504
+  },
+  "llm": {
+    "model": "qwen3.5:4b",
+    "full_macro_f1": 0.812282,
+    "full_accuracy": 0.816,
+    "parse_failure_rate": 0.0,
+    "avg_time_per_sample_s": 2.0452
+  },
+  "margin_gate_sweep": [
+    {
+      "budget": 0.05,
+      "n_fwd": 100,
+      "enc_acc_on_slice": 0.5,
+      "llm_acc_on_slice": 0.4,
+      "delta": -0.1,
+      "mcnemar_b": 30,
+      "mcnemar_c": 20,
+      "p_exact": 0.20263875106454066,
+      "hybrid_full_macro_f1": 0.9294
+    },
+    {
+      "budget": 0.1,
+      "n_fwd": 200,
+      "enc_acc_on_slice": 0.625,
+      "llm_acc_on_slice": 0.45,
+      "delta": -0.175,
+      "mcnemar_b": 69,
+      "mcnemar_c": 34,
+      "p_exact": 0.0007275705786733463,
+      "hybrid_full_macro_f1": 0.9167
+    },
+    {
+      "budget": 0.2,
+      "n_fwd": 400,
+      "enc_acc_on_slice": 0.7475,
+      "llm_acc_on_slice": 0.4625,
+      "delta": -0.285,
+      "mcnemar_b": 156,
+      "mcnemar_c": 42,
+      "p_exact": 1.2780855778490297e-16,
+      "hybrid_full_macro_f1": 0.8759
+    },
+    {
+      "budget": 0.3,
+      "n_fwd": 600,
+      "enc_acc_on_slice": 0.8133,
+      "llm_acc_on_slice": 0.5367,
+      "delta": -0.2767,
+      "mcnemar_b": 210,
+      "mcnemar_c": 44,
+      "p_exact": 4.070080454793371e-27,
+      "hybrid_full_macro_f1": 0.8476
+    },
+    {
+      "budget": 0.5,
+      "n_fwd": 1000,
+      "enc_acc_on_slice": 0.876,
+      "llm_acc_on_slice": 0.672,
+      "delta": -0.204,
+      "mcnemar_b": 249,
+      "mcnemar_c": 45,
+      "p_exact": 2.1843661837279756e-35,
+      "hybrid_full_macro_f1": 0.8275
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "encoder_timing": {
+    "system": "encoder_roberta_base",
+    "device": "mps",
+    "n_timed": 500,
+    "bs1_median_s": 0.00723,
+    "bs1_mean_s": 0.0073,
+    "bs32_amortized_s_per_sample": 0.00519,
+    "checkpoint": "experiments/multiseed/seed42/single_model_roberta/checkpoint-4071"
+  },
+  "llm_timings_raw": [
+    {
+      "system": "llm_zs",
+      "latency_s_per_sample": 0.7398,
+      "wall_s_per_sample": 0.7398,
+      "calls_per_sample": 1.0,
+      "n_samples": 5427,
+      "source": "experiments/e01/ge_v6_n5427_s42.json",
+      "unit_rule": "divided_by_1000 (field was ms)",
+      "raw_avg_time_field": 739.786029
+    },
+    {
+      "system": "llm_lora",
+      "latency_s_per_sample": 0.5028,
+      "wall_s_per_sample": 0.5028,
+      "calls_per_sample": 1.0,
+      "n_samples": 5427,
+      "source": "experiments/e05/eval/ep1/ge_test.json",
+      "unit_rule": "taken_as_seconds",
+      "raw_avg_time_field": 0.5028
+    },
+    {
+      "system": "llm_vote_k3",
+      "latency_s_per_sample": 5.3386,
+      "wall_s_per_sample": 1.9682,
+      "calls_per_sample": 3.0,
+      "n_samples": 5427,
+      "source": "experiments/e25/voting_ge_multisenti_k3_T0.70_n5427_s42.json",
+      "unit_rule": "divided_by_1000 (field was ms)",
+      "raw_avg_time_field": 5338.566471
+    },
+    {
+      "system": "llm_self_consistency_k5",
+      "latency_s_per_sample": 8.9106,
+      "wall_s_per_sample": 3.2755,
+      "calls_per_sample": 5.0,
+      "n_samples": 5427,
+      "source": "experiments/e26/voting_ge_self_consistency_k5_T0.70_n5427_s42.json",
+      "unit_rule": "divided_by_1000 (field was ms)",
+      "raw_avg_time_field": 8910.564695
+    },
+    {
+      "system": "llm_mas_esc",
+      "latency_s_per_sample": 7.1172,
+      "wall_s_per_sample": 2.6249,
+      "calls_per_sample": 3.0,
+      "n_samples": 5427,
+      "source": "experiments/e27/multiagentesc_ge_n5427_s42.json",
+      "unit_rule": "divided_by_1000 (field was ms)",
+      "raw_avg_time_field": 7117.24306
+    },
+    {
+      "system": "llm_heterogeneous_k3",
+      "latency_s_per_sample": 5.3151,
+      "wall_s_per_sample": 1.9619,
+      "calls_per_sample": 3.0,
+      "n_samples": 5427,
+      "source": "experiments/e28/voting_ge_heterogeneous_voting_k3_T0.00_n5427_s42.json",
+      "unit_rule": "divided_by_1000 (field was ms)",
+      "raw_avg_time_field": 5315.139493
+    },
+    {
+      "system": "llm_zs_gemma3_4b",
+      "latency_s_per_sample": 1.5331,
+      "wall_s_per_sample": 0.1918,
+      "calls_per_sample": 1.0,
+      "n_samples": 5427,
+      "source": "experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json",
+      "unit_rule": "taken_as_seconds",
+      "raw_avg_time_field": 1.5331
+    }
+  ],
+  "table": [
+    {
+      "system": "encoder_roberta_base (bs=1)",
+      "latency_s_per_sample": 0.00723,
+      "wall_s_per_sample": 0.00519,
+      "calls_per_sample": 1.0,
+      "ratio_to_encoder_bs1": 1.0,
+      "source": "measured now"
+    },
+    {
+      "system": "llm_zs",
+      "latency_s_per_sample": 0.7398,
+      "wall_s_per_sample": 0.7398,
+      "calls_per_sample": 1.0,
+      "ratio_to_encoder_bs1": 102.3,
+      "source": "experiments/e01/ge_v6_n5427_s42.json"
+    },
+    {
+      "system": "llm_lora",
+      "latency_s_per_sample": 0.5028,
+      "wall_s_per_sample": 0.5028,
+      "calls_per_sample": 1.0,
+      "ratio_to_encoder_bs1": 69.5,
+      "source": "experiments/e05/eval/ep1/ge_test.json"
+    },
+    {
+      "system": "llm_vote_k3",
+      "latency_s_per_sample": 5.3386,
+      "wall_s_per_sample": 1.9682,
+      "calls_per_sample": 3.0,
+      "ratio_to_encoder_bs1": 738.4,
+      "source": "experiments/e25/voting_ge_multisenti_k3_T0.70_n5427_s42.json"
+    },
+    {
+      "system": "llm_self_consistency_k5",
+      "latency_s_per_sample": 8.9106,
+      "wall_s_per_sample": 3.2755,
+      "calls_per_sample": 5.0,
+      "ratio_to_encoder_bs1": 1232.4,
+      "source": "experiments/e26/voting_ge_self_consistency_k5_T0.70_n5427_s42.json"
+    },
+    {
+      "system": "llm_mas_esc",
+      "latency_s_per_sample": 7.1172,
+      "wall_s_per_sample": 2.6249,
+      "calls_per_sample": 3.0,
+      "ratio_to_encoder_bs1": 984.4,
+      "source": "experiments/e27/multiagentesc_ge_n5427_s42.json"
+    },
+    {
+      "system": "llm_heterogeneous_k3",
+      "latency_s_per_sample": 5.3151,
+      "wall_s_per_sample": 1.9619,
+      "calls_per_sample": 3.0,
+      "ratio_to_encoder_bs1": 735.1,
+      "source": "experiments/e28/voting_ge_heterogeneous_voting_k3_T0.00_n5427_s42.json"
+    },
+    {
+      "system": "llm_zs_gemma3_4b",
+      "latency_s_per_sample": 1.5331,
+      "wall_s_per_sample": 0.1918,
+      "calls_per_sample": 1.0,
+      "ratio_to_encoder_bs1": 212.0,
+      "source": "experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json"
+    }
+  ]
+}

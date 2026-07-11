@@ -92,21 +92,14 @@ All three are loaded automatically by `automaslite.data_utils.DatasetWrapper`.
 ## Citation
 
 ```bibtex
-@inproceedings{tikhomirov2026selective,
+@inproceedings{anonymous2026selective,
   title={When the Compact LLM Verifier Slot Does Not Pay Off:
          Encoder-First Selective Routing for Closed-Label Emotion Classification},
-  author={Tikhomirov, Dmitry and Savchenko, Andrey},
+  author={Anonymous Authors},
   booktitle={Submitted, 2026},
   year={2026}
 }
 ```
-
-## Acknowledgements
-
-This work originated as part of a Master's thesis at HSE University. The full
-thesis includes additional experiments (LoRA fine-tuning, hidden-state probing,
-verbalizer sweeps, multi-backbone audits) that are deliberately not included
-in this paper-focused repository.
 
 ## License
 

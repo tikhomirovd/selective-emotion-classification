@@ -2,7 +2,7 @@
 
 Produces three PDFs in paper/figures/:
 
-  rebuttal_pareto_verifiers.pdf
+  pareto_verifiers.pdf
       Pareto front across seeds with verifier-slot identity annotated.
       Tells the reviewer which (if any) LLM verifier survives Pareto
       selection.
@@ -64,10 +64,12 @@ def render_pareto_verifiers(agg_path: Path, out: Path) -> None:
         print(f"skip: empty pareto rows in {agg_path}")
         return
 
-    fig, ax = plt.subplots(figsize=(5.4, 3.8))
+    fig, ax = plt.subplots(figsize=(5.4, 3.6))
     seen_labels: set = set()
+    present_verifiers: set = set()
     for row in rows:
         vt = row["verifier_type"]
+        present_verifiers.add(vt)
         style = VERIFIER_STYLE.get(vt, {"color": "k", "marker": "x", "label": vt})
         label = style["label"] if style["label"] not in seen_labels else None
         seen_labels.add(style["label"])
@@ -79,12 +81,34 @@ def render_pareto_verifiers(agg_path: Path, out: Path) -> None:
         )
 
     ax.set_xlabel("Average cost per sample (encoder-forward units)")
-    ax.set_ylabel("Macro-F1 (test)")
-    ax.set_title("Pareto front by verifier slot (NSGA-II, RoBERTa-base + GoEmotions)")
+    ax.set_ylabel("Macro-F1 (GoEmotions test)")
+    ax.set_title("Pareto front: LLM verifiers do not survive selection",
+                 fontsize=10)
     ax.grid(True, alpha=0.3)
-    ax.legend(fontsize=7, loc="lower right", frameon=True, ncol=2)
+    # Place legend in the upper-right empty quadrant; rejected-verifiers
+    # annotation goes below the main cluster to avoid collisions.
+    ax.legend(fontsize=7, loc="upper right", frameon=True, ncol=1,
+              title="Pareto-selected slot", title_fontsize=7)
+
+    rejected_styles = [
+        v for v in VERIFIER_STYLE
+        if v not in present_verifiers and v != "encoder_only"
+    ]
+    rejected_labels = [VERIFIER_STYLE[v]["label"] for v in rejected_styles]
+    if rejected_labels:
+        # Build a wrapped two-line annotation under the title.
+        lbl = ", ".join(rejected_labels)
+        ax.text(
+            0.5, -0.30,
+            "Pareto-rejected across all seeds: " + lbl,
+            transform=ax.transAxes,
+            ha="center", va="top", fontsize=7, color="#444444",
+            wrap=True,
+        )
+
     fig.tight_layout()
-    fig.savefig(out, dpi=200)
+    fig.subplots_adjust(bottom=0.22)
+    fig.savefig(out, dpi=200, bbox_inches="tight")
     plt.close(fig)
     print(f"wrote {out}")
 
@@ -194,7 +218,7 @@ def main() -> None:
     args = p.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    render_pareto_verifiers(args.agg, args.out_dir / "rebuttal_pareto_verifiers.pdf")
+    render_pareto_verifiers(args.agg, args.out_dir / "pareto_verifiers.pdf")
     render_rejected_slice(args.agg, args.out_dir / "rebuttal_rejected_slice.pdf")
     render_cost_ratio(args.cost_ratio_json, args.out_dir / "rebuttal_cost_ratio.pdf")
 
