@@ -1,0 +1,195 @@
+{
+  "task": "agnews",
+  "prompt_variant": "v6",
+  "regression_anchor_4b": 0.812282,
+  "per_rung": [
+    {
+      "slug": "qwen3.5-4b",
+      "label": "Qwen3.5-4B",
+      "params_total_b": 4.0,
+      "n": 2000,
+      "macro_f1": 0.812282,
+      "accuracy": 0.816,
+      "per_class_f1": {
+        "world": 0.8288,
+        "sports": 0.9342,
+        "business": 0.7876,
+        "sci_tech": 0.6986
+      },
+      "pred_distribution": {
+        "world": 0.2785,
+        "sports": 0.236,
+        "business": 0.329,
+        "sci_tech": 0.1565
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0,
+      "cost_usd": null,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_agnews/llm_zs_agnews_qwen35-4b_n2000_s42.json"
+    },
+    {
+      "slug": "qwen3.5-9b",
+      "label": "Qwen3.5-9B",
+      "params_total_b": 9.0,
+      "n": 2000,
+      "macro_f1": 0.795618,
+      "accuracy": 0.8055,
+      "per_class_f1": {
+        "world": 0.8235,
+        "sports": 0.9578,
+        "business": 0.7721,
+        "sci_tech": 0.629
+      },
+      "pred_distribution": {
+        "world": 0.2855,
+        "sports": 0.248,
+        "business": 0.3445,
+        "sci_tech": 0.122
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.028302,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-9b_agnews_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-27b",
+      "label": "Qwen3.5-27B",
+      "params_total_b": 27.0,
+      "n": 2000,
+      "macro_f1": 0.854927,
+      "accuracy": 0.8575,
+      "per_class_f1": {
+        "world": 0.8716,
+        "sports": 0.9673,
+        "business": 0.819,
+        "sci_tech": 0.7618
+      },
+      "pred_distribution": {
+        "world": 0.2525,
+        "sports": 0.2545,
+        "business": 0.319,
+        "sci_tech": 0.174
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.058082,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-27b_agnews_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-122b-a10b",
+      "label": "Qwen3.5-122B-A10B",
+      "params_total_b": 122.0,
+      "n": 2000,
+      "macro_f1": 0.852187,
+      "accuracy": 0.855,
+      "per_class_f1": {
+        "world": 0.8719,
+        "sports": 0.9652,
+        "business": 0.8145,
+        "sci_tech": 0.7571
+      },
+      "pred_distribution": {
+        "world": 0.2615,
+        "sports": 0.2525,
+        "business": 0.316,
+        "sci_tech": 0.17
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.07741,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-122b-a10b_agnews_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-397b-a17b",
+      "label": "Qwen3.5-397B-A17B",
+      "params_total_b": 397.0,
+      "n": 2000,
+      "macro_f1": 0.879946,
+      "accuracy": 0.8805,
+      "per_class_f1": {
+        "world": 0.8835,
+        "sports": 0.9682,
+        "business": 0.843,
+        "sci_tech": 0.8251
+      },
+      "pred_distribution": {
+        "world": 0.248,
+        "sports": 0.253,
+        "business": 0.2945,
+        "sci_tech": 0.2045
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.114347,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-397b-a17b_agnews_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.7-max",
+      "label": "Qwen3.7-Max",
+      "params_total_b": null,
+      "n": 2000,
+      "macro_f1": 0.885047,
+      "accuracy": 0.8855,
+      "per_class_f1": {
+        "world": 0.8948,
+        "sports": 0.9693,
+        "business": 0.8475,
+        "sci_tech": 0.8286
+      },
+      "pred_distribution": {
+        "world": 0.2395,
+        "sports": 0.2545,
+        "business": 0.301,
+        "sci_tech": 0.205
+      },
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "off_taxonomy_pred_rate": 0.0,
+      "parse_failure_rate": 0.0015,
+      "cost_usd": 0.420101,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.7-max_agnews_v6_s42.json"
+    }
+  ],
+  "caveats": [
+    "Rung 0 (Qwen3.5-4B) and the Gemma3-4B reference row are local Ollama runs at Q4_K_M; API rungs are served by the provider at bf16/fp8. Serving precision therefore varies along the ladder.",
+    "Qwen3.5 9B and 27B are dense; 122B-A10B and 397B-A17B are mixture-of-experts, so both total and active parameter counts are reported.",
+    "Qwen3.7-Max is closed-weights and its size is undisclosed; it is an upper bound from what is available, not a point on the open-weight scaling curve.",
+    "The newer Qwen3.8-Max was probed and excluded: its endpoint returns HTTP 400 'Reasoning is mandatory for this endpoint and cannot be disabled', so it cannot be run under the frozen zero-shot protocol. Forcing reasoning on would change two variables at once (scale and decoding regime) and would raise the per-call cost by orders of magnitude, which cuts against the cheap-escalation premise rather than for it.",
+    "API latency is not comparable to the local measurements in the latency table (network and third-party batching dominate); call counts are the comparable quantity. Every API cache carries latency_comparable=false.",
+    "Models behind an API can change silently, so exact model ids, the serving provider and the run date are recorded in each cache's api_meta block."
+  ]
+}

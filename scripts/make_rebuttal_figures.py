@@ -18,6 +18,13 @@ Produces three PDFs in paper/figures/:
       Pareto-share of LLM-slot configurations as a function of the
       encoder-to-LLM cost ratio (the A3 sensitivity sweep).
 
+  agreement_bins.pdf
+      Accuracy of the encoder and of two verifiers on the forwarded slice,
+      binned by annotator plurality agreement. Reads from
+      data/results/rebuttal_slice_characterization.csv rather than the search
+      aggregate, and shows that encoder and verifier accuracy are governed by
+      the same variable: how much the human annotators agreed.
+
 Run AFTER `aggregate_llm_verifier_search.py` has produced
 `data/results/llm_verifier_search_aggregate.json`.
 """
@@ -52,6 +59,10 @@ VERIFIER_STYLE: Dict[str, Dict] = {
     "llm_mas_esc":             {"color": "#8c564b", "marker": "*", "label": "MultiAgentESC"},
     "llm_heterogeneous_k3":    {"color": "#7f7f7f", "marker": "h", "label": "hetero vote $k{=}3$"},
 }
+
+# Best 4B verifier on the forwarded slice (Table 2): the reference the size
+# ladder is measured against -- supervision ties, scale does not.
+LORA_4B_DELTA = -0.002
 
 
 def render_pareto_verifiers(agg_path: Path, out: Path) -> None:
@@ -208,12 +219,211 @@ def render_cost_ratio(cost_ratio_path: Path, out: Path) -> None:
     print(f"wrote {out}")
 
 
+def render_agreement_bins(csv_path: Path, out: Path) -> None:
+    """Accuracy on the forwarded slice, binned by annotator plurality.
+
+    Encoder and verifier accuracy rise and fall together with human agreement,
+    which is the visual form of the mechanism argument: what the gate forwards
+    is annotation ambiguity, not a knowledge gap a compact LLM could close.
+    """
+    if not csv_path.exists():
+        print(f"skip: {csv_path} not found")
+        return
+
+    import csv as _csv
+
+    rows = list(_csv.DictReader(csv_path.open()))
+    if not rows:
+        print(f"skip: no rows in {csv_path}")
+        return
+
+    bins = ["<=0.50", "0.50-0.75", "0.75-1.00", "1.00"]
+    bin_labels = ["$\\leq$0.50", "0.50–0.75", "0.75–1.00", "1.00"]
+    series = [
+        ("enc_acc", "encoder", "#1f77b4"),
+        ("lora_acc", "LoRA Qwen3.5-4B", "#2ca02c"),
+        ("zs_acc", "zero-shot Qwen3.5-4B", "#d62728"),
+    ]
+
+    def cell(bucket: str, key: str) -> tuple[float, float]:
+        vals = [float(r[key]) for r in rows if r["bucket_plurality"] == bucket]
+        return float(np.mean(vals)), float(np.std(vals, ddof=1) if len(vals) > 1 else 0.0)
+
+    shares = [np.mean([float(r["share_of_rejected"]) for r in rows
+                       if r["bucket_plurality"] == b]) for b in bins]
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.0))
+    x = np.arange(len(bins))
+    width = 0.26
+    for i, (key, label, color) in enumerate(series):
+        means, errs = zip(*[cell(b, key) for b in bins])
+        ax.bar(x + (i - 1) * width, means, width, yerr=errs, capsize=2,
+               color=color, label=label, error_kw={"elinewidth": 0.8})
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{lbl}\n({share:.0%} of slice)"
+                        for lbl, share in zip(bin_labels, shares)])
+    ax.set_xlabel("Annotator plurality agreement on the forwarded example")
+    ax.set_ylabel("Accuracy")
+    ax.set_ylim(0.0, 0.95)
+    ax.grid(True, axis="y", alpha=0.3)
+    ax.set_axisbelow(True)
+    ax.legend(fontsize=7, loc="upper left", frameon=True)
+    fig.tight_layout()
+    fig.savefig(out, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print(f"wrote {out}")
+
+
+def render_size_ladder(ladder_path: Path, out: Path) -> None:
+    """Scale is not the missing ingredient: the slice deficit does not close.
+
+    Same family, same prompt, same decoding -- only verifier size changes. The
+    LoRA-4B reference line shows what does close the gap: task supervision.
+    """
+    if not ladder_path.exists():
+        print(f"skip: {ladder_path} not found")
+        return
+    data = json.loads(ladder_path.read_text())
+    rungs = [r for r in data["per_rung"] if r.get("on_ladder")]
+    if not rungs:
+        print(f"skip: no ladder rungs in {ladder_path}")
+        return
+
+    sized = [r for r in rungs if r.get("params_total_b")]
+    closed = [r for r in rungs if not r.get("params_total_b")]
+    style = {
+        "dense": {"color": "#1f77b4", "marker": "o", "label": "dense"},
+        "moe": {"color": "#ff7f0e", "marker": "s", "label": "mixture-of-experts"},
+    }
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.6))
+    ax.axhline(0.0, color="k", linewidth=1.0)
+    ax.axhline(LORA_4B_DELTA, color="#9467bd", linestyle="--", linewidth=1.2,
+               label=f"Qwen3.5-4B LoRA (${LORA_4B_DELTA:+.3f}$, tie)")
+
+    xs = [r["params_total_b"] for r in sized]
+    ys = [r["mean_delta"] for r in sized]
+    ax.plot(xs, ys, color="#666666", linewidth=1.0, zorder=1)
+
+    seen: set = set()
+    for r in sized:
+        st = style.get(r["arch"], {"color": "k", "marker": "x", "label": r["arch"]})
+        lo = r["mean_delta"] - r["mean_ci95_lo"]
+        hi = r["mean_ci95_hi"] - r["mean_delta"]
+        label = st["label"] if st["label"] not in seen else None
+        seen.add(st["label"])
+        ax.errorbar(r["params_total_b"], r["mean_delta"],
+                    yerr=[[lo], [hi]], fmt=st["marker"], color=st["color"],
+                    markersize=7, capsize=3, elinewidth=0.9,
+                    markeredgecolor="black", markeredgewidth=0.4,
+                    label=label, zorder=3)
+
+    # Closed-weight flagship: size undisclosed, so it is placed to the right of
+    # the largest open rung and drawn detached from the scaling curve.
+    if closed:
+        x_closed = max(xs) * 3.0
+        for r in closed:
+            lo = r["mean_delta"] - r["mean_ci95_lo"]
+            hi = r["mean_ci95_hi"] - r["mean_delta"]
+            ax.errorbar(x_closed, r["mean_delta"], yerr=[[lo], [hi]],
+                        fmt="*", color="#d62728", markersize=13, capsize=3,
+                        elinewidth=0.9, markeredgecolor="black",
+                        markeredgewidth=0.4, zorder=3,
+                        label="closed, size undisclosed")
+            ax.annotate(r["label"], (x_closed, r["mean_delta"]),
+                        textcoords="offset points", xytext=(0, -14),
+                        ha="center", fontsize=7)
+
+    for r in sized:
+        ax.annotate(r["label"].replace("Qwen3.5-", ""),
+                    (r["params_total_b"], r["mean_delta"]),
+                    textcoords="offset points", xytext=(0, 9),
+                    ha="center", fontsize=7)
+
+    ax.set_xscale("log")
+    # Tick at the actual model sizes; the default log decades read as "4x10^0".
+    ticks = list(xs) + ([x_closed] if closed else [])
+    ax.set_xticks(ticks)
+    ax.set_xticklabels(
+        [f"{int(v)}B" for v in xs] + (["Max"] if closed else []), fontsize=8
+    )
+    ax.minorticks_off()
+    ax.set_xlabel("Verifier size (total parameters; log scale)")
+    ax.set_ylabel(r"$\Delta$ accuracy on the forwarded slice")
+    # No in-axes title: this figure goes into the paper, where the LaTeX
+    # caption carries the claim.
+    # Keep the zero line and the flat band of rungs both comfortably in frame.
+    lo_y = min(r["mean_ci95_lo"] for r in rungs)
+    ax.set_ylim(lo_y - 0.03, 0.03)
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=7, loc="center left", frameon=True)
+    fig.tight_layout()
+    fig.savefig(out, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print(f"wrote {out}")
+
+
+def render_ladder_crosstask(results_dir: Path, out: Path) -> None:
+    """The flat GoEmotions ladder is about labels, not about ability.
+
+    Same models, same prompt skeleton, same parser, four datasets. Scale lifts
+    every task whose labels carry no dataset-specific grouping convention, and
+    only GoEmotions -- whose 28 emotions are folded into 7 Ekman classes by a
+    convention a zero-shot model cannot guess -- stays flat.
+    """
+    tasks = [
+        ("cedr", "CEDR (ru emotion)", "#9467bd", "D"),
+        ("agnews", "AG News (topic)", "#2ca02c", "s"),
+        ("ed", "EmpatheticDialogues", "#ff7f0e", "^"),
+        ("goemotions", "GoEmotions", "#d62728", "o"),
+    ]
+    fig, ax = plt.subplots(figsize=(5.4, 3.6))
+    plotted = 0
+    for key, label, color, marker in tasks:
+        path = results_dir / f"rebuttal_ladder_{key}_v6.json"
+        if not path.exists():
+            print(f"skip cross-task {key}: {path} not found")
+            continue
+        rows = [
+            r for r in json.loads(path.read_text())["per_rung"] if r.get("params_total_b")
+        ]
+        if len(rows) < 2:
+            continue
+        xs = [r["params_total_b"] for r in rows]
+        ys = [r["macro_f1"] for r in rows]
+        ax.plot(xs, ys, marker=marker, color=color, label=label, markersize=6,
+                linewidth=1.4, markeredgecolor="black", markeredgewidth=0.4)
+        plotted += 1
+    if not plotted:
+        print("skip: no cross-task ladder results")
+        plt.close(fig)
+        return
+
+    ax.set_xscale("log")
+    ax.set_xticks([4, 9, 27, 122, 397])
+    ax.set_xticklabels(["4B", "9B", "27B", "122B", "397B"], fontsize=8)
+    ax.minorticks_off()
+    ax.set_xlabel("Verifier size (total parameters; log scale)")
+    ax.set_ylabel("Standalone macro-F1")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=7, loc="center right", frameon=True)
+    fig.tight_layout()
+    fig.savefig(out, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print(f"wrote {out}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agg", type=Path,
                    default=RESULTS_DIR / "llm_verifier_search_aggregate.json")
     p.add_argument("--cost-ratio-json", type=Path,
                    default=RESULTS_DIR / "llm_verifier_cost_ratio_sweep.json")
+    p.add_argument("--slice-csv", type=Path,
+                   default=RESULTS_DIR / "rebuttal_slice_characterization.csv")
+    p.add_argument("--size-ladder-json", type=Path,
+                   default=RESULTS_DIR / "rebuttal_size_ladder.json")
     p.add_argument("--out-dir", type=Path, default=FIG_DIR)
     args = p.parse_args()
 
@@ -221,6 +431,9 @@ def main() -> None:
     render_pareto_verifiers(args.agg, args.out_dir / "pareto_verifiers.pdf")
     render_rejected_slice(args.agg, args.out_dir / "rebuttal_rejected_slice.pdf")
     render_cost_ratio(args.cost_ratio_json, args.out_dir / "rebuttal_cost_ratio.pdf")
+    render_agreement_bins(args.slice_csv, args.out_dir / "agreement_bins.pdf")
+    render_size_ladder(args.size_ladder_json, args.out_dir / "size_ladder.pdf")
+    render_ladder_crosstask(RESULTS_DIR, args.out_dir / "ladder_crosstask.pdf")
 
 
 if __name__ == "__main__":

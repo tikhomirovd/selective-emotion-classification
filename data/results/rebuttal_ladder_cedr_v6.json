@@ -1,0 +1,237 @@
+{
+  "task": "cedr",
+  "prompt_variant": "v6",
+  "regression_anchor_4b": null,
+  "per_rung": [
+    {
+      "slug": "qwen3.5-4b",
+      "label": "Qwen3.5-4B",
+      "params_total_b": 4.0,
+      "n": 1148,
+      "macro_f1": 0.74641,
+      "accuracy": 0.710801,
+      "per_class_f1": {
+        "anger": 0.6645,
+        "fear": 0.7879,
+        "joy": 0.7867,
+        "sadness": 0.8012,
+        "surprise": 0.6917
+      },
+      "pred_distribution": {
+        "anger": 0.1638,
+        "disgust": 0.0017,
+        "fear": 0.1115,
+        "joy": 0.2491,
+        "sadness": 0.2535,
+        "surprise": 0.088,
+        "neutral": 0.1324
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.1341,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.0,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-4b_cedr_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-9b",
+      "label": "Qwen3.5-9B",
+      "params_total_b": 9.0,
+      "n": 1148,
+      "macro_f1": 0.752485,
+      "accuracy": 0.744774,
+      "per_class_f1": {
+        "anger": 0.6286,
+        "fear": 0.806,
+        "joy": 0.8746,
+        "sadness": 0.7692,
+        "surprise": 0.684
+      },
+      "pred_distribution": {
+        "anger": 0.1986,
+        "disgust": 0.0183,
+        "fear": 0.115,
+        "joy": 0.2953,
+        "sadness": 0.2256,
+        "surprise": 0.0906,
+        "neutral": 0.0566
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.0749,
+      "parse_failure_rate": 0.0009,
+      "cost_usd": 0.016332,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-9b_cedr_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-27b",
+      "label": "Qwen3.5-27B",
+      "params_total_b": 27.0,
+      "n": 1148,
+      "macro_f1": 0.783883,
+      "accuracy": 0.753484,
+      "per_class_f1": {
+        "anger": 0.7224,
+        "fear": 0.8281,
+        "joy": 0.8228,
+        "sadness": 0.8436,
+        "surprise": 0.7025
+      },
+      "pred_distribution": {
+        "anger": 0.1228,
+        "disgust": 0.0096,
+        "fear": 0.1298,
+        "joy": 0.2483,
+        "sadness": 0.2779,
+        "surprise": 0.0993,
+        "neutral": 0.1124
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.122,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.033762,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-27b_cedr_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-122b-a10b",
+      "label": "Qwen3.5-122B-A10B",
+      "params_total_b": 122.0,
+      "n": 1148,
+      "macro_f1": 0.804598,
+      "accuracy": 0.777875,
+      "per_class_f1": {
+        "anger": 0.736,
+        "fear": 0.8403,
+        "joy": 0.8639,
+        "sadness": 0.8429,
+        "surprise": 0.7399
+      },
+      "pred_distribution": {
+        "anger": 0.1115,
+        "disgust": 0.0157,
+        "fear": 0.1324,
+        "joy": 0.2866,
+        "sadness": 0.2639,
+        "surprise": 0.0941,
+        "neutral": 0.0958
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.1115,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.044992,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-122b-a10b_cedr_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.5-397b-a17b",
+      "label": "Qwen3.5-397B-A17B",
+      "params_total_b": 397.0,
+      "n": 1148,
+      "macro_f1": 0.808699,
+      "accuracy": 0.797909,
+      "per_class_f1": {
+        "anger": 0.6953,
+        "fear": 0.8451,
+        "joy": 0.8795,
+        "sadness": 0.8736,
+        "surprise": 0.75
+      },
+      "pred_distribution": {
+        "anger": 0.0967,
+        "disgust": 0.0314,
+        "fear": 0.1289,
+        "joy": 0.2761,
+        "sadness": 0.3049,
+        "surprise": 0.1002,
+        "neutral": 0.0618
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.0932,
+      "parse_failure_rate": 0.0,
+      "cost_usd": 0.066327,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.5-397b-a17b_cedr_v6_s42.json"
+    },
+    {
+      "slug": "qwen3.7-max",
+      "label": "Qwen3.7-Max",
+      "params_total_b": null,
+      "n": 1148,
+      "macro_f1": 0.827311,
+      "accuracy": 0.807491,
+      "per_class_f1": {
+        "anger": 0.7319,
+        "fear": 0.8571,
+        "joy": 0.8576,
+        "sadness": 0.8798,
+        "surprise": 0.8101
+      },
+      "pred_distribution": {
+        "anger": 0.0984,
+        "disgust": 0.0331,
+        "fear": 0.1193,
+        "joy": 0.2544,
+        "sadness": 0.3084,
+        "surprise": 0.1315,
+        "neutral": 0.0549
+      },
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "off_taxonomy_pred_rate": 0.088,
+      "parse_failure_rate": 0.0009,
+      "cost_usd": 0.243025,
+      "source": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/rebuttal_cache/qwen3.7-max_cedr_v6_s42.json"
+    }
+  ],
+  "caveats": [
+    "Rung 0 (Qwen3.5-4B) and the Gemma3-4B reference row are local Ollama runs at Q4_K_M; API rungs are served by the provider at bf16/fp8. Serving precision therefore varies along the ladder.",
+    "Qwen3.5 9B and 27B are dense; 122B-A10B and 397B-A17B are mixture-of-experts, so both total and active parameter counts are reported.",
+    "Qwen3.7-Max is closed-weights and its size is undisclosed; it is an upper bound from what is available, not a point on the open-weight scaling curve.",
+    "The newer Qwen3.8-Max was probed and excluded: its endpoint returns HTTP 400 'Reasoning is mandatory for this endpoint and cannot be disabled', so it cannot be run under the frozen zero-shot protocol. Forcing reasoning on would change two variables at once (scale and decoding regime) and would raise the per-call cost by orders of magnitude, which cuts against the cheap-escalation premise rather than for it.",
+    "API latency is not comparable to the local measurements in the latency table (network and third-party batching dominate); call counts are the comparable quantity. Every API cache carries latency_comparable=false.",
+    "Models behind an API can change silently, so exact model ids, the serving provider and the run date are recorded in each cache's api_meta block."
+  ]
+}

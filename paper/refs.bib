@@ -57,6 +57,16 @@
   howpublished = {\url{https://qwen.ai/blog?id=qwen3.5}}
 }
 
+% Added for the verifier size ladder (Appendix L): the closed frontier rung.
+@misc{qwen37max,
+  author       = {{Qwen Team}},
+  title        = {{Qwen3.7}: The Agent Frontier},
+  year         = {2026},
+  month        = may,
+  note         = {Blog post; {Qwen3.7-Max} is closed-weights and API-only},
+  howpublished = {\url{https://qwen.ai/blog?id=qwen3.7}}
+}
+
 % ============================================================
 % AutoMAS: automatic multi-agent system construction
 % ============================================================
@@ -308,3 +318,183 @@
   note      = {arXiv:2111.09543}
 }
 
+
+% ============================================================
+% Added for the camera-ready revision
+% ============================================================
+
+@inproceedings{zhang2015agnews,
+  author    = {Zhang, Xiang and Zhao, Junbo and LeCun, Yann},
+  title     = {Character-level Convolutional Networks for Text Classification},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {28},
+  year      = {2015},
+  note      = {arXiv:1509.01626}
+}
+
+@misc{gemma3,
+  author       = {{Gemma Team}},
+  title        = {{Gemma 3} Technical Report},
+  year         = {2025},
+  howpublished = {arXiv:2503.19786}
+}
+
+@inproceedings{poria2019meld,
+  author    = {Poria, Soujanya and Hazarika, Devamanyu and Majumder, Navonil
+               and Naik, Gautam and Cambria, Erik and Mihalcea, Rada},
+  title     = {{MELD}: A Multimodal Multi-Party Dataset for Emotion Recognition
+               in Conversations},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for
+               Computational Linguistics (ACL)},
+  pages     = {527--536},
+  year      = {2019}
+}
+
+@article{busso2008iemocap,
+  author  = {Busso, Carlos and Bulut, Murtaza and Lee, Chi-Chun and Kazemzadeh,
+             Abe and Mower, Emily and Kim, Samuel and Chang, Jeannette N. and
+             Lee, Sungbok and Narayanan, Shrikanth S.},
+  title   = {{IEMOCAP}: Interactive Emotional Dyadic Motion Capture Database},
+  journal = {Language Resources and Evaluation},
+  volume  = {42},
+  number  = {4},
+  pages   = {335--359},
+  year    = {2008}
+}
+
+% ---------- Selective prediction, deferral, cascades ----------
+
+@article{chow1970reject,
+  author  = {Chow, C. K.},
+  title   = {On Optimum Recognition Error and Reject Tradeoff},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {16},
+  number  = {1},
+  pages   = {41--46},
+  year    = {1970}
+}
+
+@article{elyaniv2010selective,
+  author  = {El-Yaniv, Ran and Wiener, Yair},
+  title   = {On the Foundations of Noise-Free Selective Classification},
+  journal = {Journal of Machine Learning Research},
+  volume  = {11},
+  pages   = {1605--1641},
+  year    = {2010}
+}
+
+@inproceedings{madras2018deferral,
+  author    = {Madras, David and Pitassi, Toniann and Zemel, Richard},
+  title     = {Predict Responsibly: Improving Fairness and Accuracy by Learning
+               to Defer},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {31},
+  year      = {2018},
+  note      = {arXiv:1711.06664}
+}
+
+@inproceedings{mozannar2020defer,
+  author    = {Mozannar, Hussein and Sontag, David},
+  title     = {Consistent Estimators for Learning to Defer to an Expert},
+  booktitle = {Proceedings of the 37th International Conference on Machine
+               Learning (ICML)},
+  pages     = {7076--7087},
+  year      = {2020},
+  note      = {arXiv:2006.01862}
+}
+
+@inproceedings{varshney2022cascading,
+  author    = {Varshney, Neeraj and Baral, Chitta},
+  title     = {Model Cascading: Towards Jointly Improving Efficiency and
+               Accuracy of {NLP} Systems},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in
+               Natural Language Processing (EMNLP)},
+  pages     = {11007--11021},
+  year      = {2022}
+}
+
+% ---------- Uncertainty and novelty scores used as gates ----------
+
+@inproceedings{lakshminarayanan2017ensembles,
+  author    = {Lakshminarayanan, Balaji and Pritzel, Alexander and
+               Blundell, Charles},
+  title     = {Simple and Scalable Predictive Uncertainty Estimation using
+               Deep Ensembles},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {30},
+  year      = {2017},
+  note      = {arXiv:1612.01474}
+}
+
+@inproceedings{lee2018mahalanobis,
+  author    = {Lee, Kimin and Lee, Kibok and Lee, Honglak and Shin, Jinwoo},
+  title     = {A Simple Unified Framework for Detecting Out-of-Distribution
+               Samples and Adversarial Attacks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {31},
+  year      = {2018},
+  note      = {arXiv:1807.03888}
+}
+
+@inproceedings{sun2022knnood,
+  author    = {Sun, Yiyou and Ming, Yifei and Zhu, Xiaojin and Li, Yixuan},
+  title     = {Out-of-Distribution Detection with Deep Nearest Neighbors},
+  booktitle = {Proceedings of the 39th International Conference on Machine
+               Learning (ICML)},
+  pages     = {20827--20840},
+  year      = {2022},
+  note      = {arXiv:2204.06507}
+}
+
+% ---------- Annotation ambiguity ----------
+
+@inproceedings{plank2022variation,
+  author    = {Plank, Barbara},
+  title     = {The ``Problem'' of Human Label Variation: On Ground Truth in
+               Data, Modeling and Evaluation},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in
+               Natural Language Processing (EMNLP)},
+  pages     = {10671--10682},
+  year      = {2022}
+}
+
+@article{uma2021disagreement,
+  author  = {Uma, Alexandra N. and Fornaciari, Tommaso and Hovy, Dirk and
+             Paun, Silviu and Plank, Barbara and Poesio, Massimo},
+  title   = {Learning from Disagreement: A Survey},
+  journal = {Journal of Artificial Intelligence Research},
+  volume  = {72},
+  pages   = {1385--1470},
+  year    = {2021}
+}
+
+% ---------- Dimensional emotion and conformal regression ----------
+
+@article{russell1980circumplex,
+  author  = {Russell, James A.},
+  title   = {A Circumplex Model of Affect},
+  journal = {Journal of Personality and Social Psychology},
+  volume  = {39},
+  number  = {6},
+  pages   = {1161--1178},
+  year    = {1980}
+}
+
+@inproceedings{mohammad2018vad,
+  author    = {Mohammad, Saif M.},
+  title     = {Obtaining Reliable Human Ratings of Valence, Arousal, and
+               Dominance for 20,000 {E}nglish Words},
+  booktitle = {Proceedings of the 56th Annual Meeting of the Association for
+               Computational Linguistics (ACL)},
+  pages     = {174--184},
+  year      = {2018}
+}
+
+@inproceedings{romano2019cqr,
+  author    = {Romano, Yaniv and Patterson, Evan and Cand{\`e}s, Emmanuel J.},
+  title     = {Conformalized Quantile Regression},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019},
+  note      = {arXiv:1905.03222}
+}

@@ -1,0 +1,719 @@
+{
+  "goemotions": {
+    "n_rungs": 6,
+    "agreement": {
+      "accuracy_vs_gold": {
+        "qwen3.5-4b": 0.487,
+        "qwen3.5-9b": 0.4822,
+        "qwen3.5-27b": 0.4796,
+        "qwen3.5-122b-a10b": 0.4848,
+        "qwen3.5-397b-a17b": 0.4831,
+        "qwen3.7-max": 0.4678
+      },
+      "pairwise_model_agreement": {
+        "qwen3.5-4b|qwen3.5-9b": 0.7842,
+        "qwen3.5-4b|qwen3.5-27b": 0.7796,
+        "qwen3.5-4b|qwen3.5-122b-a10b": 0.764,
+        "qwen3.5-4b|qwen3.5-397b-a17b": 0.7181,
+        "qwen3.5-4b|qwen3.7-max": 0.6947,
+        "qwen3.5-9b|qwen3.5-27b": 0.7874,
+        "qwen3.5-9b|qwen3.5-122b-a10b": 0.8027,
+        "qwen3.5-9b|qwen3.5-397b-a17b": 0.756,
+        "qwen3.5-9b|qwen3.7-max": 0.7183,
+        "qwen3.5-27b|qwen3.5-122b-a10b": 0.8327,
+        "qwen3.5-27b|qwen3.5-397b-a17b": 0.7966,
+        "qwen3.5-27b|qwen3.7-max": 0.7824,
+        "qwen3.5-122b-a10b|qwen3.5-397b-a17b": 0.8349,
+        "qwen3.5-122b-a10b|qwen3.7-max": 0.7969,
+        "qwen3.5-397b-a17b|qwen3.7-max": 0.8183
+      },
+      "mean_pairwise_agreement": 0.7778,
+      "mean_accuracy_vs_gold": 0.4808,
+      "large_rungs": [
+        "qwen3.5-27b",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-397b-a17b",
+        "qwen3.7-max"
+      ],
+      "large_rung_unanimity_rate": 0.677,
+      "accuracy_when_unanimous": 0.5596
+    },
+    "prediction_drift": {
+      "gold_distribution": {
+        "anger": 0.1295,
+        "disgust": 0.0155,
+        "fear": 0.0166,
+        "joy": 0.3785,
+        "sadness": 0.0584,
+        "surprise": 0.1056,
+        "neutral": 0.2959
+      },
+      "per_rung": {
+        "qwen3.5-4b": {
+          "params_total_b": 4.0,
+          "pred_distribution": {
+            "anger": 0.2141,
+            "disgust": 0.0177,
+            "fear": 0.0236,
+            "joy": 0.2504,
+            "sadness": 0.0586,
+            "surprise": 0.035,
+            "neutral": 0.4006
+          },
+          "tv_distance_to_gold": 0.1987
+        },
+        "qwen3.5-9b": {
+          "params_total_b": 9.0,
+          "pred_distribution": {
+            "anger": 0.2537,
+            "disgust": 0.0376,
+            "fear": 0.0258,
+            "joy": 0.2967,
+            "sadness": 0.0529,
+            "surprise": 0.0295,
+            "neutral": 0.3039
+          },
+          "tv_distance_to_gold": 0.1634
+        },
+        "qwen3.5-27b": {
+          "params_total_b": 27.0,
+          "pred_distribution": {
+            "anger": 0.1977,
+            "disgust": 0.0389,
+            "fear": 0.0359,
+            "joy": 0.2469,
+            "sadness": 0.0708,
+            "surprise": 0.0551,
+            "neutral": 0.3547
+          },
+          "tv_distance_to_gold": 0.1821
+        },
+        "qwen3.5-122b-a10b": {
+          "params_total_b": 122.0,
+          "pred_distribution": {
+            "anger": 0.1854,
+            "disgust": 0.0619,
+            "fear": 0.0295,
+            "joy": 0.2959,
+            "sadness": 0.0647,
+            "surprise": 0.0415,
+            "neutral": 0.3212
+          },
+          "tv_distance_to_gold": 0.1467
+        },
+        "qwen3.5-397b-a17b": {
+          "params_total_b": 397.0,
+          "pred_distribution": {
+            "anger": 0.15,
+            "disgust": 0.0932,
+            "fear": 0.0278,
+            "joy": 0.3026,
+            "sadness": 0.079,
+            "surprise": 0.0426,
+            "neutral": 0.3048
+          },
+          "tv_distance_to_gold": 0.1389
+        },
+        "qwen3.7-max": {
+          "params_total_b": null,
+          "pred_distribution": {
+            "anger": 0.1303,
+            "disgust": 0.11,
+            "fear": 0.0337,
+            "joy": 0.272,
+            "sadness": 0.0818,
+            "surprise": 0.0724,
+            "neutral": 0.2998
+          },
+          "tv_distance_to_gold": 0.1397
+        }
+      }
+    },
+    "scored_labels": [
+      "anger",
+      "disgust",
+      "fear",
+      "joy",
+      "sadness",
+      "surprise",
+      "neutral"
+    ],
+    "confusion_top_rung": {
+      "anger": {
+        "anger": 0.4253,
+        "disgust": 0.2134,
+        "fear": 0.0284,
+        "joy": 0.0441,
+        "sadness": 0.0612,
+        "surprise": 0.0356,
+        "neutral": 0.192,
+        "_n": 703
+      },
+      "disgust": {
+        "anger": 0.0952,
+        "disgust": 0.5119,
+        "fear": 0.0476,
+        "joy": 0.0714,
+        "sadness": 0.0595,
+        "surprise": 0.1071,
+        "neutral": 0.1071,
+        "_n": 84
+      },
+      "fear": {
+        "anger": 0.0444,
+        "disgust": 0.1,
+        "fear": 0.6333,
+        "joy": 0.0111,
+        "sadness": 0.1,
+        "surprise": 0.0444,
+        "neutral": 0.0667,
+        "_n": 90
+      },
+      "joy": {
+        "anger": 0.0487,
+        "disgust": 0.0555,
+        "fear": 0.0122,
+        "joy": 0.5584,
+        "sadness": 0.0574,
+        "surprise": 0.0399,
+        "neutral": 0.2278,
+        "_n": 2054
+      },
+      "sadness": {
+        "anger": 0.0946,
+        "disgust": 0.1577,
+        "fear": 0.0221,
+        "joy": 0.041,
+        "sadness": 0.4637,
+        "surprise": 0.0284,
+        "neutral": 0.1924,
+        "_n": 317
+      },
+      "surprise": {
+        "anger": 0.0855,
+        "disgust": 0.0663,
+        "fear": 0.0349,
+        "joy": 0.0803,
+        "sadness": 0.0419,
+        "surprise": 0.2565,
+        "neutral": 0.4346,
+        "_n": 573
+      },
+      "neutral": {
+        "anger": 0.1351,
+        "disgust": 0.1202,
+        "fear": 0.0311,
+        "joy": 0.1445,
+        "sadness": 0.061,
+        "surprise": 0.0729,
+        "neutral": 0.4352,
+        "_n": 1606
+      }
+    },
+    "lenient_multilabel": {
+      "note": "Leniency helps every rung by the same margin, so the single-label convention does not explain the ladder's flatness.",
+      "per_rung": {
+        "qwen3.5-4b": {
+          "strict": 0.487,
+          "lenient": 0.5123,
+          "gain": 0.0252
+        },
+        "qwen3.5-9b": {
+          "strict": 0.4822,
+          "lenient": 0.5051,
+          "gain": 0.0228
+        },
+        "qwen3.5-27b": {
+          "strict": 0.4796,
+          "lenient": 0.5038,
+          "gain": 0.0241
+        },
+        "qwen3.5-122b-a10b": {
+          "strict": 0.4848,
+          "lenient": 0.5088,
+          "gain": 0.024
+        },
+        "qwen3.5-397b-a17b": {
+          "strict": 0.4831,
+          "lenient": 0.5076,
+          "gain": 0.0245
+        },
+        "qwen3.7-max": {
+          "strict": 0.4678,
+          "lenient": 0.4944,
+          "gain": 0.0265
+        }
+      },
+      "multi_label_share": 0.0846
+    }
+  },
+  "agnews": {
+    "n_rungs": 6,
+    "agreement": {
+      "accuracy_vs_gold": {
+        "qwen3.5-4b": 0.816,
+        "qwen3.5-9b": 0.8055,
+        "qwen3.5-27b": 0.8575,
+        "qwen3.5-122b-a10b": 0.855,
+        "qwen3.5-397b-a17b": 0.8805,
+        "qwen3.7-max": 0.8855
+      },
+      "pairwise_model_agreement": {
+        "qwen3.5-4b|qwen3.5-9b": 0.9165,
+        "qwen3.5-4b|qwen3.5-27b": 0.9205,
+        "qwen3.5-4b|qwen3.5-122b-a10b": 0.925,
+        "qwen3.5-4b|qwen3.5-397b-a17b": 0.9105,
+        "qwen3.5-4b|qwen3.7-max": 0.9045,
+        "qwen3.5-9b|qwen3.5-27b": 0.9165,
+        "qwen3.5-9b|qwen3.5-122b-a10b": 0.9255,
+        "qwen3.5-9b|qwen3.5-397b-a17b": 0.8945,
+        "qwen3.5-9b|qwen3.7-max": 0.892,
+        "qwen3.5-27b|qwen3.5-122b-a10b": 0.9605,
+        "qwen3.5-27b|qwen3.5-397b-a17b": 0.952,
+        "qwen3.5-27b|qwen3.7-max": 0.9505,
+        "qwen3.5-122b-a10b|qwen3.5-397b-a17b": 0.9535,
+        "qwen3.5-122b-a10b|qwen3.7-max": 0.95,
+        "qwen3.5-397b-a17b|qwen3.7-max": 0.9655
+      },
+      "mean_pairwise_agreement": 0.9292,
+      "mean_accuracy_vs_gold": 0.85,
+      "large_rungs": [
+        "qwen3.5-27b",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-397b-a17b",
+        "qwen3.7-max"
+      ],
+      "large_rung_unanimity_rate": 0.919,
+      "accuracy_when_unanimous": 0.9037
+    },
+    "prediction_drift": {
+      "gold_distribution": {
+        "world": 0.25,
+        "sports": 0.25,
+        "business": 0.25,
+        "sci_tech": 0.25
+      },
+      "per_rung": {
+        "qwen3.5-4b": {
+          "params_total_b": 4.0,
+          "pred_distribution": {
+            "world": 0.2785,
+            "sports": 0.236,
+            "business": 0.329,
+            "sci_tech": 0.1565
+          },
+          "tv_distance_to_gold": 0.1075
+        },
+        "qwen3.5-9b": {
+          "params_total_b": 9.0,
+          "pred_distribution": {
+            "world": 0.2855,
+            "sports": 0.248,
+            "business": 0.3445,
+            "sci_tech": 0.122
+          },
+          "tv_distance_to_gold": 0.13
+        },
+        "qwen3.5-27b": {
+          "params_total_b": 27.0,
+          "pred_distribution": {
+            "world": 0.2525,
+            "sports": 0.2545,
+            "business": 0.319,
+            "sci_tech": 0.174
+          },
+          "tv_distance_to_gold": 0.076
+        },
+        "qwen3.5-122b-a10b": {
+          "params_total_b": 122.0,
+          "pred_distribution": {
+            "world": 0.2615,
+            "sports": 0.2525,
+            "business": 0.316,
+            "sci_tech": 0.17
+          },
+          "tv_distance_to_gold": 0.08
+        },
+        "qwen3.5-397b-a17b": {
+          "params_total_b": 397.0,
+          "pred_distribution": {
+            "world": 0.248,
+            "sports": 0.253,
+            "business": 0.2945,
+            "sci_tech": 0.2045
+          },
+          "tv_distance_to_gold": 0.0475
+        },
+        "qwen3.7-max": {
+          "params_total_b": null,
+          "pred_distribution": {
+            "world": 0.2395,
+            "sports": 0.2545,
+            "business": 0.301,
+            "sci_tech": 0.205
+          },
+          "tv_distance_to_gold": 0.0555
+        }
+      }
+    },
+    "scored_labels": [
+      "world",
+      "sports",
+      "business",
+      "sci_tech"
+    ]
+  },
+  "ed": {
+    "n_rungs": 6,
+    "agreement": {
+      "accuracy_vs_gold": {
+        "qwen3.5-4b": 0.6145,
+        "qwen3.5-9b": 0.6459,
+        "qwen3.5-27b": 0.6542,
+        "qwen3.5-122b-a10b": 0.6499,
+        "qwen3.5-397b-a17b": 0.6664,
+        "qwen3.7-max": 0.6869
+      },
+      "pairwise_model_agreement": {
+        "qwen3.5-4b|qwen3.5-9b": 0.8245,
+        "qwen3.5-4b|qwen3.5-27b": 0.843,
+        "qwen3.5-4b|qwen3.5-122b-a10b": 0.8411,
+        "qwen3.5-4b|qwen3.5-397b-a17b": 0.8336,
+        "qwen3.5-4b|qwen3.7-max": 0.8041,
+        "qwen3.5-9b|qwen3.5-27b": 0.8497,
+        "qwen3.5-9b|qwen3.5-122b-a10b": 0.8596,
+        "qwen3.5-9b|qwen3.5-397b-a17b": 0.8611,
+        "qwen3.5-9b|qwen3.7-max": 0.8415,
+        "qwen3.5-27b|qwen3.5-122b-a10b": 0.8985,
+        "qwen3.5-27b|qwen3.5-397b-a17b": 0.8938,
+        "qwen3.5-27b|qwen3.7-max": 0.8761,
+        "qwen3.5-122b-a10b|qwen3.5-397b-a17b": 0.8997,
+        "qwen3.5-122b-a10b|qwen3.7-max": 0.8816,
+        "qwen3.5-397b-a17b|qwen3.7-max": 0.8973
+      },
+      "mean_pairwise_agreement": 0.8603,
+      "mean_accuracy_vs_gold": 0.653,
+      "large_rungs": [
+        "qwen3.5-27b",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-397b-a17b",
+        "qwen3.7-max"
+      ],
+      "large_rung_unanimity_rate": 0.8076,
+      "accuracy_when_unanimous": 0.7253
+    },
+    "prediction_drift": {
+      "gold_distribution": {
+        "anger": 0.0952,
+        "disgust": 0.0334,
+        "fear": 0.1149,
+        "joy": 0.3399,
+        "sadness": 0.2384,
+        "surprise": 0.0818,
+        "neutral": 0.0964
+      },
+      "per_rung": {
+        "qwen3.5-4b": {
+          "params_total_b": 4.0,
+          "pred_distribution": {
+            "anger": 0.1039,
+            "disgust": 0.0232,
+            "fear": 0.1062,
+            "joy": 0.3627,
+            "sadness": 0.2305,
+            "surprise": 0.0224,
+            "neutral": 0.1511
+          },
+          "tv_distance_to_gold": 0.0862
+        },
+        "qwen3.5-9b": {
+          "params_total_b": 9.0,
+          "pred_distribution": {
+            "anger": 0.1365,
+            "disgust": 0.0366,
+            "fear": 0.1212,
+            "joy": 0.382,
+            "sadness": 0.2014,
+            "surprise": 0.0307,
+            "neutral": 0.0917
+          },
+          "tv_distance_to_gold": 0.0929
+        },
+        "qwen3.5-27b": {
+          "params_total_b": 27.0,
+          "pred_distribution": {
+            "anger": 0.0897,
+            "disgust": 0.035,
+            "fear": 0.1231,
+            "joy": 0.3316,
+            "sadness": 0.2392,
+            "surprise": 0.0382,
+            "neutral": 0.1432
+          },
+          "tv_distance_to_gold": 0.0574
+        },
+        "qwen3.5-122b-a10b": {
+          "params_total_b": 122.0,
+          "pred_distribution": {
+            "anger": 0.0909,
+            "disgust": 0.0374,
+            "fear": 0.1164,
+            "joy": 0.3651,
+            "sadness": 0.2274,
+            "surprise": 0.0295,
+            "neutral": 0.1334
+          },
+          "tv_distance_to_gold": 0.0677
+        },
+        "qwen3.5-397b-a17b": {
+          "params_total_b": 397.0,
+          "pred_distribution": {
+            "anger": 0.0964,
+            "disgust": 0.0441,
+            "fear": 0.12,
+            "joy": 0.3501,
+            "sadness": 0.2404,
+            "surprise": 0.0342,
+            "neutral": 0.1149
+          },
+          "tv_distance_to_gold": 0.0477
+        },
+        "qwen3.7-max": {
+          "params_total_b": null,
+          "pred_distribution": {
+            "anger": 0.0913,
+            "disgust": 0.0445,
+            "fear": 0.118,
+            "joy": 0.3568,
+            "sadness": 0.2408,
+            "surprise": 0.0547,
+            "neutral": 0.094
+          },
+          "tv_distance_to_gold": 0.0335
+        }
+      }
+    },
+    "scored_labels": [
+      "anger",
+      "disgust",
+      "fear",
+      "joy",
+      "sadness",
+      "surprise",
+      "neutral"
+    ]
+  },
+  "cedr": {
+    "n_rungs": 6,
+    "agreement": {
+      "accuracy_vs_gold": {
+        "qwen3.5-4b": 0.7108,
+        "qwen3.5-9b": 0.7448,
+        "qwen3.5-27b": 0.7535,
+        "qwen3.5-122b-a10b": 0.7779,
+        "qwen3.5-397b-a17b": 0.7979,
+        "qwen3.7-max": 0.8075
+      },
+      "pairwise_model_agreement": {
+        "qwen3.5-4b|qwen3.5-9b": 0.7866,
+        "qwen3.5-4b|qwen3.5-27b": 0.8014,
+        "qwen3.5-4b|qwen3.5-122b-a10b": 0.7883,
+        "qwen3.5-4b|qwen3.5-397b-a17b": 0.7622,
+        "qwen3.5-4b|qwen3.7-max": 0.7596,
+        "qwen3.5-9b|qwen3.5-27b": 0.7909,
+        "qwen3.5-9b|qwen3.5-122b-a10b": 0.8057,
+        "qwen3.5-9b|qwen3.5-397b-a17b": 0.7822,
+        "qwen3.5-9b|qwen3.7-max": 0.7587,
+        "qwen3.5-27b|qwen3.5-122b-a10b": 0.8676,
+        "qwen3.5-27b|qwen3.5-397b-a17b": 0.8545,
+        "qwen3.5-27b|qwen3.7-max": 0.838,
+        "qwen3.5-122b-a10b|qwen3.5-397b-a17b": 0.8641,
+        "qwen3.5-122b-a10b|qwen3.7-max": 0.8371,
+        "qwen3.5-397b-a17b|qwen3.7-max": 0.892
+      },
+      "mean_pairwise_agreement": 0.8126,
+      "mean_accuracy_vs_gold": 0.7654,
+      "large_rungs": [
+        "qwen3.5-27b",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-397b-a17b",
+        "qwen3.7-max"
+      ],
+      "large_rung_unanimity_rate": 0.7613,
+      "accuracy_when_unanimous": 0.8936
+    },
+    "prediction_drift": {
+      "gold_distribution": {
+        "anger": 0.1063,
+        "disgust": 0.0,
+        "fear": 0.1185,
+        "joy": 0.3023,
+        "sadness": 0.3293,
+        "surprise": 0.1437,
+        "neutral": 0.0
+      },
+      "per_rung": {
+        "qwen3.5-4b": {
+          "params_total_b": 4.0,
+          "pred_distribution": {
+            "anger": 0.1638,
+            "disgust": 0.0017,
+            "fear": 0.1115,
+            "joy": 0.2491,
+            "sadness": 0.2535,
+            "surprise": 0.088,
+            "neutral": 0.1324
+          },
+          "tv_distance_to_gold": 0.1916
+        },
+        "qwen3.5-9b": {
+          "params_total_b": 9.0,
+          "pred_distribution": {
+            "anger": 0.1986,
+            "disgust": 0.0183,
+            "fear": 0.115,
+            "joy": 0.2953,
+            "sadness": 0.2256,
+            "surprise": 0.0906,
+            "neutral": 0.0566
+          },
+          "tv_distance_to_gold": 0.1672
+        },
+        "qwen3.5-27b": {
+          "params_total_b": 27.0,
+          "pred_distribution": {
+            "anger": 0.1228,
+            "disgust": 0.0096,
+            "fear": 0.1298,
+            "joy": 0.2483,
+            "sadness": 0.2779,
+            "surprise": 0.0993,
+            "neutral": 0.1124
+          },
+          "tv_distance_to_gold": 0.1498
+        },
+        "qwen3.5-122b-a10b": {
+          "params_total_b": 122.0,
+          "pred_distribution": {
+            "anger": 0.1115,
+            "disgust": 0.0157,
+            "fear": 0.1324,
+            "joy": 0.2866,
+            "sadness": 0.2639,
+            "surprise": 0.0941,
+            "neutral": 0.0958
+          },
+          "tv_distance_to_gold": 0.1306
+        },
+        "qwen3.5-397b-a17b": {
+          "params_total_b": 397.0,
+          "pred_distribution": {
+            "anger": 0.0967,
+            "disgust": 0.0314,
+            "fear": 0.1289,
+            "joy": 0.2761,
+            "sadness": 0.3049,
+            "surprise": 0.1002,
+            "neutral": 0.0618
+          },
+          "tv_distance_to_gold": 0.1036
+        },
+        "qwen3.7-max": {
+          "params_total_b": null,
+          "pred_distribution": {
+            "anger": 0.0984,
+            "disgust": 0.0331,
+            "fear": 0.1193,
+            "joy": 0.2544,
+            "sadness": 0.3084,
+            "surprise": 0.1315,
+            "neutral": 0.0549
+          },
+          "tv_distance_to_gold": 0.0888
+        }
+      }
+    },
+    "scored_labels": [
+      "anger",
+      "fear",
+      "joy",
+      "sadness",
+      "surprise"
+    ]
+  },
+  "taxonomy_prompt_probe": {
+    "design": "Same frozen 2000-example subsample of the GE test split scored under both prompts; the v6 arm is a subset of the full-split caches, so only the taxonomy arm cost anything.",
+    "taxonomy_groups": {
+      "anger": [
+        "annoyance",
+        "disapproval"
+      ],
+      "fear": [
+        "nervousness"
+      ],
+      "joy": [
+        "amusement",
+        "approval",
+        "excitement",
+        "gratitude",
+        "love",
+        "optimism",
+        "relief",
+        "pride",
+        "admiration",
+        "desire",
+        "caring"
+      ],
+      "sadness": [
+        "disappointment",
+        "embarrassment",
+        "grief",
+        "remorse"
+      ],
+      "surprise": [
+        "realization",
+        "confusion",
+        "curiosity"
+      ]
+    },
+    "per_rung": {
+      "qwen3.5-4b": {
+        "n": 2000,
+        "v6_macro_f1": 0.4282,
+        "taxonomy_macro_f1": 0.4497,
+        "v6_accuracy": 0.4805,
+        "taxonomy_accuracy": 0.51,
+        "macro_f1_gain": 0.0215,
+        "accuracy_gain": 0.0295
+      },
+      "qwen3.5-9b": {
+        "n": 2000,
+        "v6_macro_f1": 0.3804,
+        "taxonomy_macro_f1": 0.3957,
+        "v6_accuracy": 0.476,
+        "taxonomy_accuracy": 0.4995,
+        "macro_f1_gain": 0.0153,
+        "accuracy_gain": 0.0235
+      },
+      "qwen3.5-397b-a17b": {
+        "n": 2000,
+        "v6_macro_f1": 0.3854,
+        "taxonomy_macro_f1": 0.4082,
+        "v6_accuracy": 0.476,
+        "taxonomy_accuracy": 0.507,
+        "macro_f1_gain": 0.0228,
+        "accuracy_gain": 0.031
+      },
+      "qwen3.7-max": {
+        "n": 2000,
+        "v6_macro_f1": 0.3674,
+        "taxonomy_macro_f1": 0.4061,
+        "v6_accuracy": 0.4495,
+        "taxonomy_accuracy": 0.5015,
+        "macro_f1_gain": 0.0387,
+        "accuracy_gain": 0.052
+      }
+    }
+  },
+  "reading": "High model-model agreement combined with low agreement against gold means the rungs share a coherent reading of the text and differ from the dataset's labelling convention, not from each other. Scale helps on AG News, whose labels carry no such convention, and does not help on GoEmotions. The ladder therefore measures convention fit, not emotion recognition ability, and the paper must not be read as claiming that large LLMs cannot recognise emotion."
+}

@@ -5,6 +5,7 @@ Produces:
   2. Per-class rejection rates
   3. Per-class encoder/verifier accuracy on rejected slice
   4. Top confusion pairs on rejected slice
+  5. Per-class corrections/corruptions the verifier applies to the encoder
 
 Usage:
     uv run python scripts/rebuttal_per_class_analysis.py
@@ -149,6 +150,50 @@ def analyze_verifiers_per_class(seed: int) -> dict[str, dict[str, float]]:
     return result
 
 
+def analyze_corrections_per_class(
+    seed: int, verifier_types: tuple[str, ...] = ("llm_lora", "llm_zs"),
+) -> dict[str, dict[str, dict[str, int]]]:
+    """How each verifier changes the encoder's answer, per gold class.
+
+    On the rejected slice, an example is *corrected* when the encoder is wrong
+    and the verifier is right, and *corrupted* in the opposite case; `net` is
+    their difference. This is the per-class decomposition of the aggregate tie
+    reported in the rejected-slice table.
+    """
+    d = json.loads(SEED_PATHS[seed].read_text())
+    labels = np.asarray(d["labels"], dtype=int)
+    preds = np.asarray(d["preds"], dtype=int)
+    rejected = ~np.asarray(d["accepted_mask"], dtype=bool)
+
+    verifiers = load_all_cached_verifiers("goemotions")
+    result: dict[str, dict[str, dict[str, int]]] = {}
+
+    for vt in verifier_types:
+        if vt not in verifiers:
+            continue
+        ver_pred = verifiers[vt].pred_idx
+        enc_ok = preds == labels
+        ver_ok = ver_pred == labels
+        per_class: dict[str, dict[str, int]] = {}
+        for i, name in enumerate(LABEL_NAMES):
+            mask = (labels == i) & rejected
+            corrected = int((mask & ~enc_ok & ver_ok).sum())
+            corrupted = int((mask & enc_ok & ~ver_ok).sum())
+            per_class[name] = {
+                "n": int(mask.sum()),
+                "corrected": corrected,
+                "corrupted": corrupted,
+                "net": corrected - corrupted,
+            }
+        per_class["TOTAL"] = {
+            k: sum(v[k] for n, v in per_class.items() if n != "TOTAL")
+            for k in ("n", "corrected", "corrupted", "net")
+        }
+        result[vt] = per_class
+
+    return result
+
+
 def main() -> None:
     print("=" * 70)
     print("PER-CLASS ERROR ANALYSIS ON REJECTED SLICE (GoEmotions)")
@@ -207,6 +252,15 @@ def main() -> None:
             row += f" {val:>7.3f}"
         print(row)
 
+    corrections = {seed: analyze_corrections_per_class(seed) for seed in (42, 43, 44)}
+    for vt in ("llm_lora", "llm_zs"):
+        print(f"\n--- WHAT {vt.upper()} CHANGES ON THE REJECTED SLICE (seed 42) ---")
+        print(f"{'Gold class':<12} {'n':>6} {'corrected':>10} {'corrupted':>10} {'net':>6}")
+        for name in LABEL_NAMES + ["TOTAL"]:
+            c = corrections[42][vt][name]
+            print(f"{name:<12} {c['n']:>6} {c['corrected']:>10} "
+                  f"{c['corrupted']:>10} {c['net']:>+6}")
+
     out_path = REPO / "data" / "results" / "rebuttal_per_class_analysis.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -219,8 +273,15 @@ def main() -> None:
             return obj.tolist()
         return obj
 
+    payload = {
+        "per_seed": all_seeds,
+        "verifier_acc_per_class_rejected": {
+            str(seed): analyze_verifiers_per_class(seed) for seed in (42, 43, 44)
+        },
+        "per_class_corrections": {str(k): v for k, v in corrections.items()},
+    }
     with open(out_path, "w") as f:
-        json.dump(all_seeds, f, indent=2, default=_convert)
+        json.dump(payload, f, indent=2, default=_convert)
     print(f"\nSaved to {out_path}")
 
 
