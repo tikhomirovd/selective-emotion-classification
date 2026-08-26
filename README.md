@@ -33,20 +33,33 @@ uv run python scripts/aggregate_multiseed.py
 uv run python scripts/aggregate_conformal_multiseed.py
 uv run python scripts/aggregate_llm_verifier_search.py
 uv run python scripts/compute_roberta_ensemble.py
-uv run python scripts/make_paper_figures.py
-uv run python scripts/make_rebuttal_figures.py
+uv run python scripts/rejected_slice_stats.py
+uv run python scripts/make_figures.py
 cd paper && latexmk -pdf main.tex
 ```
 
-Outputs `paper/main.pdf`, byte-close to the committed copy. All input CSVs
-and JSONs live under [data/results/](data/results/) and are commit-tracked.
+Every table and figure regenerates byte-identically from the committed inputs:
+the result tables in [data/results/](data/results/) and the per-example model
+predictions in [data/cache/](data/cache/). No GPU, no model server, no API key.
+
+Two analyses stand outside this. The alternative escalation gates
+(`escalation_gates.py`) score examples in representation space and need the
+94 MB encoder cache, which ships as a release asset:
+
+```bash
+uv run python scripts/fetch_encoder_cache.py
+```
+
+And `measured_latency.py` times a live model, so it is hardware-dependent by
+construction — re-running it on a different machine will and should give
+different absolute latencies than the ones in the paper's latency table.
 
 ## Reproducing from scratch (M-series Mac with MPS, ~2–3 h)
 
 ```bash
 uv sync
 
-# Stage 1: encoders + AutoMAS-lite + conformal (~2 h)
+# Stage 1: encoders + selective router + conformal (~2 h)
 bash scripts/run_paper_overnight.sh
 
 # Stage 2: verifier-slot expansion across seeds (~30 min with Qwen3.5-4B cached)
@@ -70,14 +83,15 @@ Each appendix analysis has one script and one cached artifact under
 [data/results/](data/results/), so every appendix table recomputes offline
 without re-running a model:
 
-| Appendix | Script |
-| --- | --- |
-| Measured deployment latency | `scripts/measured_latency.py` |
-| Characterizing the forwarded slice | `scripts/slice_characterization.py` |
-| Per-class analysis | `scripts/per_class_analysis.py` |
-| Alternative escalation gates | `scripts/escalation_gates.py` |
-| Verifier family and scale | `scripts/gemma_verifier.py`, `scripts/size_ladder.py`, `scripts/ladder_diagnostics.py` |
-| A non-affective closed-label task (AG News) | `scripts/agnews_transfer.py` |
+| Appendix | Script | Artifact |
+| --- | --- | --- |
+| Measured deployment latency | `measured_latency.py` | `measured_latency.{csv,json}` |
+| Characterizing the forwarded slice | `slice_characterization.py` | `slice_characterization.{csv,json}` |
+| Per-class analysis | `per_class_analysis.py` | `per_class_analysis.json` |
+| Alternative escalation gates | `escalation_gates.py` | `escalation_gates.{csv,json}` |
+| Verifier family and scale | `gemma_verifier.py`, `size_ladder.py`, `ladder_diagnostics.py` | `gemma_zs.json`, `size_ladder.{csv,json}`, `ladder_diagnostics.json` |
+| A non-affective closed-label task (AG News) | `agnews_transfer.py` | `agnews_transfer.{csv,json}` |
+| Rejected-slice statistical testing | `rejected_slice_stats.py` | `rejected_slice_stats.{csv,json}` |
 
 The size ladder above 4B runs through a third-party inference API; every
 prediction is cached together with its model identifier, serving provider and
@@ -86,22 +100,23 @@ run date, so the analysis stage needs no API key.
 ## Repository layout
 
 ```
-selective_routing/        # Python package (data loaders, agents, calibration, search)
-  agents/           # Encoder, Qwen, voting, MAS, cached_verifier wrappers
-  search/           # NSGA-II config space + objective evaluators
-scripts/            # CLI entry points (train, search, conformal, aggregate, figures)
+selective_routing/    # the package
+  agents/             # encoder, confidence estimator, verifier slots
+  graph/              # the confidence gate and the classify-then-verify graph
+  calibration/        # temperature scaling, split-conformal wrappers
+  search/             # NSGA-II config space and objective evaluators
+  evaluation/         # selective-prediction metrics, cost accounting
+  ladder.py           # which models are on the size ladder, and how to address them
+  prompts.py          # the zero-shot protocol, shared by every rung and task
+  stats.py            # paired McNemar / bootstrap / Stouffer
+  paths.py            # where cached predictions live, and in what order to look
+scripts/              # entry points: train, search, aggregate, the appendix analyses
 data/
-  splits/           # Frozen calibration index files (commit-tracked)
-  results/          # Per-seed and aggregate result tables (commit-tracked)
-    conformal/        # Split-conformal per-seed outputs
-    multiseed/        # RoBERTa baselines, selective_routing outputs
-    llm_verifier_search_*  # Verifier-slot expansion + cost-ratio sweep
-    rebuttal_*        # Appendix analyses: gates, slice, per-class, latency,
-                      #   AG News, second LLM family, size ladder
-  baselines/        # Multi-agent baseline numbers from prior thesis work
-paper/              # LaTeX source, bibliography, figures, compiled PDF
-  rebuttal.md          # Reviewer response notes
-  rebuttal_2026may/    # ARR May 2026 responses and the revision change-log
+  splits/             # frozen calibration and subsample indices
+  results/            # the tables the paper prints
+  cache/              # per-example model predictions (see data/cache/README.md)
+  baselines/          # multi-agent baseline numbers from earlier work
+paper/                # LaTeX source, bibliography, figures, compiled PDF
 ```
 
 Model checkpoints are intentionally not committed; the training scripts above
