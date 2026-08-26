@@ -50,20 +50,24 @@ from typing import Dict, List
 
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
+from selective_routing.data_utils import stratified_subsample
 from selective_routing.paths import EXPERIMENTS_ROOT, agnews_artifact
-from conformal_eval import stratified_subsample
-from rejected_slice_stats import _exact_mcnemar
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.prompts import (
+    AG_CATEGORIES_LINE as CATEGORIES_LINE,
+)
+from selective_routing.prompts import (
+    AG_LABELS,
+    parse_topic_response,
+)
+from selective_routing.prompts import AG_SYSTEM_PROMPT as SYSTEM_PROMPT
+from selective_routing.stats import exact_mcnemar
 
 SEED = 42                      # split seed: frozen indices and the LLM cache
 TRAIN_SEEDS = (42, 43, 44)     # encoder fine-tuning seeds, as on GoEmotions
 N_TRAIN, N_VAL, N_TEST = 20_000, 2_000, 2_000
 MAX_LEN = 128
 MODEL_LLM = "qwen3.5:4b"
-AG_LABELS = ["world", "sports", "business", "sci_tech"]
 
 # Live runs write into experiments/; reads fall back to the committed snapshot
 # under data/cache/agnews/ so the analysis stage works from a clean clone.
@@ -87,25 +91,6 @@ def encoder_dir(seed: int) -> Path:
     if seed == SEED and legacy.exists():
         return legacy.parent
     return agnews_artifact(f"enc_seed{seed}")
-
-SYSTEM_PROMPT = (
-    "You are an expert news topic classifier. "
-    "Classify the news article into exactly one of the provided categories. "
-    "Respond with ONLY the canonical English category token "
-    f"({', '.join(AG_LABELS)}), nothing else — no explanation, no punctuation, "
-    "no extra words."
-)
-CATEGORIES_LINE = " | ".join(AG_LABELS)
-
-# free-form output recovery, checked in order after exact/first-token match
-SUBSTRING_HINTS = [
-    ("sci_tech", "sci_tech"), ("sci/tech", "sci_tech"), ("sci-tech", "sci_tech"),
-    ("science", "sci_tech"), ("technolog", "sci_tech"), ("tech", "sci_tech"),
-    ("sport", "sports"), ("business", "business"), ("financ", "business"),
-    ("econom", "business"), ("world", "world"), ("politic", "world"),
-    ("internation", "world"),
-]
-
 
 def softmax(logits: np.ndarray) -> np.ndarray:
     shifted = logits - logits.max(axis=1, keepdims=True)
@@ -254,20 +239,6 @@ def stage_train(seed: int = SEED, keep_checkpoints: bool = False) -> None:
 # ---------------------------------------------------------------------------
 # stage: llm
 # ---------------------------------------------------------------------------
-def parse_topic_response(response_text: str) -> tuple[str, bool]:
-    """Return (label, parse_ok)."""
-    text = re.sub(r"<think>.*?</think>", "", response_text, flags=re.DOTALL)
-    cleaned = text.strip().lower()
-    first_tok = cleaned.split()[0] if cleaned else ""
-    for lbl in AG_LABELS:
-        if cleaned == lbl or first_tok == lbl:
-            return lbl, True
-    for hint, lbl in SUBSTRING_HINTS:
-        if hint in cleaned:
-            return lbl, True
-    return "world", False
-
-
 def ollama_chat(model: str, system: str, user: str, *, timeout: float = 120.0) -> str:
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     payload = json.dumps({
@@ -413,7 +384,7 @@ def _analyze_seed(seed: int, llm_pred: np.ndarray | None = None) -> Dict:
             "delta": round(float(v.mean() - e.mean()), 4),
             "mcnemar_b": b_disc,
             "mcnemar_c": c_disc,
-            "p_exact": float(_exact_mcnemar(b_disc, c_disc)),
+            "p_exact": float(exact_mcnemar(b_disc, c_disc)),
             "hybrid_full_macro_f1": round(
                 float(f1_score(test_labels, hybrid, average="macro")), 4),
         })

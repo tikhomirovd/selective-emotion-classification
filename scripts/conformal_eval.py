@@ -59,7 +59,11 @@ from selective_routing.calibration.conformal import (
     hoeffding_validity_bound,
 )
 from selective_routing.calibration.temperature_scale import TemperatureScaler
-from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.data_utils import (
+    DatasetWrapper,
+    TokenizedDataset,
+    stratified_subsample,
+)
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -140,38 +144,6 @@ def find_checkpoint(cfg: Dict, ckpt_root_override: Optional[str] = None) -> str:
     return str(matches[-1])
 
 
-def stratified_subsample(labels: np.ndarray, n: int, seed: int) -> np.ndarray:
-    """
-    Return n indices into `labels` that are stratified across class.
-
-    Uses a deterministic round-robin draw per class to hit exactly n. Falls
-    back to plain random if some class has fewer than its share.
-    """
-    rng = np.random.default_rng(seed)
-    n_total = len(labels)
-    if n >= n_total:
-        return np.arange(n_total)
-
-    classes, counts = np.unique(labels, return_counts=True)
-    proportions = counts / n_total
-    per_class_target = np.maximum(1, np.round(proportions * n).astype(int))
-
-    picks: List[int] = []
-    for c, tgt in zip(classes, per_class_target):
-        idx_c = np.where(labels == c)[0]
-        if len(idx_c) <= tgt:
-            picks.extend(idx_c.tolist())
-        else:
-            picks.extend(rng.choice(idx_c, size=tgt, replace=False).tolist())
-
-    # Trim or pad to exactly n
-    picks = sorted(set(picks))
-    if len(picks) > n:
-        picks = rng.choice(picks, size=n, replace=False).tolist()
-    elif len(picks) < n:
-        remaining = list(set(range(n_total)) - set(picks))
-        picks.extend(rng.choice(remaining, size=n - len(picks), replace=False).tolist())
-    return np.array(sorted(picks))
 
 
 def compute_logits(

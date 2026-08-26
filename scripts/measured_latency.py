@@ -42,7 +42,6 @@ import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
 
 from selective_routing.agents.cached_verifier import VERIFIER_CACHE_SPEC
 from selective_routing.data_utils import DatasetWrapper

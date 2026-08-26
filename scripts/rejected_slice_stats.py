@@ -39,75 +39,26 @@ from scipy.stats import binomtest, norm  # type: ignore
 
 from selective_routing.agents.cached_verifier import load_all_cached_verifiers
 from selective_routing.paths import REPO_ROOT as REPO
-from selective_routing.paths import run_artifact
+from selective_routing.runs import per_seed_rejected
+from selective_routing.stats import (
+    DEFAULT_ALPHA as ALPHA,
+)
+from selective_routing.stats import (
+    DEFAULT_N_BOOT as N_BOOT,
+)
+from selective_routing.stats import (
+    BOOTSTRAP_SEED,
+    exact_mcnemar,
+    paired_bootstrap_ci,
+    stouffer_combine,
+)
 
-SEED_PATHS = {
-    s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json")
-    for s in (42, 43, 44)
-}
+# One generator threaded through every bootstrap call, not one per call: the
+# committed CI bounds were produced by a single continuing stream, and
+# restarting it per verifier shifts them in the third decimal.
+RNG = np.random.default_rng(BOOTSTRAP_SEED)
 OUT_CSV = REPO / "data/results/rejected_slice_stats.csv"
 OUT_JSON = REPO / "data/results/rejected_slice_stats.json"
-
-N_BOOT = 10_000
-ALPHA = 0.05
-RNG = np.random.default_rng(20260525)
-
-
-def _exact_mcnemar(b: int, c: int) -> float:
-    """Exact two-sided McNemar p-value via binomial on the discordant pairs.
-
-    b: # of pairs where encoder correct, verifier wrong
-    c: # of pairs where verifier correct, encoder wrong
-    """
-    n = b + c
-    if n == 0:
-        return 1.0
-    k = min(b, c)
-    # Two-sided exact binomial test, p=0.5 null.
-    res = binomtest(k, n=n, p=0.5, alternative="two-sided")
-    return float(res.pvalue)
-
-
-def _paired_bootstrap_ci(
-    enc_correct: np.ndarray, ver_correct: np.ndarray, n_boot: int = N_BOOT
-) -> Tuple[float, float, float]:
-    """Paired bootstrap 95% CI for accuracy_diff = mean(ver) - mean(enc)."""
-    n = len(enc_correct)
-    diffs = np.empty(n_boot, dtype=float)
-    idx_pool = np.arange(n)
-    for b in range(n_boot):
-        idx = RNG.choice(idx_pool, size=n, replace=True)
-        diffs[b] = float(ver_correct[idx].mean() - enc_correct[idx].mean())
-    delta_hat = float(ver_correct.mean() - enc_correct.mean())
-    lo = float(np.quantile(diffs, ALPHA / 2))
-    hi = float(np.quantile(diffs, 1 - ALPHA / 2))
-    return delta_hat, lo, hi
-
-
-def _stouffer_combine(pvalues: List[float]) -> float:
-    """Combine independent two-sided p-values via Stouffer's z method.
-
-    Returns a two-sided combined p-value. With only 3 per-seed tests, this
-    is a coarse aggregation; we report it alongside the per-seed values."""
-    zs = np.array([norm.isf(p / 2) for p in pvalues], dtype=float)
-    z_comb = float(zs.sum() / np.sqrt(len(zs)))
-    # Two-sided combined p-value.
-    return float(2 * norm.sf(abs(z_comb)))
-
-
-def _per_seed_rejected(
-    seed: int,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return (encoder_correct_on_rejected, gold_on_rejected, rejected_mask)."""
-    d = json.loads(SEED_PATHS[seed].read_text())
-    preds = np.asarray(d["preds"], dtype=int)
-    labels = np.asarray(d["labels"], dtype=int)
-    accepted = np.asarray(d["accepted_mask"], dtype=bool)
-    rejected = ~accepted
-    enc_correct = (preds == labels)[rejected].astype(int)
-    gold_rej = labels[rejected]
-    return enc_correct, gold_rej, rejected
-
 
 def main() -> None:
     verifiers = load_all_cached_verifiers("goemotions")
@@ -122,7 +73,7 @@ def main() -> None:
         deltas: List[float] = []
         pvals: List[float] = []
         for seed in (42, 43, 44):
-            enc_correct, gold_rej, rej_mask = _per_seed_rejected(seed)
+            enc_correct, gold_rej, rej_mask = per_seed_rejected(seed)
             ver_pred_rej = ver_pred[rej_mask]
             if len(ver_pred_rej) != len(gold_rej):
                 raise RuntimeError(
@@ -133,8 +84,8 @@ def main() -> None:
             # McNemar discordants
             b = int(((enc_correct == 1) & (ver_correct == 0)).sum())
             c = int(((enc_correct == 0) & (ver_correct == 1)).sum())
-            p_mc = _exact_mcnemar(b, c)
-            delta, lo, hi = _paired_bootstrap_ci(enc_correct, ver_correct)
+            p_mc = exact_mcnemar(b, c)
+            delta, lo, hi = paired_bootstrap_ci(enc_correct, ver_correct, rng=RNG)
             per_seed.append({
                 "verifier": vt,
                 "seed": seed,
@@ -154,7 +105,7 @@ def main() -> None:
         # Aggregate across seeds: mean delta, std delta, Stouffer combined p.
         mean_delta = float(np.mean(deltas))
         std_delta = float(np.std(deltas, ddof=1))
-        comb_p = _stouffer_combine(pvals)
+        comb_p = stouffer_combine(pvals)
         agg[vt] = {
             "n_seeds": 3,
             "mean_delta_ver_minus_enc": round(mean_delta, 4),

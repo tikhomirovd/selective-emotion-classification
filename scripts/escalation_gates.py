@@ -52,14 +52,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.neighbors import NearestNeighbors
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from selective_routing.agents.cached_verifier import load_all_cached_verifiers
 from selective_routing.agents.label_mapper import EKMAN_LABELS
-from selective_routing.paths import encoder_cache, ladder_cache, run_artifact
-from rejected_slice_stats import _exact_mcnemar, _stouffer_combine
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import ladder_cache
+from selective_routing.runs import SeedData, softmax
+from selective_routing.stats import exact_mcnemar, stouffer_combine
 
 SEEDS = (42, 43, 44)
 BUDGETS = (0.20, 0.40, 0.60, "paper", 0.80)
@@ -71,12 +69,6 @@ OUT_JSON = REPO / "data/results/escalation_gates.json"
 OUT_CSV = REPO / "data/results/escalation_gates.csv"
 
 
-def softmax(logits: np.ndarray) -> np.ndarray:
-    shifted = logits - logits.max(axis=1, keepdims=True)
-    e = np.exp(shifted)
-    return e / e.sum(axis=1, keepdims=True)
-
-
 def conf_features(probs: np.ndarray) -> np.ndarray:
     """[max_prob, margin, entropy_conf, one-hot argmax] -> (N, 10)."""
     s = np.sort(probs, axis=1)
@@ -86,51 +78,6 @@ def conf_features(probs: np.ndarray) -> np.ndarray:
     ent_conf = 1.0 - ent / np.log(probs.shape[1])
     onehot = np.eye(probs.shape[1])[probs.argmax(axis=1)]
     return np.column_stack([maxp, margin, ent_conf, onehot])
-
-
-class SeedData:
-    def __init__(self, seed: int):
-        d = encoder_cache(f"seed{seed}")
-        if not d.is_dir():
-            raise SystemExit(
-                f"encoder cache for seed {seed} not found at {d}.\n"
-                "These logit and embedding dumps are 93 MB and ship as a release "
-                "asset rather than in the repository. Fetch them with:\n"
-                "    uv run python scripts/fetch_encoder_cache.py"
-            )
-        meta = json.loads((d / "meta.json").read_text())
-        self.seed = seed
-        self.T = meta["temperature"]
-        self.test_logits = np.load(d / "test_logits.npy")
-        self.test_labels = np.load(d / "test_labels.npy")
-        self.val_logits = np.load(d / "val_logits.npy")
-        self.val_labels = np.load(d / "val_labels.npy")
-        self.test_embeds = np.load(d / "test_embeds.npy").astype(np.float32)
-        self.train_embeds = np.load(d / "train10k_embeds.npy").astype(np.float32)
-        self.train_labels = np.load(d / "train10k_labels.npy")
-
-        self.probs_test = softmax(self.test_logits / self.T)
-        self.probs_val = softmax(self.val_logits / self.T)
-        self.enc_pred = self.probs_test.argmax(axis=1)
-        self.enc_correct = (self.enc_pred == self.test_labels).astype(np.int8)
-        s = np.sort(self.probs_test, axis=1)
-        self.margin = s[:, -1] - s[:, -2]
-
-        dump = json.loads(
-            run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json").read_text()
-        )
-        self.paper_rejected = ~np.asarray(dump["accepted_mask"], dtype=bool)
-        assert (np.asarray(dump["preds"]) == self.enc_pred).all()
-
-        deb = json.loads(
-            run_artifact(f"multiseed_deberta/seed{seed}/test_per_sample.json").read_text()
-        )
-        self.deberta_pred = np.asarray(deb["preds"], dtype=int)
-        assert len(self.deberta_pred) == len(self.enc_pred)
-
-    @property
-    def n(self) -> int:
-        return len(self.test_labels)
 
 
 def build_rankings(sd: SeedData, all_seed_preds: np.ndarray, gate_meta: Dict) -> Dict[str, np.ndarray]:
@@ -293,7 +240,7 @@ def main() -> None:
                         "ci95_hi": round(float(hi), 4),
                         "mcnemar_b": b_disc,
                         "mcnemar_c": c_disc,
-                        "p_exact": float(_exact_mcnemar(b_disc, c_disc)),
+                        "p_exact": float(exact_mcnemar(b_disc, c_disc)),
                         "hybrid_full_macro_f1": round(float(hybrid_f1), 4),
                     })
         print(f"seed {seed} done")
@@ -320,7 +267,7 @@ def main() -> None:
                     "std_delta": round(float(np.std(deltas, ddof=1)), 4),
                     "mean_jaccard_vs_margin": round(
                         float(np.mean([r["jaccard_vs_margin"] for r in cell])), 4),
-                    "stouffer_p": float(_stouffer_combine(pvals)),
+                    "stouffer_p": float(stouffer_combine(pvals)),
                     "mean_hybrid_full_f1": round(
                         float(np.mean([r["hybrid_full_macro_f1"] for r in cell])), 4),
                 })

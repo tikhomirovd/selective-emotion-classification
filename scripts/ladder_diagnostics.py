@@ -39,11 +39,9 @@ from typing import Dict, List, Optional
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
-from size_ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
+from selective_routing.ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
 
 OUT_JSON = REPO / "data/results/ladder_diagnostics.json"
 

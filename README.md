@@ -29,7 +29,7 @@ quick-start.)
 
 ```bash
 uv sync
-uv run python scripts/aggregate_automaslite_multiseed.py
+uv run python scripts/aggregate_multiseed.py
 uv run python scripts/aggregate_conformal_multiseed.py
 uv run python scripts/aggregate_llm_verifier_search.py
 uv run python scripts/compute_roberta_ensemble.py
@@ -72,12 +72,12 @@ without re-running a model:
 
 | Appendix | Script |
 | --- | --- |
-| Measured deployment latency | `scripts/rebuttal_measured_latency.py` |
-| Characterizing the forwarded slice | `scripts/rebuttal_slice_characterization.py` |
-| Per-class analysis | `scripts/rebuttal_per_class_analysis.py` |
-| Alternative escalation gates | `scripts/rebuttal_alt_gates.py` |
-| Verifier family and scale | `scripts/rebuttal_gemma_verifier.py`, `scripts/rebuttal_size_ladder.py`, `scripts/rebuttal_ladder_diagnostics.py` |
-| A non-affective closed-label task (AG News) | `scripts/rebuttal_new_task.py` |
+| Measured deployment latency | `scripts/measured_latency.py` |
+| Characterizing the forwarded slice | `scripts/slice_characterization.py` |
+| Per-class analysis | `scripts/per_class_analysis.py` |
+| Alternative escalation gates | `scripts/escalation_gates.py` |
+| Verifier family and scale | `scripts/gemma_verifier.py`, `scripts/size_ladder.py`, `scripts/ladder_diagnostics.py` |
+| A non-affective closed-label task (AG News) | `scripts/agnews_transfer.py` |
 
 The size ladder above 4B runs through a third-party inference API; every
 prediction is cached together with its model identifier, serving provider and

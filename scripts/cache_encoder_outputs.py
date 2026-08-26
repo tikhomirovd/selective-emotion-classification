@@ -39,16 +39,18 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 from selective_routing.calibration.temperature_scale import TemperatureScaler
-from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
-from conformal_eval import stratified_subsample
+from selective_routing.data_utils import (
+    DatasetWrapper,
+    TokenizedDataset,
+    stratified_subsample,
+)
+from selective_routing.paths import EXPERIMENTS_ROOT
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("rebuttal_cache")
+log = logging.getLogger("encoder_cache")
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 MAX_LEN = 128
