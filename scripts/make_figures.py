@@ -47,10 +47,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Dict
 
 import matplotlib
+
+# matplotlib stamps a CreationDate into every PDF, which would make each
+# regeneration differ from the committed file for no reason. SOURCE_DATE_EPOCH
+# is the reproducible-builds convention matplotlib honours for exactly this.
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1767225600")  # 2026-01-01T00:00:00Z
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
