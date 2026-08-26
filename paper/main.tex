@@ -1,10 +1,8 @@
-% 23\textsuperscript{1}Central University,
-%   23%
 \documentclass[11pt]{article}
 
 
 
-\usepackage[review]{acl}
+\usepackage{acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
@@ -24,15 +22,13 @@
 
 \title{The Selection Effect: Why Compact LLM Verifiers for Emotion Classification Fail Behind Encoder Confidence Gates}%When Compact LLM Verifiers Do Not Pay Off: \\ Cost-Aware Selective Routing for Emotion Classification}
 
-\author{Anonymous Authors}
-% Camera-ready:
-% \author{
-%   \textbf{Dmitry Tikhomirov\textsuperscript{1}},
-%   \textbf{Andrey Savchenko\textsuperscript{1,2,3}}\\
-%   \textsuperscript{1}HSE University,
-%   \textsuperscript{2}Sber AI Lab,
-%   \textsuperscript{3}ISP RAS Research Center for Trusted Artificial Intelligence
-% }
+\author{
+  \textbf{Dmitry Tikhomirov\textsuperscript{1}},
+  \textbf{Andrey Savchenko\textsuperscript{1,2,3}}\\
+  \textsuperscript{1}HSE University,
+  \textsuperscript{2}Sber AI Lab,
+  \textsuperscript{3}ISP RAS Research Center for Trusted Artificial Intelligence
+}
 
 \begin{document}
 \maketitle
@@ -44,7 +40,7 @@ Is a compact LLM verifier cost-effective for closed-label emotion classification
 \section{Introduction}
 LLM-based multi-agent systems increasingly propose compact verifiers to correct a supervised encoder on its uncertain predictions, trading extra inference cost for quality gains~\cite{chen2024autoagents,yuan2025evoagent,zhang2025maas}. However, recent work~\cite{xu2026rethinking} shows that agentic graphs can incur substantial overhead relative to strong single-agent baselines. It remains unclear whether LLM verifiers add value in low-overhead, closed-label settings such as emotion classification, where the output space is small and a supervised encoder can be fine-tuned on task data.
 
-In this paper, we ask a crisp, falsifiable question: given a fine-tuned encoder, does any inference-time compact LLM verifier improve the practical cost-quality frontier for closed-label emotion classification? By compact we mean a 3--4B model run locally, the range typically proposed for low-overhead escalation; once the verifier needs a substantially larger model, the premise of cheap correction changes. The answer is not obvious. Compact LLMs can inject label descriptions and reasoning traces without supervised training, whereas a supervised encoder has a strong inductive advantage on a fixed label set and each LLM call is expensive. We hypothesize that uncertainty gating creates a selection effect: the forwarded examples are those where the encoder is uncertain, but encoder uncertainty and LLM-correctability are not the same condition, so compact LLMs may be no better than the encoder there even when  they outperform it globally.
+In this paper, we ask a crisp, falsifiable question: given a fine-tuned encoder, does any inference-time compact LLM verifier improve the practical cost-quality frontier for closed-label emotion classification? By compact we mean a 3--4B model run locally, the range typically proposed for low-overhead escalation; once the verifier needs a substantially larger model, the premise of cheap correction changes. The answer is not obvious. Compact LLMs can inject label descriptions and reasoning traces without supervised training, whereas a supervised encoder has a strong inductive advantage on a fixed label set and each LLM call is expensive. We hypothesize that uncertainty gating creates a selection effect: the forwarded examples are those where the encoder is uncertain, but encoder uncertainty and LLM-correctability are not the same condition, so compact LLMs may be no better than the encoder there even when  they outperform it globally.\footnote{Code, cached verifier predictions and frozen splits: \url{https://github.com/tikhomirovd/selective-emotion-classification}}
 
 We formalize escalation as cost-aware selective routing: the encoder predicts first; only uncertain examples may be forwarded to an optional verifier. Using NSGA-II multi-objective search over confidence scores, thresholds, and seven verifier slots, -- zero-shot and LoRA-tuned Qwen3.5-4B, voting, self-consistency, MultiAgentESC-style routing, heterogeneous voting, and a second encoder -- returns configurations trading off accepted-set macro-F1, coverage under a 5\% error budget, and inference cost. So that the conclusion does not hinge on one trigger, every verifier is additionally evaluated under six escalation gates (confidence, ensemble and cross-architecture disagreement, a learned router, $k$NN and Mahalanobis novelty) and under an error oracle that upper-bounds any routing rule.
 
@@ -223,7 +219,7 @@ The lower panel of Table~\ref{tab:rejected_slice} reports the paper's operating 
 
 Smaller budgets expose a second constraint: the disagreement and learned gates do give LoRA-Qwen a significant slice gain at a $20\%$ budget ($+0.030$ to $+0.044$), yet end-to-end macro-F1 stays within seed noise of encoder-only ($0.616$-$0.624$ vs.\ $0.618{\pm}0.004$) at $\approx15\times$ the latency, while the oracle gate would reach $0.694$. Escalation headroom is therefore bounded by \emph{routing} quality at small budgets and by \emph{verifier} quality at large ones.
 
-\textbf{Does verifier scale matter?} Every verifier so far is 3--4B, so the failure could be a capacity limit rather than a property of gating. We therefore ran a size ladder inside one model generation under the identical protocol, varying only scale: Qwen3.5 at $9$B and $27$B (dense) and $122$B-A10B and $397$B-A17B (mixture-of-experts)~\cite{qwen35}, plus the closed frontier model Qwen3.7-Max~\cite{qwen37max}. The deficit does not shrink. Over a ${\approx}100\times$ range in parameters the slice gap stays flat at $\Delta\in[-0.221,-0.181]$ ($p<10^{-180}$ at every rung, Table~\ref{tab:rejected_slice}), and end-to-end hybrid macro-F1 \emph{decreases} monotonically with size ($0.600\to0.566$ at a $20\%$ budget, against $0.618{\pm}0.004$ encoder-only). Parity still belongs to the $4$B model with task supervision. This is not a ceiling on what these models can do -- Section~\ref{sec:scope} shows the same ladder rising on three other tasks -- so what scale fails to supply is something other than capacity.
+\textbf{Does verifier scale matter?} Every verifier so far is 3--4B, so the failure could be a capacity limit rather than a property of gating. We therefore ran a size ladder inside one model generation under the identical protocol, varying only scale: Qwen3.5 at $9$B and $27$B (dense) and $122$B-A10B and $397$B-A17B (mixture-of-experts)~\cite{qwen35}, plus the closed frontier model Qwen3.7-Max~\cite{qwen37max}. The deficit does not shrink. Over a ${\approx}100\times$ range in parameters the slice gap stays flat at $\Delta\in[-0.221,-0.181]$ ($p<10^{-180}$ at every rung, Table~\ref{tab:rejected_slice}), and end-to-end hybrid macro-F1 \emph{decreases} monotonically with size ($0.600\to0.566$ at a $20\%$ budget, against $0.618{\pm}0.004$ encoder-only). Parity still belongs to the $4$B model with task supervision. This is not a ceiling on what these models can do -- Appendix~\ref{sec:gemma} shows the same ladder rising on three other tasks -- so what scale fails to supply is something other than capacity.
 
 %The mechanism is a selection effect: the confidence gate forwards examples from a conditional slice on which compact LLMs are no better than, or substantially worse than, the encoder. Table~\ref{tab:rejected_slice} quantifies this. LoRA-Qwen, the only verifier that approaches encoder quality, is indistinguishable from it on the rejected slice ($\Delta=-0.002\pm0.002$, Stouffer-combined $p=0.68$); every other candidate is strictly and significantly worse ($\Delta\in[-0.27,-0.16]$, combined $p<0.001$). The selection effect erases the standalone-F1 advantage that LoRA-Qwen has on the full test split.
 
@@ -287,13 +283,9 @@ Mahalanobis novelty      & $0.73$ & $-0.002$ & $0.69$ \\
 
 
 
+\textbf{Beyond affective labels.} The same conclusions hold where the labels carry no affect at all: replicating the pipeline on AG News~\cite{zhang2015agnews}, a 4-class news-topic task, the encoder scores $0.936{\pm}0.003$ against zero-shot Qwen's $0.812$, yet behind the gate the verifier is worse on the forwarded slice at every budget and escalation degrades end-to-end quality monotonically ($0.936 \to 0.829$ at a $50\%$ budget; Appendix~\ref{sec:agnews}). The selection effect is therefore a property of encoder-first routing, not of affect.
+
 Appendix~\ref{sec:ablations} reports confidence-score and conformal-search cross-checks, both preserving the conclusion; Appendix~\ref{sec:stats} details the paired rejected-slice tests.
-
-\section{Scope and Generalization}\label{sec:scope}
-\textbf{Beyond affective labels.} Emotion is a favorable setting for the escalation hypothesis, which makes a negative result there informative. To separate mechanism from domain, we replicated the pipeline on AG News~\cite{zhang2015agnews}, a 4-class news-topic task with no affective content (paper recipe, three encoder seeds, frozen 2k test subsample; Appendix~\ref{sec:agnews}). Both systems are competent standalone -- encoder $0.936{\pm}0.003$, zero-shot Qwen $0.812$ macro-F1 -- yet behind the gate the LLM is worse on the forwarded slice at every budget ($\Delta=-0.063$ to $-0.277$, significant for budgets ${\ge}10\%$) and escalation degrades end-to-end quality monotonically ($0.936 \to 0.829$ at a $50\%$ budget). The pattern is \emph{sharper} than on emotion -- an LLM scoring $0.81$ standalone falls to $0.44$-$0.68$ accuracy on uncertainty-conditioned slices -- so the selection effect is a property of encoder-first routing, not of affect.
-
-
-\textbf{Is this a capability ceiling?} The flat ladder invites a simpler reading -- that large LLMs are just bad at this. They are not. The identical ladder lifts every other task we hold: AG News $0.812\to0.885$, ED $0.564\to0.650$, Russian CEDR $0.746\to0.827$ macro-F1 from $4$B to Qwen3.7-Max, against GE's $0.429\to0.392$ (Appendix~\ref{sec:gemma}). On CEDR the verifiers reach $0.75$-$0.83$ where the transferred XLM-R encoder scores $0.577$ on the same five classes: these models read emotion well when the label convention is one they can infer. GE's is not, its $28$ emotions being folded into $7$ Ekman classes by a grouping the annotators fixed, and the errors fall along its seams -- so there the verifiers agree with \emph{each other} far more than with the labels ($0.778$ vs.\ $0.481$, a gap of $0.297$ against $0.047$ on CEDR), consistent but calibrated to a different convention. What escalation needs behind the gate is therefore a \emph{learned} labelling convention, which supervision supplies and zero-shot scale does not.
 
 \section{Conclusion}
 
@@ -401,78 +393,6 @@ In addition, we consider a \textbf{non-LLM cost baseline}: a $k{=}3$ RoBERTa ens
 
 
 
-\section{Rejected-Slice Statistical Testing}\label{sec:stats}
-
-For each encoder seed, we form the seed-specific rejected slice under the validation-selected margin threshold and compare paired correctness indicators between the encoder and each verifier using exact McNemar's test. We convert each exact $p$-value to a signed $z$-score using the sign of the verifier-minus-encoder accuracy difference, then combine the seed-level scores with Stouffer's method. Since all non-LoRA verifier comparisons remain significant at $p<10^{-3}$, the rejected-slice conclusion is unchanged under Bonferroni correction.
-
-\section{Full Split-Conformal Results}
-
-Table~\ref{tab:conformal_full} reports marginal split-conformal at three target miscoverage levels $\alpha \in \{0.05, 0.10, 0.20\}$ across GE, ED, and CEDR. GE and ED rows are mean$\pm$std over seeds $\{42,43,44\}$; CEDR rows are mean$\pm$std over seeds $\{42,43\}$ (the seed-44 XLM-R checkpoint is left for future work). At larger $\alpha$ the threshold can yield empty sets, treated as abstentions; singleton acceptance is therefore not guaranteed to be monotone in $\alpha$ (explaining the slight CEDR drop from $\alpha=0.10$ to $\alpha=0.20$).
-
-\begin{table}[t]
-\centering
-\small
-\caption{Full split-conformal sweep. Cov.: empirical prediction-set coverage; Acc.: singleton-set rate; $F_{1,\text{acc}}$: macro-F1 on accepted examples. GE/ED: 3 seeds; CEDR: 2 seeds.}
-\label{tab:conformal_full}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-Dataset & $\alpha$ & cov. & acc. & $F_{1,\text{acc}}$ \\
-\midrule
-GE   & 0.05 & $0.947{\pm}0.011$ & $0.242{\pm}0.042$ & $0.807{\pm}0.022$ \\
-GE   & 0.10 & $0.905{\pm}0.008$ & $0.366{\pm}0.023$ & $0.817{\pm}0.005$ \\
-GE   & 0.20 & $0.813{\pm}0.009$ & $0.655{\pm}0.019$ & $0.705{\pm}0.012$ \\
-ED   & 0.05 & $0.967{\pm}0.003$ & $0.010{\pm}0.003$ & $0.132{\pm}0.006$ \\
-ED   & 0.10 & $0.916{\pm}0.003$ & $0.071{\pm}0.009$ & $0.256{\pm}0.017$ \\
-ED   & 0.20 & $0.823{\pm}0.001$ & $0.251{\pm}0.001$ & $0.525{\pm}0.010$ \\
-CEDR & 0.05 & $0.960{\pm}0.002$ & $0.662{\pm}0.015$ & $0.660{\pm}0.007$ \\
-CEDR & 0.10 & $0.902{\pm}0.024$ & $0.894{\pm}0.047$ & $0.619{\pm}0.020$ \\
-CEDR & 0.20 & $0.794{\pm}0.010$ & $0.883{\pm}0.007$ & $0.618{\pm}0.006$ \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\section{Ablations and Cross-Checks}\label{sec:ablations}
-
-\textbf{Confidence score.} Within the encoder-first selective router, we compare three confidence scores (margin, max\_prob, entropy-derived confidence) on GoEmotions at the best-found threshold ($\theta \approx 0.86$). Full-test macro-F1 and cost are identical by construction. Accepted-set macro-F1 differs: margin ($0.826$) $>$ max\_prob ($0.815$) $>$ entropy-derived confidence ($0.667$). Margin therefore provides the best separation between correct and incorrect encoder predictions. We use margin as the default.
-
-\textbf{Conformal as a search objective.} As a methodological cross-check, we re-ran the search with split-conformal singleton acceptance ($\alpha=0.10$) as the acceptance rule, integrated directly into the fitness evaluation. The Pareto front remains qualitatively identical to Fig.~\ref{fig:pareto_verifiers}: no LLM verifier improves the high-quality low-cost frontier. This addresses the concern that the heuristic gate drives verifier rejection; the same result holds under a principled abstention rule.
-
-\section{LoRA Fine-Tuning Details}
-
-LoRA on Qwen3.5-4B was fitted on GoEmotions with rank $r=16$, $\alpha=32$, dropout $0.05$, target modules $\{q\_proj, v\_proj\}$, learning rate $2\times10^{-4}$, 3 epochs, batch size 4, gradient accumulation 8 (effective batch 32). Training used TRL's SFTTrainer on the GoEmotions train split, seed 42, so LoRA is a deterministic single-seed baseline; multi-seed uncertainty in Table~\ref{tab:rejected_slice} comes from the encoder seeds and their rejected slices. The resulting model reaches near-parity with RoBERTa in-domain ($F_1=0.608$ vs. $0.623{\pm}0.005$) but drops to $0.534$ on EmpatheticDialogues, $-0.024$ below the 7-shot Qwen baseline. Per-class breakdown shows the \emph{neutral} class dropping from $F_1=0.66$ on GE to $0.20$ on ED, indicating that LoRA encodes a domain-specific decision boundary for ``neutral vs. emotional'' that does not transfer.
-
-\section{Encoder Calibration Diagnostics}
-
-Table~\ref{tab:calibration} reports calibration of the RoBERTa encoder on GE (in-domain) and ED (zero-shot transfer). The fitted temperature is stable across seeds: $\hat T=1.30{\pm}0.02$ on GE and $\hat T=2.00{\pm}0.03$ on ED (mean$\pm$std, seeds $\{42,43,44\}$). In-domain ECE~\cite{naeini2015ece} is low ($0.020$, seed 42); under domain shift ECE more than triples ($0.140$, seed 42), indicating overconfidence. This explains why the conformal wrapper on ED requires larger $\alpha$ to achieve non-trivial acceptance. For CEDR, the in-domain XLM-R encoder calibrates to $\hat T=1.24$ (seed 42), similar to the GE case.
-
-\begin{table}[h]
-\centering
-\caption{Encoder calibration on the calibration split before applying temperature scaling; $\hat T$ is then used for inference-time probabilities. $\hat T$ reports mean$\pm$std over 3 seeds for GE and ED; ECE and Brier are seed-42 only (refreshing them across seeds requires re-running per-seed calibration with logits export).}
-\label{tab:calibration}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
-\toprule
-Dataset & Encoder & ECE & Brier & $\hat T$ & Accuracy \\
-\midrule
-GE & RoBERTa (in-domain) & 0.020 & 0.430 & $1.30{\pm}0.02$ & 0.687 \\
-ED & RoBERTa (zero-shot) & 0.140 & 0.620 & $2.00{\pm}0.03$ & 0.552 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\section{Preliminary AutoMAS Observations (Scoping Only)}
-
-We adapted AutoAgents~\cite{chen2024autoagents} and EvoAgent~\cite{yuan2025evoagent} to Qwen3.5-4B over subsets of GoEmotions and ED. Each example invokes a multi-step reasoning workflow with long-generation prompts, not short classification calls. End-to-end wall-clock latency is $\approx46$ s (AutoAgents, $\approx5$ calls) and $\approx138$ s (EvoAgent, $\approx9$ calls) per example. On available subsets they underperform simpler baselines: AutoAgents reaches $F_1=0.376$ on GE ($n=1450$) and $0.527$ on ED; EvoAgent reaches $0.239$ and $0.409$ respectively ($n=450$). We list these as scoping evidence, not primary baselines, because their call budget and latency place them outside the low-overhead regime targeted by the encoder-first selective router. These numbers are not used in the main Pareto-front claims; they only motivate excluding full AutoMAS workflows from the low-overhead verifier search.
-
-\section{Use of AI assistants}
-\label{app:ai}
-
-The authors used Claude (Anthropic) and DeepSeek to assist with typesetting, phrasing of selected passages, and structural editing of this paper. The original text of this paper was spell- and grammar-checked and slightly smoothed out using Grammarly.
-All experimental design, analysis, results, and conclusions are the authors' own.
-
 \section{Measured Deployment Latency}\label{sec:latency}
 
 Table~\ref{tab:latency} reports wall-clock latency measured on the machine that produced every result in this paper (Apple Silicon; encoders on MPS, LLMs served by Ollama), averaged over the full GoEmotions test split. The $10\times$ proxy used inside the search understates the measured gap by one to two orders of magnitude, so the search was biased in favour of LLM verifiers and the negative result holds a fortiori. We do not have energy instrumentation; on fixed hardware, wall-clock and call counts are monotone proxies for it. Latency is reported for sequential execution, which is how the router would run a single request; the parenthesised wall-clock column reflects the concurrency used to produce the cached predictions.
@@ -505,75 +425,6 @@ Qwen3.7-Max              & 1 & n/a & n/a \\
 \bottomrule
 \end{tabular}}
 \end{table}
-
-
-\section{Alternative Escalation Gates}\label{sec:gates}
-
-\textbf{Gate definitions.} All gates score every test example and forward the top-$B$ fraction under a matched budget $B$, so quality differences cannot come from forwarding different numbers of examples. \emph{Confidence} uses the temperature-scaled margin of Section~\ref{sec:method}. \emph{Ensemble disagreement} counts argmax disagreements across the three RoBERTa seeds, breaking ties by margin~\cite{lakshminarayanan2017ensembles}. \emph{Cross-architecture disagreement} does the same between RoBERTa and DeBERTa-v3-base. The \emph{learned router} is a logistic regression on calibrated confidence features fit on validation data to predict encoder error (test AUC $0.763$-$0.765$ across seeds). \emph{$k$NN novelty} is the mean L2 distance to the $k{=}10$ nearest training embeddings~\cite{sun2022knnood}; \emph{Mahalanobis} is the distance to the nearest class centroid under a Ledoit-Wolf covariance estimated on 10k training examples~\cite{lee2018mahalanobis}. The \emph{oracle} forwards exactly the examples the encoder gets wrong (filling the remaining budget with the lowest-margin correct ones), and therefore upper-bounds any escalation rule at that budget.
-
-\textbf{Results.} Table~\ref{tab:gates_full} gives the full grid. Two regimes are visible. At budgets at or above $60\%$ the verifier is the binding constraint: even the oracle gate yields no significant gain for the strongest compact LLM. At a $20\%$ budget the gate becomes the binding constraint: the oracle would lift end-to-end macro-F1 to $0.694$, but the best implementable gate reaches $0.624$, statistically indistinguishable from encoder-only ($0.618{\pm}0.004$) and from cheaper non-LLM alternatives -- a second encoder ($0.623$ at $\approx1.3\times$ latency) and the $k{=}3$ encoder ensemble ($0.622$ at $3\times$) -- while the LLM hybrid costs $\approx15\times$. Zero-shot Qwen is significantly worse than the encoder under every gate at every budget.
-
-\begin{table}[h]
-\centering
-\small
-\caption{All escalation gates at matched forwarding budgets (GE, 3 encoder seeds). $J$: Jaccard overlap of the forwarded set with the confidence gate at the same budget. $\Delta$: verifier minus encoder accuracy on the forwarded set; $p$ is Stouffer-combined exact McNemar for LoRA-Qwen. $F_1$: end-to-end macro-F1 of the LoRA-Qwen hybrid over the full test split; encoder-only is $0.618{\pm}0.004$ on the same cached outputs. The last two columns give $\Delta$ for zero-shot Qwen and for a DeBERTa second encoder.}
-\label{tab:gates_full}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lcccccc}
-\toprule
-& & \multicolumn{3}{c}{LoRA Qwen} & Qwen ZS & 2nd enc. \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}
-Gate & $J$ & $\Delta$ & $p$ & $F_1$ & $\Delta$ & $\Delta$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Forwarding budget 20\%}} \\
-\quad Confidence (margin) & 1.00 & $+0.034$ & $0.002$ & 0.620 & $-0.088$ & $+0.021$ \\
-\quad Ensemble disagreement & 0.75 & $+0.044$ & ${<}10^{-3}$ & 0.621 & $-0.083$ & $+0.020$ \\
-\quad Cross-arch.\ disagreement & 0.60 & $+0.044$ & ${<}10^{-3}$ & 0.624 & $-0.078$ & $-0.014$ \\
-\quad Learned router & 0.56 & $+0.030$ & $0.010$ & 0.616 & $-0.085$ & $+0.022$ \\
-\quad $k$NN novelty & 0.23 & $+0.010$ & $0.30$ & 0.616 & $-0.164$ & $-0.004$ \\
-\quad Mahalanobis novelty & 0.20 & $+0.017$ & $0.06$ & 0.619 & $-0.152$ & $-0.009$ \\
-\quad \textbf{Oracle} & 0.38 & $+0.344$ & ${<}10^{-3}$ & 0.694 & $+0.327$ & $+0.235$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Forwarding budget 40\%}} \\
-\quad Confidence (margin) & 1.00 & $+0.012$ & $0.12$ & 0.615 & $-0.128$ & $+0.002$ \\
-\quad Ensemble disagreement & 0.98 & $+0.012$ & $0.10$ & 0.615 & $-0.128$ & $+0.003$ \\
-\quad Cross-arch.\ disagreement & 0.93 & $+0.012$ & $0.11$ & 0.618 & $-0.129$ & $-0.007$ \\
-\quad Learned router & 0.81 & $+0.011$ & $0.15$ & 0.614 & $-0.134$ & $+0.004$ \\
-\quad $k$NN novelty & 0.43 & $+0.005$ & $0.52$ & 0.619 & $-0.173$ & $-0.006$ \\
-\quad Mahalanobis novelty & 0.40 & $+0.008$ & $0.21$ & 0.618 & $-0.168$ & $-0.001$ \\
-\quad \textbf{Oracle} & 0.57 & $+0.127$ & ${<}10^{-3}$ & 0.668 & $+0.103$ & $+0.051$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Forwarding budget 60\%}} \\
-\quad Confidence (margin) & 1.00 & $+0.002$ & $0.80$ & 0.611 & $-0.167$ & $-0.003$ \\
-\quad Ensemble disagreement & 1.00 & $+0.002$ & $0.80$ & 0.611 & $-0.167$ & $-0.003$ \\
-\quad Cross-arch.\ disagreement & 0.99 & $+0.002$ & $0.74$ & 0.612 & $-0.167$ & $-0.005$ \\
-\quad Learned router & 0.91 & $-0.000$ & $0.97$ & 0.610 & $-0.166$ & $-0.003$ \\
-\quad $k$NN novelty & 0.66 & $-0.003$ & $0.63$ & 0.611 & $-0.185$ & $-0.005$ \\
-\quad Mahalanobis novelty & 0.63 & $-0.003$ & $0.55$ & 0.610 & $-0.179$ & $-0.004$ \\
-\quad \textbf{Oracle} & 0.87 & $+0.017$ & $0.002$ & 0.621 & $-0.112$ & $+0.000$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Forwarding budget 67.9\% (paper)}} \\
-\quad Confidence (margin) & 1.00 & $-0.002$ & $0.64$ & 0.610 & $-0.181$ & $-0.004$ \\
-\quad Ensemble disagreement & 1.00 & $-0.002$ & $0.65$ & 0.610 & $-0.181$ & $-0.004$ \\
-\quad Cross-arch.\ disagreement & 1.00 & $-0.002$ & $0.62$ & 0.610 & $-0.181$ & $-0.004$ \\
-\quad Learned router & 0.93 & $-0.004$ & $0.49$ & 0.610 & $-0.182$ & $-0.003$ \\
-\quad $k$NN novelty & 0.76 & $-0.005$ & $0.35$ & 0.610 & $-0.192$ & $-0.004$ \\
-\quad Mahalanobis novelty & 0.73 & $-0.002$ & $0.69$ & 0.611 & $-0.189$ & $-0.004$ \\
-\quad \textbf{Oracle} & 0.93 & $+0.003$ & $0.38$ & 0.614 & $-0.155$ & $-0.003$ \\
-\midrule
-\multicolumn{7}{l}{\emph{Forwarding budget 80\%}} \\
-\quad Confidence (margin) & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
-\quad Ensemble disagreement & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
-\quad Cross-arch.\ disagreement & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
-\quad Learned router & 0.98 & $-0.005$ & $0.27$ & 0.608 & $-0.199$ & $-0.003$ \\
-\quad $k$NN novelty & 0.87 & $-0.004$ & $0.34$ & 0.610 & $-0.203$ & $-0.003$ \\
-\quad Mahalanobis novelty & 0.87 & $-0.004$ & $0.34$ & 0.609 & $-0.204$ & $-0.003$ \\
-\quad \textbf{Oracle} & 0.98 & $-0.004$ & $0.31$ & 0.608 & $-0.192$ & $-0.004$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\textbf{Note on the encoder-only reference.} The gate and slice analyses in this appendix and in Appendix~\ref{sec:slice} are computed on the released per-example outputs of the verifier-slot search runs, whose encoder-only full-test macro-F1 is $0.618{\pm}0.004$; Table~\ref{tab:main} aggregates the primary search runs and reports $0.623{\pm}0.005$. The gap is within seed noise, and every comparison we draw is made within one set of runs, so no conclusion depends on it.
 
 
 \section{Characterizing the Forwarded Slice}\label{sec:slice}
@@ -653,30 +504,73 @@ Total    & 67.9\% & --    & 0.586 & 3685 & 463 & 471 & $-8$ \\
 \end{tabular}}
 \end{table}
 
-\section{A Non-Affective Closed-Label Task}\label{sec:agnews}
+\section{Alternative Escalation Gates}\label{sec:gates}
 
-We replicated the complete pipeline on AG News~\cite{zhang2015agnews}, a 4-class news-topic dataset with no affective content, chosen because it is a closed-label task on which supervised encoders are very strong -- the hardest possible case for our claim, since it leaves an LLM verifier a large error budget to recover. RoBERTa-base was fine-tuned with the paper's recipe on a stratified 20k train subsample (2 epochs, batch 32, lr $2\times10^{-5}$, seeds 42/43/44), temperature-scaled on a held-out 2k validation subsample, and zero-shot Qwen3.5-4B was run on a frozen stratified 2k test subsample (greedy decoding, no parse failures). Splits are frozen once and shared by all seeds, so only fine-tuning randomness varies and the LLM predictions are identical across seeds.
+\textbf{Gate definitions.} All gates score every test example and forward the top-$B$ fraction under a matched budget $B$, so quality differences cannot come from forwarding different numbers of examples. \emph{Confidence} uses the temperature-scaled margin of Section~\ref{sec:method}. \emph{Ensemble disagreement} counts argmax disagreements across the three RoBERTa seeds, breaking ties by margin~\cite{lakshminarayanan2017ensembles}. \emph{Cross-architecture disagreement} does the same between RoBERTa and DeBERTa-v3-base. The \emph{learned router} is a logistic regression on calibrated confidence features fit on validation data to predict encoder error (test AUC $0.763$-$0.765$ across seeds). \emph{$k$NN novelty} is the mean L2 distance to the $k{=}10$ nearest training embeddings~\cite{sun2022knnood}; \emph{Mahalanobis} is the distance to the nearest class centroid under a Ledoit-Wolf covariance estimated on 10k training examples~\cite{lee2018mahalanobis}. The \emph{oracle} forwards exactly the examples the encoder gets wrong (filling the remaining budget with the lowest-margin correct ones), and therefore upper-bounds any escalation rule at that budget.
 
-Table~\ref{tab:agnews} sweeps the margin gate. Standalone, both systems are competent (encoder $0.936{\pm}0.003$, LLM $0.812$ macro-F1), and the gap between them is smaller than the gap between their per-slice accuracies at every budget: escalation replaces encoder answers that are right $50$-$88\%$ of the time with LLM answers that are right $44$-$68\%$ of the time. End-to-end macro-F1 therefore falls monotonically with the escalation budget, from $0.936$ with no escalation to $0.829$ at a $50\%$ budget. The effect is significant for budgets of $10\%$ and above; at a $5\%$ budget only 100 examples are forwarded and the comparison is underpowered.
+\textbf{Results.} Table~\ref{tab:gates_full} gives the full grid. Two regimes are visible. At budgets at or above $60\%$ the verifier is the binding constraint: even the oracle gate yields no significant gain for the strongest compact LLM. At a $20\%$ budget the gate becomes the binding constraint: the oracle would lift end-to-end macro-F1 to $0.694$, but the best implementable gate reaches $0.624$, statistically indistinguishable from encoder-only ($0.618{\pm}0.004$) and from cheaper non-LLM alternatives -- a second encoder ($0.623$ at $\approx1.3\times$ latency) and the $k{=}3$ encoder ensemble ($0.622$ at $3\times$) -- while the LLM hybrid costs $\approx15\times$. Zero-shot Qwen is significantly worse than the encoder under every gate at every budget.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Margin-gate budget sweep on AG News (mean$\pm$std over 3 encoder seeds; $n=2000$ test examples). Enc.\ and LLM are accuracies on the forwarded slice, $\Delta$ their difference, $p$ the largest per-seed exact McNemar $p$-value, and $F_1$ the end-to-end macro-F1 of the escalating hybrid. Encoder-only macro-F1 is $0.936{\pm}0.003$.}
-\label{tab:agnews}
+\caption{All escalation gates at matched forwarding budgets (GE, 3 encoder seeds). $J$: Jaccard overlap of the forwarded set with the confidence gate at the same budget. $\Delta$: verifier minus encoder accuracy on the forwarded set; $p$ is Stouffer-combined exact McNemar for LoRA-Qwen. $F_1$: end-to-end macro-F1 of the LoRA-Qwen hybrid over the full test split; encoder-only is $0.618{\pm}0.004$ on the same cached outputs. The last two columns give $\Delta$ for zero-shot Qwen and for a DeBERTa second encoder.}
+\label{tab:gates_full}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-Budget & $n_{\text{fwd}}$ & Enc. & LLM & $\Delta$ & $p$ & $F_1$ \\
+& & \multicolumn{3}{c}{LoRA Qwen} & Qwen ZS & 2nd enc. \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}
+Gate & $J$ & $\Delta$ & $p$ & $F_1$ & $\Delta$ & $\Delta$ \\
 \midrule
-5\% & 100 & $0.500$ & $0.437$ & $-0.063{\pm}0.047$ & $1.00$ & $0.933{\pm}0.003$ \\
-10\% & 200 & $0.622$ & $0.473$ & $-0.148{\pm}0.024$ & $0.01$ & $0.921{\pm}0.005$ \\
-20\% & 400 & $0.751$ & $0.474$ & $-0.277{\pm}0.019$ & ${<}10^{-3}$ & $0.879{\pm}0.003$ \\
-30\% & 600 & $0.818$ & $0.545$ & $-0.273{\pm}0.004$ & ${<}10^{-3}$ & $0.850{\pm}0.003$ \\
-50\% & 1000 & $0.880$ & $0.676$ & $-0.204{\pm}0.002$ & ${<}10^{-3}$ & $0.829{\pm}0.002$ \\
+\multicolumn{7}{l}{\emph{Forwarding budget 20\%}} \\
+\quad Confidence (margin) & 1.00 & $+0.034$ & $0.002$ & 0.620 & $-0.088$ & $+0.021$ \\
+\quad Ensemble disagreement & 0.75 & $+0.044$ & ${<}10^{-3}$ & 0.621 & $-0.083$ & $+0.020$ \\
+\quad Cross-arch.\ disagreement & 0.60 & $+0.044$ & ${<}10^{-3}$ & 0.624 & $-0.078$ & $-0.014$ \\
+\quad Learned router & 0.56 & $+0.030$ & $0.010$ & 0.616 & $-0.085$ & $+0.022$ \\
+\quad $k$NN novelty & 0.23 & $+0.010$ & $0.30$ & 0.616 & $-0.164$ & $-0.004$ \\
+\quad Mahalanobis novelty & 0.20 & $+0.017$ & $0.06$ & 0.619 & $-0.152$ & $-0.009$ \\
+\quad \textbf{Oracle} & 0.38 & $+0.344$ & ${<}10^{-3}$ & 0.694 & $+0.327$ & $+0.235$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Forwarding budget 40\%}} \\
+\quad Confidence (margin) & 1.00 & $+0.012$ & $0.12$ & 0.615 & $-0.128$ & $+0.002$ \\
+\quad Ensemble disagreement & 0.98 & $+0.012$ & $0.10$ & 0.615 & $-0.128$ & $+0.003$ \\
+\quad Cross-arch.\ disagreement & 0.93 & $+0.012$ & $0.11$ & 0.618 & $-0.129$ & $-0.007$ \\
+\quad Learned router & 0.81 & $+0.011$ & $0.15$ & 0.614 & $-0.134$ & $+0.004$ \\
+\quad $k$NN novelty & 0.43 & $+0.005$ & $0.52$ & 0.619 & $-0.173$ & $-0.006$ \\
+\quad Mahalanobis novelty & 0.40 & $+0.008$ & $0.21$ & 0.618 & $-0.168$ & $-0.001$ \\
+\quad \textbf{Oracle} & 0.57 & $+0.127$ & ${<}10^{-3}$ & 0.668 & $+0.103$ & $+0.051$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Forwarding budget 60\%}} \\
+\quad Confidence (margin) & 1.00 & $+0.002$ & $0.80$ & 0.611 & $-0.167$ & $-0.003$ \\
+\quad Ensemble disagreement & 1.00 & $+0.002$ & $0.80$ & 0.611 & $-0.167$ & $-0.003$ \\
+\quad Cross-arch.\ disagreement & 0.99 & $+0.002$ & $0.74$ & 0.612 & $-0.167$ & $-0.005$ \\
+\quad Learned router & 0.91 & $-0.000$ & $0.97$ & 0.610 & $-0.166$ & $-0.003$ \\
+\quad $k$NN novelty & 0.66 & $-0.003$ & $0.63$ & 0.611 & $-0.185$ & $-0.005$ \\
+\quad Mahalanobis novelty & 0.63 & $-0.003$ & $0.55$ & 0.610 & $-0.179$ & $-0.004$ \\
+\quad \textbf{Oracle} & 0.87 & $+0.017$ & $0.002$ & 0.621 & $-0.112$ & $+0.000$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Forwarding budget 67.9\% (paper)}} \\
+\quad Confidence (margin) & 1.00 & $-0.002$ & $0.64$ & 0.610 & $-0.181$ & $-0.004$ \\
+\quad Ensemble disagreement & 1.00 & $-0.002$ & $0.65$ & 0.610 & $-0.181$ & $-0.004$ \\
+\quad Cross-arch.\ disagreement & 1.00 & $-0.002$ & $0.62$ & 0.610 & $-0.181$ & $-0.004$ \\
+\quad Learned router & 0.93 & $-0.004$ & $0.49$ & 0.610 & $-0.182$ & $-0.003$ \\
+\quad $k$NN novelty & 0.76 & $-0.005$ & $0.35$ & 0.610 & $-0.192$ & $-0.004$ \\
+\quad Mahalanobis novelty & 0.73 & $-0.002$ & $0.69$ & 0.611 & $-0.189$ & $-0.004$ \\
+\quad \textbf{Oracle} & 0.93 & $+0.003$ & $0.38$ & 0.614 & $-0.155$ & $-0.003$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Forwarding budget 80\%}} \\
+\quad Confidence (margin) & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
+\quad Ensemble disagreement & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
+\quad Cross-arch.\ disagreement & 1.00 & $-0.005$ & $0.28$ & 0.608 & $-0.198$ & $-0.004$ \\
+\quad Learned router & 0.98 & $-0.005$ & $0.27$ & 0.608 & $-0.199$ & $-0.003$ \\
+\quad $k$NN novelty & 0.87 & $-0.004$ & $0.34$ & 0.610 & $-0.203$ & $-0.003$ \\
+\quad Mahalanobis novelty & 0.87 & $-0.004$ & $0.34$ & 0.609 & $-0.204$ & $-0.003$ \\
+\quad \textbf{Oracle} & 0.98 & $-0.004$ & $0.31$ & 0.608 & $-0.192$ & $-0.004$ \\
 \bottomrule
 \end{tabular}}
 \end{table}
+
+\textbf{Note on the encoder-only reference.} The gate and slice analyses in this appendix and in Appendix~\ref{sec:slice} are computed on the released per-example outputs of the verifier-slot search runs, whose encoder-only full-test macro-F1 is $0.618{\pm}0.004$; Table~\ref{tab:main} aggregates the primary search runs and reports $0.623{\pm}0.005$. The gap is within seed noise, and every comparison we draw is made within one set of runs, so no conclusion depends on it.
 
 
 \section{Verifier Family and Scale}\label{sec:gemma}
@@ -791,6 +685,72 @@ Qwen3.7-Max       & $0.367 \to 0.406$ & $0.450 \to 0.502$ \\
 \paragraph{Caveats.}
 Four belong with these numbers. First, the $4$B rungs and Gemma3-4B are local Ollama runs at Q4\_K\_M, whereas the API rungs are served at bf16/fp8; serving precision therefore varies along the ladder, though the direction of that effect would favour the larger rungs. Second, $9$B and $27$B are dense while $122$B-A10B and $397$B-A17B are sparse, so we report total and active parameters separately; the dense and sparse rungs nonetheless sit on the same flat line. Third, Qwen3.7-Max is closed-weights with an undisclosed size, which is why it is drawn detached from the scaling curve. Fourth, we could not evaluate the newer Qwen3.8-Max at all: its endpoint refuses the request with \emph{``reasoning is mandatory for this endpoint and cannot be disabled''}. Forcing reasoning on would vary the decoding regime together with scale and multiply the per-call cost, which weighs against the cheap-escalation premise rather than for it. Because models behind an API can change silently, the exact model identifiers, the serving provider and the run date are recorded alongside every cached prediction
 
+\section{Ablations and Cross-Checks}\label{sec:ablations}
+
+\textbf{Confidence score.} Within the encoder-first selective router, we compare three confidence scores (margin, max\_prob, entropy-derived confidence) on GoEmotions at the best-found threshold ($\theta \approx 0.86$). Full-test macro-F1 and cost are identical by construction. Accepted-set macro-F1 differs: margin ($0.826$) $>$ max\_prob ($0.815$) $>$ entropy-derived confidence ($0.667$). Margin therefore provides the best separation between correct and incorrect encoder predictions. We use margin as the default.
+
+\textbf{Conformal as a search objective.} As a methodological cross-check, we re-ran the search with split-conformal singleton acceptance ($\alpha=0.10$) as the acceptance rule, integrated directly into the fitness evaluation. The Pareto front remains qualitatively identical to Fig.~\ref{fig:pareto_verifiers}: no LLM verifier improves the high-quality low-cost frontier. This addresses the concern that the heuristic gate drives verifier rejection; the same result holds under a principled abstention rule.
+
+\section{Rejected-Slice Statistical Testing}\label{sec:stats}
+
+For each encoder seed, we form the seed-specific rejected slice under the validation-selected margin threshold and compare paired correctness indicators between the encoder and each verifier using exact McNemar's test. We convert each exact $p$-value to a signed $z$-score using the sign of the verifier-minus-encoder accuracy difference, then combine the seed-level scores with Stouffer's method. Since all non-LoRA verifier comparisons remain significant at $p<10^{-3}$, the rejected-slice conclusion is unchanged under Bonferroni correction.
+
+\section{Full Split-Conformal Results}
+
+Table~\ref{tab:conformal_full} reports marginal split-conformal at three target miscoverage levels $\alpha \in \{0.05, 0.10, 0.20\}$ across GE, ED, and CEDR. GE and ED rows are mean$\pm$std over seeds $\{42,43,44\}$; CEDR rows are mean$\pm$std over seeds $\{42,43\}$ (the seed-44 XLM-R checkpoint is left for future work). At larger $\alpha$ the threshold can yield empty sets, treated as abstentions; singleton acceptance is therefore not guaranteed to be monotone in $\alpha$ (explaining the slight CEDR drop from $\alpha=0.10$ to $\alpha=0.20$).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Full split-conformal sweep. Cov.: empirical prediction-set coverage; Acc.: singleton-set rate; $F_{1,\text{acc}}$: macro-F1 on accepted examples. GE/ED: 3 seeds; CEDR: 2 seeds.}
+\label{tab:conformal_full}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Dataset & $\alpha$ & cov. & acc. & $F_{1,\text{acc}}$ \\
+\midrule
+GE   & 0.05 & $0.947{\pm}0.011$ & $0.242{\pm}0.042$ & $0.807{\pm}0.022$ \\
+GE   & 0.10 & $0.905{\pm}0.008$ & $0.366{\pm}0.023$ & $0.817{\pm}0.005$ \\
+GE   & 0.20 & $0.813{\pm}0.009$ & $0.655{\pm}0.019$ & $0.705{\pm}0.012$ \\
+ED   & 0.05 & $0.967{\pm}0.003$ & $0.010{\pm}0.003$ & $0.132{\pm}0.006$ \\
+ED   & 0.10 & $0.916{\pm}0.003$ & $0.071{\pm}0.009$ & $0.256{\pm}0.017$ \\
+ED   & 0.20 & $0.823{\pm}0.001$ & $0.251{\pm}0.001$ & $0.525{\pm}0.010$ \\
+CEDR & 0.05 & $0.960{\pm}0.002$ & $0.662{\pm}0.015$ & $0.660{\pm}0.007$ \\
+CEDR & 0.10 & $0.902{\pm}0.024$ & $0.894{\pm}0.047$ & $0.619{\pm}0.020$ \\
+CEDR & 0.20 & $0.794{\pm}0.010$ & $0.883{\pm}0.007$ & $0.618{\pm}0.006$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Encoder Calibration Diagnostics}
+
+Table~\ref{tab:calibration} reports calibration of the RoBERTa encoder on GE (in-domain) and ED (zero-shot transfer). The fitted temperature is stable across seeds: $\hat T=1.30{\pm}0.02$ on GE and $\hat T=2.00{\pm}0.03$ on ED (mean$\pm$std, seeds $\{42,43,44\}$). In-domain ECE~\cite{naeini2015ece} is low ($0.020$, seed 42); under domain shift ECE more than triples ($0.140$, seed 42), indicating overconfidence. This explains why the conformal wrapper on ED requires larger $\alpha$ to achieve non-trivial acceptance. For CEDR, the in-domain XLM-R encoder calibrates to $\hat T=1.24$ (seed 42), similar to the GE case.
+
+\begin{table}[h]
+\centering
+\caption{Encoder calibration on the calibration split before applying temperature scaling; $\hat T$ is then used for inference-time probabilities. $\hat T$ reports mean$\pm$std over 3 seeds for GE and ED; ECE and Brier are seed-42 only (refreshing them across seeds requires re-running per-seed calibration with logits export).}
+\label{tab:calibration}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Encoder & ECE & Brier & $\hat T$ & Accuracy \\
+\midrule
+GE & RoBERTa (in-domain) & 0.020 & 0.430 & $1.30{\pm}0.02$ & 0.687 \\
+ED & RoBERTa (zero-shot) & 0.140 & 0.620 & $2.00{\pm}0.03$ & 0.552 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{LoRA Fine-Tuning Details}
+
+LoRA on Qwen3.5-4B was fitted on GoEmotions with rank $r=16$, $\alpha=32$, dropout $0.05$, target modules $\{q\_proj, v\_proj\}$, learning rate $2\times10^{-4}$, 3 epochs, batch size 4, gradient accumulation 8 (effective batch 32). Training used TRL's SFTTrainer on the GoEmotions train split, seed 42, so LoRA is a deterministic single-seed baseline; multi-seed uncertainty in Table~\ref{tab:rejected_slice} comes from the encoder seeds and their rejected slices. The resulting model reaches near-parity with RoBERTa in-domain ($F_1=0.608$ vs. $0.623{\pm}0.005$) but drops to $0.534$ on EmpatheticDialogues, $-0.024$ below the 7-shot Qwen baseline. Per-class breakdown shows the \emph{neutral} class dropping from $F_1=0.66$ on GE to $0.20$ on ED, indicating that LoRA encodes a domain-specific decision boundary for ``neutral vs. emotional'' that does not transfer.
+
+\section{Preliminary AutoMAS Observations (Scoping Only)}
+
+We adapted AutoAgents~\cite{chen2024autoagents} and EvoAgent~\cite{yuan2025evoagent} to Qwen3.5-4B over subsets of GoEmotions and ED. Each example invokes a multi-step reasoning workflow with long-generation prompts, not short classification calls. End-to-end wall-clock latency is $\approx46$ s (AutoAgents, $\approx5$ calls) and $\approx138$ s (EvoAgent, $\approx9$ calls) per example. On available subsets they underperform simpler baselines: AutoAgents reaches $F_1=0.376$ on GE ($n=1450$) and $0.527$ on ED; EvoAgent reaches $0.239$ and $0.409$ respectively ($n=450$). We list these as scoping evidence, not primary baselines, because their call budget and latency place them outside the low-overhead regime targeted by the encoder-first selective router. These numbers are not used in the main Pareto-front claims; they only motivate excluding full AutoMAS workflows from the low-overhead verifier search.
+
 \section{Label Mappings}\label{sec:mappings}
 
 For \textbf{GoEmotions} we apply the official Ekman grouping released by the dataset authors~\cite{demszky2020goemotions} without modification: \emph{anger} $\leftarrow$ anger, annoyance, disapproval; \emph{disgust} $\leftarrow$ disgust; \emph{fear} $\leftarrow$ fear, nervousness; \emph{joy} $\leftarrow$ joy, amusement, approval, excitement, gratitude, love, optimism, relief, pride, admiration, desire, caring; \emph{sadness} $\leftarrow$ sadness, disappointment, embarrassment, grief, remorse; \emph{surprise} $\leftarrow$ surprise, realization, confusion, curiosity; \emph{neutral} $\leftarrow$ neutral.
@@ -800,9 +760,41 @@ For \textbf{EmpatheticDialogues} the 32 situation labels are mapped by a fixed d
 \textbf{CEDR} is already annotated in an Ekman subset (joy, sadness, surprise, fear, anger) and is used unchanged; it has no \emph{disgust} and no separate \emph{neutral} class, which is why we treat it as a diagnostic rather than a directly comparable benchmark. \textbf{AG News} uses its four original topic labels (world, sports, business, sci/tech) with no mapping.
 
 
+\section{Use of AI assistants}
+\label{app:ai}
+
+The authors used Claude (Anthropic) and DeepSeek to assist with typesetting, phrasing of selected passages, and structural editing of this paper. The original text of this paper was spell- and grammar-checked and slightly smoothed out using Grammarly.
+All experimental design, analysis, results, and conclusions are the authors' own.
+
+\section{A Non-Affective Closed-Label Task}\label{sec:agnews}
+
+Emotion is a favorable setting for the escalation hypothesis, which makes a negative result there informative; to separate mechanism from domain, we replicated the complete pipeline on AG News~\cite{zhang2015agnews}, a 4-class news-topic dataset with no affective content, chosen because it is a closed-label task on which supervised encoders are very strong -- the hardest possible case for our claim, since it leaves an LLM verifier a large error budget to recover. RoBERTa-base was fine-tuned with the paper's recipe on a stratified 20k train subsample (2 epochs, batch 32, lr $2\times10^{-5}$, seeds 42/43/44), temperature-scaled on a held-out 2k validation subsample, and zero-shot Qwen3.5-4B was run on a frozen stratified 2k test subsample (greedy decoding, no parse failures). Splits are frozen once and shared by all seeds, so only fine-tuning randomness varies and the LLM predictions are identical across seeds.
+
+Table~\ref{tab:agnews} sweeps the margin gate. Standalone, both systems are competent (encoder $0.936{\pm}0.003$, LLM $0.812$ macro-F1), and the gap between them is smaller than the gap between their per-slice accuracies at every budget: escalation replaces encoder answers that are right $50$-$88\%$ of the time with LLM answers that are right $44$-$68\%$ of the time. End-to-end macro-F1 therefore falls monotonically with the escalation budget, from $0.936$ with no escalation to $0.829$ at a $50\%$ budget. The effect is significant for budgets of $10\%$ and above; at a $5\%$ budget only 100 examples are forwarded and the comparison is underpowered. The pattern is \emph{sharper} here than on emotion -- an LLM scoring $0.81$ standalone falls to $0.44$-$0.68$ accuracy on uncertainty-conditioned slices -- so the selection effect is a property of encoder-first routing, not of affect.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Margin-gate budget sweep on AG News (mean$\pm$std over 3 encoder seeds; $n=2000$ test examples). Enc.\ and LLM are accuracies on the forwarded slice, $\Delta$ their difference, $p$ the largest per-seed exact McNemar $p$-value, and $F_1$ the end-to-end macro-F1 of the escalating hybrid. Encoder-only macro-F1 is $0.936{\pm}0.003$.}
+\label{tab:agnews}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Budget & $n_{\text{fwd}}$ & Enc. & LLM & $\Delta$ & $p$ & $F_1$ \\
+\midrule
+5\% & 100 & $0.500$ & $0.437$ & $-0.063{\pm}0.047$ & $1.00$ & $0.933{\pm}0.003$ \\
+10\% & 200 & $0.622$ & $0.473$ & $-0.148{\pm}0.024$ & $0.01$ & $0.921{\pm}0.005$ \\
+20\% & 400 & $0.751$ & $0.474$ & $-0.277{\pm}0.019$ & ${<}10^{-3}$ & $0.879{\pm}0.003$ \\
+30\% & 600 & $0.818$ & $0.545$ & $-0.273{\pm}0.004$ & ${<}10^{-3}$ & $0.850{\pm}0.003$ \\
+50\% & 1000 & $0.880$ & $0.676$ & $-0.204{\pm}0.002$ & ${<}10^{-3}$ & $0.829{\pm}0.002$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
 \section{Reproducibility}
 
-An anonymized snapshot of the full pipeline (encoder fine-tuning, cost-aware search, conformal evaluation, multi-seed orchestration) is available at \url{https://anonymous.4open.science/r/selective-emotion-classification-80BB}. The non-anonymous repository will be released upon acceptance. The repository contains \texttt{scripts/run\_paper\_overnight.sh}, which regenerates the reported tables and figures from the released cached LLM verifier outputs and re-runs encoder fine-tuning and the NSGA-II search in $\approx2$ hours on a single Apple-Silicon laptop. Package versions, command-line arguments, and hyperparameter configurations are included in the released configuration files.
+The full pipeline (encoder fine-tuning, cost-aware search, conformal evaluation, multi-seed orchestration) is released at \url{https://github.com/tikhomirovd/selective-emotion-classification}. The repository contains \texttt{scripts/run\_paper\_overnight.sh}, which regenerates the reported tables and figures from the released cached LLM verifier outputs and re-runs encoder fine-tuning and the NSGA-II search in $\approx2$ hours on a single Apple-Silicon laptop. Package versions, command-line arguments, and hyperparameter configurations are included in the released configuration files.
 
 Each analysis in the appendices has one script and one output artifact, all released: escalation gates (Appendix~\ref{sec:gates}) from \texttt{rebuttal\_alt\_gates.py}; slice characterization (Appendix~\ref{sec:slice}) from \texttt{rebuttal\_slice\_characterization.py}; per-class analysis (Appendix~\ref{sec:perclass}) from \texttt{rebuttal\_per\_class\_analysis.py}; measured latency (Appendix~\ref{sec:latency}) from \texttt{rebuttal\_measured\_latency.py}; AG News (Appendix~\ref{sec:agnews}) from \texttt{rebuttal\_new\_task.py}; the second LLM family (Appendix~\ref{sec:gemma}) from \texttt{rebuttal\_gemma\_verifier.py}; and the verifier size ladder with its cross-task control (Appendix~\ref{sec:gemma}) from \texttt{rebuttal\_size\_ladder.py} and \texttt{rebuttal\_ladder\_diagnostics.py}, the former importing its prompt, decoding settings and label parser directly from the $4$B scripts so the protocol cannot drift between rungs or tasks. Encoder logits, embeddings, frozen split indices, and per-example verifier predictions are cached in the repository, so every appendix table can be recomputed offline without re-running any model -- including the ladder, whose API predictions are cached together with their model identifiers, serving provider and run date.
 
