@@ -1,11 +1,31 @@
 [project]
 name = "selective_routing"
-version = "0.1.0"
-description = "Selective prediction with conformal guarantees for compact-LLM emotion classification"
+version = "1.0.0"
+description = "Cost-aware selective routing for closed-label emotion classification: encoder-first gating with a split-conformal wrapper, and what happens when an LLM verifier sits behind the gate"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-authors = [{ name = "Anonymous Authors" }]
+authors = [
+  { name = "Dmitry Tikhomirov" },
+  { name = "Andrey Savchenko" },
+]
+keywords = [
+  "selective prediction",
+  "conformal prediction",
+  "emotion classification",
+  "cascades",
+  "multi-agent systems",
+]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Repository = "https://github.com/tikhomirovd/selective-emotion-classification"
+Paper = "https://github.com/tikhomirovd/selective-emotion-classification/blob/main/paper/main.pdf"
 
 dependencies = [
   # Core ML
@@ -34,7 +54,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
+dev = ["ruff>=0.4.0"]
 
 [build-system]
 requires = ["hatchling"]
@@ -48,5 +68,13 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
-ignore = ["E501"]
+# E/F/W/I keep the basics honest; B (flake8-bugbear) is here for the rules that
+# catch real mistakes -- late-bound closures, swallowed exception chains. UP is
+# deliberately off: rewriting every List[str] to list[str] across a published
+# codebase churns every file and changes nothing a reader cares about.
+select = ["E", "F", "I", "W", "B"]
+# E501: long lines are mostly prompt strings and cited numbers, which read
+#   worse when wrapped.
+# B905: adding strict=True to every zip() would turn today's silent truncation
+#   into an exception, which is a behaviour change, not a cleanup.
+ignore = ["E501", "B905"]

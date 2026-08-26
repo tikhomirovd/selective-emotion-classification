@@ -160,7 +160,7 @@ def main() -> None:
         accepted = ~rejected
         valid = ~np.isnan(plurality)
 
-        def slice_stats(mask: np.ndarray) -> Dict:
+        def slice_stats(mask: np.ndarray, valid: np.ndarray = valid) -> Dict:
             m = mask & valid
             gold_m = labels[mask]
             return {

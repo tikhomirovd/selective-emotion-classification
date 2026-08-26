@@ -192,7 +192,7 @@ class LabelMapper:
         # Two-step: source → ekman → target
         # If target is ekman, one step is enough.
         ekman_to_target: Dict[str, str] = {}
-        for tgt_label, info in DATASET_REGISTRY.items():
+        for info in DATASET_REGISTRY.values():
             if info.name == self.target_info.name:
                 # Build reverse: ekman_label → target_label
                 for t_lbl, e_lbl in info.to_ekman.items():

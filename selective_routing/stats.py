@@ -82,8 +82,18 @@ def paired_bootstrap_ci(
 def stouffer_combine(pvalues: Sequence[float]) -> float:
     """Combine independent two-sided p-values by Stouffer's z method.
 
-    With only three per-seed tests this is a coarse aggregation, so the
-    per-seed values are always reported next to it rather than replaced by it.
+    Each p is mapped to ``z = isf(p / 2)``, which is always positive, so the
+    *direction* of the individual tests is discarded and every one is treated
+    as pointing the same way. That is anti-conservative in general -- three
+    p=0.5 results combine to 0.24, not to 0.5 -- and it is safe here only
+    because it is used one verifier at a time, where the per-seed deltas do
+    share a sign. It also means the method cannot manufacture the paper's
+    conclusion: the central claim is a *failure* to reject (LoRA-Qwen,
+    combined p=0.68), and an anti-conservative combiner that still fails to
+    reject makes that non-difference more credible, not less.
+
+    With only three per-seed tests this is a coarse aggregation either way, so
+    the per-seed values are always reported next to it rather than replaced.
     """
     zs = np.array([norm.isf(p / 2) for p in pvalues], dtype=float)
     z_comb = float(zs.sum() / np.sqrt(len(zs)))

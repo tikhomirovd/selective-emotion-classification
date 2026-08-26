@@ -135,8 +135,8 @@ class LLMVerifier:
         if self._client is None:
             try:
                 from openai import OpenAI
-            except ImportError:
-                raise ImportError("pip install openai to use LLMVerifier")
+            except ImportError as exc:
+                raise ImportError("pip install openai to use LLMVerifier") from exc
             import os
 
             os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1")

@@ -54,7 +54,7 @@ def main() -> None:
                         seen[key] = row
 
     rows_by_key: dict[tuple[str, str, float], list[dict]] = defaultdict(list)
-    for (ds, method, alpha, seed), row in seen.items():
+    for (ds, method, alpha, _seed), row in seen.items():
         rows_by_key[(ds, method, alpha)].append(row)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

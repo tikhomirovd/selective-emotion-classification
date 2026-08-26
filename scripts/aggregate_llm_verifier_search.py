@@ -254,7 +254,7 @@ def main():
         seed = r["seed"]
         se = _load_second_encoder_preds(seed)
         stats = _verifier_slice_stats(Path(r["_path"]).parent, cached_verifiers, second_encoder=se)
-        for vt, st in stats.items():
+        for st in stats.values():
             rejected_rows.append({"seed": seed, **st})
 
     # Average rejected-slice acc per verifier across seeds
