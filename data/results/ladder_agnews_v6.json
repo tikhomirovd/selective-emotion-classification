@@ -31,7 +31,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": null,
-      "source": "experiments/rebuttal_agnews/llm_zs_agnews_qwen35-4b_n2000_s42.json"
+      "source": "data/cache/agnews/llm_zs_agnews_qwen35-4b_n2000_s42.json"
     },
     {
       "slug": "qwen3.5-9b",
@@ -61,7 +61,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.028302,
-      "source": "experiments/rebuttal_cache/qwen3.5-9b_agnews_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-9b_agnews_v6_s42.json"
     },
     {
       "slug": "qwen3.5-27b",
@@ -91,7 +91,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.058082,
-      "source": "experiments/rebuttal_cache/qwen3.5-27b_agnews_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-27b_agnews_v6_s42.json"
     },
     {
       "slug": "qwen3.5-122b-a10b",
@@ -121,7 +121,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.07741,
-      "source": "experiments/rebuttal_cache/qwen3.5-122b-a10b_agnews_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-122b-a10b_agnews_v6_s42.json"
     },
     {
       "slug": "qwen3.5-397b-a17b",
@@ -151,7 +151,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.114347,
-      "source": "experiments/rebuttal_cache/qwen3.5-397b-a17b_agnews_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-397b-a17b_agnews_v6_s42.json"
     },
     {
       "slug": "qwen3.7-max",
@@ -181,7 +181,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0015,
       "cost_usd": 0.420101,
-      "source": "experiments/rebuttal_cache/qwen3.7-max_agnews_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.7-max_agnews_v6_s42.json"
     }
   ],
   "caveats": [

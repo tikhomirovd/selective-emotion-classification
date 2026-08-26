@@ -79,7 +79,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0028,
       "cost_usd": 0.036632,
-      "source": "experiments/rebuttal_cache/qwen3.5-9b_ed_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-9b_ed_v6_s42.json"
     },
     {
       "slug": "qwen3.5-27b",
@@ -118,7 +118,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.075545,
-      "source": "experiments/rebuttal_cache/qwen3.5-27b_ed_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-27b_ed_v6_s42.json"
     },
     {
       "slug": "qwen3.5-122b-a10b",
@@ -157,7 +157,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.100492,
-      "source": "experiments/rebuttal_cache/qwen3.5-122b-a10b_ed_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-122b-a10b_ed_v6_s42.json"
     },
     {
       "slug": "qwen3.5-397b-a17b",
@@ -196,7 +196,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0,
       "cost_usd": 0.148072,
-      "source": "experiments/rebuttal_cache/qwen3.5-397b-a17b_ed_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.5-397b-a17b_ed_v6_s42.json"
     },
     {
       "slug": "qwen3.7-max",
@@ -235,7 +235,7 @@
       "off_taxonomy_pred_rate": 0.0,
       "parse_failure_rate": 0.0016,
       "cost_usd": 0.543896,
-      "source": "experiments/rebuttal_cache/qwen3.7-max_ed_v6_s42.json"
+      "source": "data/cache/ladder/qwen3.7-max_ed_v6_s42.json"
     }
   ],
   "caveats": [
