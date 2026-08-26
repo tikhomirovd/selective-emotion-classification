@@ -2,7 +2,7 @@
   "per_seed": [
     {
       "seed": 42,
-      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed42/best_automaslite_config.json",
+      "path": "data/cache/runs/multiseed_deberta/seed42/best_config.json",
       "config_method": "margin",
       "config_theta": 0.667,
       "T": 1.3254,
@@ -15,7 +15,7 @@
     },
     {
       "seed": 43,
-      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed43/best_automaslite_config.json",
+      "path": "data/cache/runs/multiseed_deberta/seed43/best_config.json",
       "config_method": "margin",
       "config_theta": 0.62,
       "T": 1.3351,
@@ -28,7 +28,7 @@
     },
     {
       "seed": 44,
-      "path": "/Users/tikhomirov/Documents/CU/selective-emotion-classification/experiments/multiseed_deberta/seed44/best_automaslite_config.json",
+      "path": "data/cache/runs/multiseed_deberta/seed44/best_config.json",
       "config_method": "max_prob",
       "config_theta": 0.7077,
       "T": 1.3112,

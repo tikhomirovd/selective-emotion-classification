@@ -1,7 +1,7 @@
 """
 Aggregate the LLM-verifier-in-search runs into reviewer-facing tables.
 
-This script consumes per-seed `best_automaslite_config.json` produced by
+This script consumes per-seed `best_config.json` produced by
 `run_automaslite_multiseed.py` with `--allow-llm-verifier ...`. Unlike
 `aggregate_automaslite_multiseed.py`, it inspects the full Pareto front
 (not only the scalar-best configuration) and reports:
@@ -36,10 +36,10 @@ from typing import Dict, List, Optional
 import numpy as np
 from sklearn.metrics import f1_score
 
-from automaslite.agents.cached_verifier import load_all_cached_verifiers
-from automaslite.paths import CACHE_ROOT, EXPERIMENTS_ROOT
-from automaslite.paths import REPO_ROOT as REPO
-from automaslite.paths import run_artifact
+from selective_routing.agents.cached_verifier import load_all_cached_verifiers
+from selective_routing.paths import CACHE_ROOT, EXPERIMENTS_ROOT
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 DEFAULT_OUT = REPO / "data" / "results"
 
@@ -49,7 +49,7 @@ DEFAULT_OUT = REPO / "data" / "results"
 # LLM verifiers).
 SECOND_ENCODER_PREDS = "multiseed_deberta/seed{seed}/test_per_sample.json"
 
-# A local experiments/ run wins over the committed snapshot; see automaslite.paths.
+# A local experiments/ run wins over the committed snapshot; see selective_routing.paths.
 RUN_ROOTS = (EXPERIMENTS_ROOT / "multiseed", CACHE_ROOT / "runs" / "multiseed")
 
 
@@ -58,7 +58,7 @@ def _load_runs(suffix_pattern: str = "_llm_all") -> List[Dict]:
     runs = []
     seen: set[str] = set()
     for root in RUN_ROOTS:
-        pattern = str(root / f"seed*{suffix_pattern}" / "best_automaslite_config.json")
+        pattern = str(root / f"seed*{suffix_pattern}" / "best_config.json")
         for p in sorted(glob.glob(pattern)):
             stem = Path(p).parent.name
             if stem in seen:

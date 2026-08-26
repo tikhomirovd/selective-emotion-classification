@@ -24,7 +24,7 @@ from sklearn.metrics import f1_score
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
 
 
 SEED_CKPTS = {

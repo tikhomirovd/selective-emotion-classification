@@ -45,9 +45,9 @@ from transformers import (
     TrainingArguments,
 )
 
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
-from automaslite.calibration.temperature_scale import TemperatureScaler
-from automaslite.calibration.metrics import calibration_summary
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.calibration.metrics import calibration_summary
 
 logger = logging.getLogger(__name__)
 
@@ -200,7 +200,7 @@ class SingleModelBaseline:
 
     # ------------------------------------------------------------------
     def _evaluate_llm(self, wrapper: DatasetWrapper) -> BaselineResult:
-        from automaslite.agents.verifier import LLMVerifier
+        from selective_routing.agents.verifier import LLMVerifier
         verifier = LLMVerifier(
             label_names=self.label_names,
             model=self.model_name,

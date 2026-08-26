@@ -34,7 +34,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from automaslite.paths import CACHE_ROOT
+from selective_routing.paths import CACHE_ROOT
 
 DEST = CACHE_ROOT / "encoder"
 MANIFEST = DEST / "MANIFEST.json"

@@ -23,7 +23,7 @@ file, so provenance stays checkable after the fact.
 ## Resolution order
 
 Analyses look for a local `experiments/` tree first and fall back to this
-directory — see [`automaslite/paths.py`](../../automaslite/paths.py). Re-running
+directory — see [`selective_routing/paths.py`](../../selective_routing/paths.py). Re-running
 a stage on a machine that has the full experiment outputs therefore reads the
 fresh run, while a clean clone reads the snapshot, and both produce the same
 numbers. The committed results in `data/results/` were regenerated from this

@@ -22,7 +22,7 @@ from datasets import load_dataset, Dataset, DatasetDict
 from torch.utils.data import Dataset as TorchDataset
 from transformers import PreTrainedTokenizerBase
 
-from automaslite.agents.label_mapper import LabelMapper, DATASET_REGISTRY
+from selective_routing.agents.label_mapper import LabelMapper, DATASET_REGISTRY
 
 
 # ---------------------------------------------------------------------------

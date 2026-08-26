@@ -18,9 +18,9 @@ from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 
-from automaslite.agents.confidence_estimator import ConfidenceEstimator, ConfidenceOutput
-from automaslite.agents.fast_classifier import ClassifierOutput, FastClassifier
-from automaslite.agents.verifier import EnsembleVerifier, LLMVerifier, SecondEncoderVerifier
+from selective_routing.agents.confidence_estimator import ConfidenceEstimator, ConfidenceOutput
+from selective_routing.agents.fast_classifier import ClassifierOutput, FastClassifier
+from selective_routing.agents.verifier import EnsembleVerifier, LLMVerifier, SecondEncoderVerifier
 
 VerifierType = Union[EnsembleVerifier, LLMVerifier, SecondEncoderVerifier]
 
@@ -157,7 +157,7 @@ class MASGraph:
         device: Optional[str] = None,
     ) -> "MASGraph":
         """Reconstruct a MASGraph from a config dict."""
-        from automaslite.agents.confidence_estimator import UncertaintyMethod
+        from selective_routing.agents.confidence_estimator import UncertaintyMethod
 
         clf = FastClassifier(
             model_name_or_path=config["classifier_model"],

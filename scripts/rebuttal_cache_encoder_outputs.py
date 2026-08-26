@@ -42,8 +42,8 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from automaslite.calibration.temperature_scale import TemperatureScaler
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
 from exp13_conformal_eval import stratified_subsample
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -157,7 +157,7 @@ def run_seed(seed: int, batch_size: int) -> None:
     # `confidences` use the per-seed best config's confidence method
     # (margin for seeds 42/44, max_prob for seed 43), so replicate that.
     best_cfg = json.loads(
-        run_artifact(f"multiseed/seed{seed}_llm_all/best_automaslite_config.json").read_text()
+        run_artifact(f"multiseed/seed{seed}_llm_all/best_config.json").read_text()
     )["config"]
     conf_method = best_cfg["confidence_method"]
     dump_path = run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json")

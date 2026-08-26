@@ -1,4 +1,0 @@
-seed,path,config_method,config_theta,T,macro_f1_all,macro_f1_accepted,coverage_at_5pct_risk,coverage_at_10pct_risk,avg_cost,verifier_call_rate
-42,/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/best_automaslite_config.json,margin,0.8629,,0.6227,0.8258,0.2226,nan,1.1,0.6672
-43,/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/multiseed/seed43/best_automaslite_config.json,max_prob,0.9,1.2771,0.6278,0.8265,0.2301,0.3774,1.1,0.6475
-44,/Users/tikhomirov/Documents/CU/selective-emotion-classification/data/results/multiseed/seed44/best_automaslite_config.json,margin,0.7206,1.2675,0.6187,0.8304,0.2263,0.3766,1.1,0.6578

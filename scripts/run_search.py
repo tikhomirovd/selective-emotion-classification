@@ -5,7 +5,7 @@ Requires:
   - experiments/single_model_roberta/  (run scripts/train_baseline.py first)
 
 Produces:
-  - data/results/best_automaslite_config.json  (committed snapshot updated)
+  - data/results/best_config.json  (committed snapshot updated)
   - data/results/pareto_front.csv
   - data/results/pareto_front.png
   - data/results/search_convergence.png
@@ -36,13 +36,13 @@ from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from tqdm.auto import tqdm
 
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.agents.verifier import LLMVerifier
-from automaslite.calibration.temperature_scale import TemperatureScaler
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
-from automaslite.search.config_space import ConfigSpace, GraphConfig, COST_MODEL
-from automaslite.search.evolutionary import EvolutionarySearch
-from automaslite.search.fitness import FitnessResult, _coverage_at_risk
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.agents.verifier import LLMVerifier
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.search.config_space import ConfigSpace, GraphConfig, COST_MODEL
+from selective_routing.search.evolutionary import EvolutionarySearch
+from selective_routing.search.fitness import FitnessResult, _coverage_at_risk
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -285,7 +285,7 @@ def main(skip_llm: bool = False) -> None:
     log.info(f"  Verifier call rate:  {fit_test.verifier_call_rate:.2%}")
 
     # Save best config
-    best_cfg_path = RESULTS_DIR / "best_automaslite_config.json"
+    best_cfg_path = RESULTS_DIR / "best_config.json"
     with open(best_cfg_path, "w") as fh:
         json.dump({
             "config": best_cfg.to_dict(),

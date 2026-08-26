@@ -2,11 +2,11 @@
 Aggregate AutoMAS-lite multi-seed runs into mean/std/CI tables.
 
 Inputs (in order of preference, fresh local runs override committed):
-    experiments/multiseed/seed<N>/best_automaslite_config.json
+    experiments/multiseed/seed<N>/best_config.json
         (fresh runs from scripts/run_automaslite_multiseed.py)
-    data/results/multiseed/seed<N>/best_automaslite_config.json
+    data/results/multiseed/seed<N>/best_config.json
         (committed snapshot, used when nothing else is present)
-    data/results/best_automaslite_config.json
+    data/results/best_config.json
         (seed 42, which predates the multi-seed wrapper and keeps a flat path;
         no per-sample dump for the same reason)
 
@@ -15,14 +15,14 @@ Only canonical seed<N> directories are read. Variant runs that sit beside them
 slot expansion and are aggregated by aggregate_llm_verifier_search.py.
 
 Outputs:
-    data/results/automaslite_per_seed.csv
-    data/results/automaslite_summary.csv
-    data/results/automaslite_paired_vs_baseline.csv
-    data/results/automaslite_aggregate.json
+    data/results/selective_routing_per_seed.csv
+    data/results/selective_routing_summary.csv
+    data/results/selective_routing_paired_vs_baseline.csv
+    data/results/selective_routing_aggregate.json
 
 The paired CSV uses bootstrap CI on per-sample correctness differences vs
 the plain RoBERTa-base baseline (accept-all classifier from the same seed).
-This requires ``test_per_sample.json`` next to ``best_automaslite_config.json``
+This requires ``test_per_sample.json`` next to ``best_config.json``
 (produced by run_automaslite_multiseed.py).
 
 Usage:
@@ -40,6 +40,8 @@ from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
+
+from selective_routing.paths import relpath
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -85,7 +87,7 @@ def _load_runs(roots: List[str] | None = None) -> List[Dict]:
     runs_by_seed: Dict[int, Dict] = {}
     scan_prefixes = roots if roots else ("experiments/multiseed", "data/results/multiseed")
     for prefix in scan_prefixes:
-        for p in sorted(glob.glob(str(REPO / prefix / "seed*/best_automaslite_config.json"))):
+        for p in sorted(glob.glob(str(REPO / prefix / "seed*/best_config.json"))):
             m = CANONICAL_SEED_DIR.match(Path(p).parent.name)
             if not m:
                 continue
@@ -101,7 +103,7 @@ def _load_runs(roots: List[str] | None = None) -> List[Dict]:
     # for the default roots: under an explicit --root (the DeBERTa addendum)
     # this RoBERTa config would be the wrong model entirely.
     if roots is None and 42 not in runs_by_seed:
-        legacy = REPO / "data/results/best_automaslite_config.json"
+        legacy = REPO / "data/results/best_config.json"
         if legacy.exists():
             d = json.loads(legacy.read_text())
             d["seed"] = 42
@@ -131,7 +133,7 @@ def main():
         tf = r["test_fitness"]
         per_seed_rows.append({
             "seed": r.get("seed", "?"),
-            "path": r["_path"],
+            "path": relpath(Path(r["_path"])),
             "config_method": r["config"].get("confidence_method"),
             "config_theta": round(r["config"].get("confidence_threshold", 0.0), 4),
             "T": round(r.get("temperature", float("nan")), 4)
@@ -144,7 +146,7 @@ def main():
             "verifier_call_rate": round(tf.get("verifier_call_rate", float("nan")), 4),
         })
 
-    per_seed_csv = args.out_dir / f"automaslite_per_seed{args.suffix}.csv"
+    per_seed_csv = args.out_dir / f"selective_routing_per_seed{args.suffix}.csv"
     with per_seed_csv.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(per_seed_rows[0].keys()))
         w.writeheader()
@@ -174,7 +176,7 @@ def main():
             "mean": mean_, "std": std_, "min": min_, "max": max_,
         })
 
-    summary_csv = args.out_dir / f"automaslite_summary{args.suffix}.csv"
+    summary_csv = args.out_dir / f"selective_routing_summary{args.suffix}.csv"
     with summary_csv.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
         w.writeheader()
@@ -219,14 +221,14 @@ def main():
                 "ci95_hi": round(hi, 4),
             })
 
-    paired_csv = args.out_dir / f"automaslite_paired_vs_baseline{args.suffix}.csv"
+    paired_csv = args.out_dir / f"selective_routing_paired_vs_baseline{args.suffix}.csv"
     if paired_rows:
         with paired_csv.open("w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(paired_rows[0].keys()))
             w.writeheader()
             w.writerows(paired_rows)
 
-    aggregate_json = args.out_dir / f"automaslite_aggregate{args.suffix}.json"
+    aggregate_json = args.out_dir / f"selective_routing_aggregate{args.suffix}.json"
     aggregate_json.write_text(json.dumps({
         "per_seed": per_seed_rows,
         "summary": summary_rows,

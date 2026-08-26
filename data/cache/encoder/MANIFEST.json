@@ -3,12 +3,12 @@
   "asset": "encoder-cache-v1.tar.gz",
   "extract_to": "data/cache/encoder/",
   "n_files": 33,
-  "total_bytes": 98550101,
+  "total_bytes": 98549912,
   "files": [
     {
       "path": "seed42/meta.json",
-      "bytes": 467,
-      "sha256": "d02777e55e93a06f6bd758ee84329c276cb5815df9c03ddfb056115bdd8739fd"
+      "bytes": 404,
+      "sha256": "2fceed4bf020e34a6226a79e7e7d02024265d452ede1e327c300bc89643e347d"
     },
     {
       "path": "seed42/test_embeds.npy",
@@ -62,8 +62,8 @@
     },
     {
       "path": "seed43/meta.json",
-      "bytes": 467,
-      "sha256": "bb5359ef374d9ef78f2aac518055d2363543eb374a82849822e5a0c6d60054d6"
+      "bytes": 404,
+      "sha256": "08bc56f0faa09ff203e2d90a1825c4c3af016b23046bb6417c5e9c4011585f0d"
     },
     {
       "path": "seed43/test_embeds.npy",
@@ -117,8 +117,8 @@
     },
     {
       "path": "seed44/meta.json",
-      "bytes": 466,
-      "sha256": "7276c0a4d4a1fef97bac6830b6d094e8fdd5dd3d61d6020fbac4f0292341673e"
+      "bytes": 403,
+      "sha256": "7d2a2fb8c74ae4f4f543bcbdc69408a8beff9d22c2f966061cf7140f63d711c1"
     },
     {
       "path": "seed44/test_embeds.npy",

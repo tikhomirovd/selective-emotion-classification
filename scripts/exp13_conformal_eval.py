@@ -51,15 +51,15 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.calibration.conformal import (
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.calibration.conformal import (
     ClassConditionalConformal,
     SplitConformal,
     evaluate_conformal,
     hoeffding_validity_bound,
 )
-from automaslite.calibration.temperature_scale import TemperatureScaler
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

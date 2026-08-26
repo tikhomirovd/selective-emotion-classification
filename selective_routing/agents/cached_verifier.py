@@ -31,8 +31,8 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.paths import REPO_ROOT
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.paths import REPO_ROOT
 
 
 # Per-verifier configuration: where to find cached predictions and the observed

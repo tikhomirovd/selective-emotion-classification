@@ -46,10 +46,16 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from automaslite.agents.cached_verifier import load_cached_verifier
-from automaslite.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
-from automaslite.data_utils import DatasetWrapper
-from automaslite.paths import CACHE_ROOT, EXPERIMENTS_ROOT, agnews_artifact, ladder_cache
+from selective_routing.agents.cached_verifier import load_cached_verifier
+from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
+from selective_routing.data_utils import DatasetWrapper
+from selective_routing.paths import (
+    CACHE_ROOT,
+    EXPERIMENTS_ROOT,
+    agnews_artifact,
+    ladder_cache,
+    relpath,
+)
 
 # The protocol itself. Imported so that it cannot drift from the 4B runs.
 from rebuttal_gemma_verifier import (
@@ -1143,7 +1149,7 @@ def standalone_report(task_name: str, variant: str) -> None:
                 ),
                 "parse_failure_rate": d.get("parse_failure_rate"),
                 "cost_usd": (d.get("api_meta") or {}).get("cost_usd"),
-                "source": str(path),
+                "source": relpath(path),
             }
         )
     if not rows:

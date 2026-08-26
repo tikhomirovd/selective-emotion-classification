@@ -6,7 +6,7 @@
 #
 # Uses --eval-only so the encoder is not retrained between runs.
 #
-# Output: experiments/multiseed/seed42_cost{R}/best_automaslite_config.json
+# Output: experiments/multiseed/seed42_cost{R}/best_config.json
 #         data/results/llm_verifier_cost_ratio_sweep.json
 #
 # Usage:

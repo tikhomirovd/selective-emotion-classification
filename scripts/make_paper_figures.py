@@ -6,9 +6,9 @@ Outputs (PDF, vector, ~5" wide):
     paper/figures/coverage_risk.pdf     — F1_accepted vs acceptance, per dataset
 
 Inputs (read-only):
-    data/results/best_automaslite_config.json
+    data/results/best_config.json
     data/results/baseline_results.csv
-    data/results/automaslite_summary.csv (multi-seed mean/std)
+    data/results/selective_routing_summary.csv (multi-seed mean/std)
     data/results/conformal_summary.csv (multi-seed conformal mean/std)
     data/results/conformal/seed42/coverage_risk_{ge,ed,cedr}.csv (per-seed fallback)
     data/baselines/phase0_autoagents_qwen3.5-4b_*_partial.json
@@ -31,8 +31,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from automaslite.paths import REPO_ROOT as REPO
-from automaslite.paths import run_artifact
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 FIG_DIR = REPO / "paper" / "figures"
 
@@ -56,7 +56,7 @@ def _load_pareto_points() -> list[dict]:
                     })
 
     # AutoMAS-lite: prefer multi-seed summary if it exists
-    summary_csv = REPO / "data/results/automaslite_summary.csv"
+    summary_csv = REPO / "data/results/selective_routing_summary.csv"
     if summary_csv.exists():
         rows = {r["metric"]: r for r in csv.DictReader(summary_csv.open())}
         f1_mean = float(rows["macro_f1_all"]["mean"])
@@ -69,7 +69,7 @@ def _load_pareto_points() -> list[dict]:
             "dataset": "GE", "kind": "ours",
         })
     else:
-        best_path = REPO / "data/results/best_automaslite_config.json"
+        best_path = REPO / "data/results/best_config.json"
         if best_path.exists():
             d = json.loads(best_path.read_text())
             tf = d["test_fitness"]
@@ -206,10 +206,10 @@ def _load_coverage_csv(ds: str) -> dict | None:
     }
 
 
-def _automaslite_point(ds: str) -> tuple[float, float] | None:
+def _selective_routing_point(ds: str) -> tuple[float, float] | None:
     """Return (acceptance_rate, F1_accepted) for the seed-42 AutoMAS-lite."""
     if ds == "ge":
-        f = REPO / "data/results/best_automaslite_config.json"
+        f = REPO / "data/results/best_config.json"
         if f.exists():
             d = json.loads(f.read_text())
             tf = d["test_fitness"]
@@ -270,7 +270,7 @@ def render_coverage_risk(out: Path) -> None:
                 )
 
         # AutoMAS-lite point for comparison
-        ml = _automaslite_point(ds)
+        ml = _selective_routing_point(ds)
         if ml is not None:
             ax.scatter([ml[0]], [ml[1]], marker="*", s=180, c="#1f77b4",
                        edgecolors="black", linewidths=0.7, zorder=5,
@@ -308,7 +308,7 @@ def render_aurc_curve(out: Path) -> None:
     """
     seed = 44
     per_sample_path = REPO / f"data/results/multiseed/seed{seed}/test_per_sample.json"
-    best_cfg_path = REPO / f"data/results/multiseed/seed{seed}/best_automaslite_config.json"
+    best_cfg_path = REPO / f"data/results/multiseed/seed{seed}/best_config.json"
     if not per_sample_path.exists() or not best_cfg_path.exists():
         print(f"missing per-sample data at {per_sample_path}; skipping AURC")
         return

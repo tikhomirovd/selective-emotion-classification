@@ -21,10 +21,10 @@ matplotlib.use("Agg")
 import numpy as np
 from matplotlib import pyplot as plt
 
-from automaslite.baselines.single_model import SingleModelBaseline
-from automaslite.calibration.metrics import calibration_summary, plot_reliability_diagram
-from automaslite.data_utils import DatasetWrapper
-from automaslite.evaluation.metrics import comparison_table, compute_eval_result
+from selective_routing.baselines.single_model import SingleModelBaseline
+from selective_routing.calibration.metrics import calibration_summary, plot_reliability_diagram
+from selective_routing.data_utils import DatasetWrapper
+from selective_routing.evaluation.metrics import comparison_table, compute_eval_result
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)

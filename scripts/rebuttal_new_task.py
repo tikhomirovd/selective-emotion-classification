@@ -53,7 +53,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from automaslite.paths import EXPERIMENTS_ROOT, agnews_artifact
+from selective_routing.paths import EXPERIMENTS_ROOT, agnews_artifact
 from exp13_conformal_eval import stratified_subsample
 from rejected_slice_stats import _exact_mcnemar
 
@@ -151,7 +151,7 @@ class ListWrapper:
     """Minimal DatasetWrapper stand-in for TokenizedDataset/SingleModelBaseline."""
 
     def __init__(self, texts: List[str], label_idxs: List[int]):
-        from automaslite.data_utils import EmotionSample
+        from selective_routing.data_utils import EmotionSample
 
         self._samples = [
             EmotionSample(text=t, label=AG_LABELS[li], label_idx=int(li),
@@ -192,8 +192,8 @@ def stage_train(seed: int = SEED, keep_checkpoints: bool = False) -> None:
     import shutil
 
     import torch
-    from automaslite.baselines.single_model import SingleModelBaseline
-    from automaslite.calibration.temperature_scale import TemperatureScaler
+    from selective_routing.baselines.single_model import SingleModelBaseline
+    from selective_routing.calibration.temperature_scale import TemperatureScaler
 
     out_dir = encoder_dir(seed)
     if (out_dir / "test_logits.npy").exists():

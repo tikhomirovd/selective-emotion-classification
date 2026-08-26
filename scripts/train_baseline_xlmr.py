@@ -42,8 +42,8 @@ from transformers import (
     TrainingArguments,
 )
 
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
 
 LOGGER_NAME = "e24_train"
 

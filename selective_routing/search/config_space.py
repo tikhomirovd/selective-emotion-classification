@@ -35,7 +35,7 @@ CLASSIFIER_MODELS = [
 CONFIDENCE_METHODS = ["max_prob", "entropy", "margin"]
 
 # Cached LLM verifier slots load per-sample predictions from
-# `automaslite.agents.cached_verifier`. They contribute *real* predictions
+# `selective_routing.agents.cached_verifier`. They contribute *real* predictions
 # (and therefore real F1 changes on rejected samples), not just cost.
 CACHED_LLM_VERIFIER_TYPES = [
     "llm",                     # legacy alias for llm_zs (kept for back-compat)

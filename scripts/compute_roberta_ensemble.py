@@ -34,8 +34,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import f1_score
 
-from automaslite.paths import REPO_ROOT as REPO
-from automaslite.paths import run_artifact
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 K3_SEED_PATHS = {
     seed: run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json")

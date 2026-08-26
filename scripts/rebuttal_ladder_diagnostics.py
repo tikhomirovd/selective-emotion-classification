@@ -42,7 +42,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from automaslite.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
+from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
 from rebuttal_size_ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
 
 OUT_JSON = REPO / "data/results/rebuttal_ladder_diagnostics.json"
@@ -146,7 +146,7 @@ def lenient_block(preds: Dict[str, Dict]) -> Optional[Dict]:
     try:
         from datasets import load_dataset
 
-        from automaslite.agents.label_mapper import LabelMapper
+        from selective_routing.agents.label_mapper import LabelMapper
 
         ds = load_dataset("google-research-datasets/go_emotions", "simplified")["test"]
         names = ds.features["labels"].feature.names

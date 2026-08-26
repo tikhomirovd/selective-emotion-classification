@@ -20,7 +20,7 @@ from typing import Optional
 
 import numpy as np
 
-from automaslite.calibration.temperature_scale import TemperatureScaler
+from selective_routing.calibration.temperature_scale import TemperatureScaler
 
 
 class UncertaintyMethod(str, Enum):

@@ -4,12 +4,12 @@ a *single* seed, writing artifacts into a seed-specific directory.
 
 Each seed produces:
     experiments/multiseed/seed{SEED}/single_model_roberta/checkpoint-*/
-    experiments/multiseed/seed{SEED}/best_automaslite_config.json
+    experiments/multiseed/seed{SEED}/best_config.json
     experiments/multiseed/seed{SEED}/test_per_sample.json
     experiments/multiseed/seed{SEED}/search_logs/
 
 (`experiments/` is gitignored; per-seed artifacts get aggregated into
-``data/results/automaslite_summary.csv`` by
+``data/results/selective_routing_summary.csv`` by
 ``scripts/aggregate_automaslite_multiseed.py``.)
 
 Usage:
@@ -38,28 +38,28 @@ from sklearn.metrics import f1_score
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from automaslite.agents.cached_verifier import (
+from selective_routing.agents.cached_verifier import (
     CACHED_VERIFIER_TYPES,
     CachedVerifier,
     load_all_cached_verifiers,
 )
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.baselines.single_model import SingleModelBaseline
-from automaslite.calibration.conformal import SplitConformal
-from automaslite.calibration.temperature_scale import TemperatureScaler
-from automaslite.data_utils import DatasetWrapper, TokenizedDataset
-from automaslite.search.config_space import (
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.baselines.single_model import SingleModelBaseline
+from selective_routing.calibration.conformal import SplitConformal
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
+from selective_routing.search.config_space import (
     COST_MODEL,
     ConfigSpace,
     GraphConfig,
     set_llm_cost_ratio,
 )
-from automaslite.search.evolutionary import EvolutionarySearch
-from automaslite.search.fitness import FitnessResult, _coverage_at_risk
+from selective_routing.search.evolutionary import EvolutionarySearch
+from selective_routing.search.fitness import FitnessResult, _coverage_at_risk
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("automaslite-multiseed")
+log = logging.getLogger("selective_routing-multiseed")
 
 
 DEFAULT_MODEL_NAME = "roberta-base"
@@ -349,7 +349,7 @@ def run_search(
     overwrite: bool = False,
     conformal_alpha: Optional[float] = None,
 ) -> None:
-    if (out_dir / "best_automaslite_config.json").exists() and not overwrite:
+    if (out_dir / "best_config.json").exists() and not overwrite:
         log.info(f"[seed={seed}] best config already exists — skipping search")
         return
 
@@ -515,7 +515,7 @@ def run_search(
         },
         "pareto_front": pareto_dump,
     }
-    (out_dir / "best_automaslite_config.json").write_text(
+    (out_dir / "best_config.json").write_text(
         json.dumps(payload, indent=2)
     )
     # Also dump per-sample predictions on the test set so aggregate_multiseed
@@ -541,7 +541,7 @@ def run_search(
              f"F1_acc={fit_test.macro_f1_accepted:.4f}  "
              f"cov5={fit_test.coverage_at_5pct_risk:.4f}  "
              f"cost={fit_test.avg_cost:.2f}")
-    log.info(f"[seed={seed}] wrote {out_dir / 'best_automaslite_config.json'}")
+    log.info(f"[seed={seed}] wrote {out_dir / 'best_config.json'}")
 
 
 # ---------------------------------------------------------------------------
@@ -584,7 +584,7 @@ def main():
     )
     p.add_argument(
         "--overwrite", action="store_true",
-        help="Overwrite an existing best_automaslite_config.json in the out dir.",
+        help="Overwrite an existing best_config.json in the out dir.",
     )
     p.add_argument(
         "--conformal-alpha", type=float, default=None, metavar="ALPHA",

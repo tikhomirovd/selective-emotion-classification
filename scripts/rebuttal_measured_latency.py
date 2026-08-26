@@ -38,9 +38,9 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from automaslite.agents.cached_verifier import VERIFIER_CACHE_SPEC
-from automaslite.data_utils import DatasetWrapper
-from automaslite.paths import REPO_ROOT, ladder_cache
+from selective_routing.agents.cached_verifier import VERIFIER_CACHE_SPEC
+from selective_routing.data_utils import DatasetWrapper
+from selective_routing.paths import REPO_ROOT, ladder_cache, relpath
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 MAX_LEN = 128
@@ -78,7 +78,7 @@ def collect_llm_timings() -> List[Dict]:
             "wall_s_per_sample": round(wall_s, 4) if wall_s is not None else None,
             "calls_per_sample": entry["calls_per_sample"],
             "n_samples": n,
-            "source": str(path.relative_to(REPO_ROOT)),
+            "source": relpath(path),
             "unit_rule": rule,
             "raw_avg_time_field": raw_avg,
         })
@@ -92,7 +92,7 @@ def collect_llm_timings() -> List[Dict]:
             "wall_s_per_sample": data.get("wall_s_per_sample"),
             "calls_per_sample": 1.0,
             "n_samples": data["config"]["n_samples"],
-            "source": str(gemma.relative_to(REPO_ROOT)),
+            "source": relpath(gemma),
             "unit_rule": "taken_as_seconds",
             "raw_avg_time_field": data["avg_time_per_sample_s"],
         })

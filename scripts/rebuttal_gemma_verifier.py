@@ -9,7 +9,7 @@ src/llm/emotion_llm.py) rather than imported across repos.
 
 Outputs:
   experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json  (e01 schema,
-      loadable by automaslite.agents.cached_verifier.load_cached_verifier
+      loadable by selective_routing.agents.cached_verifier.load_cached_verifier
       via a root override)
   data/results/rebuttal_gemma_zs.json  (standalone F1 + per-seed
       rejected-slice delta / McNemar / Stouffer vs the encoder)
@@ -41,9 +41,9 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.data_utils import DatasetWrapper
-from automaslite.paths import EXPERIMENTS_ROOT, ladder_cache
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.data_utils import DatasetWrapper
+from selective_routing.paths import EXPERIMENTS_ROOT, ladder_cache
 from rejected_slice_stats import (
     _exact_mcnemar,
     _paired_bootstrap_ci,

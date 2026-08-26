@@ -86,7 +86,7 @@ run date, so the analysis stage needs no API key.
 ## Repository layout
 
 ```
-automaslite/        # Python package (data loaders, agents, calibration, search)
+selective_routing/        # Python package (data loaders, agents, calibration, search)
   agents/           # Encoder, Qwen, voting, MAS, cached_verifier wrappers
   search/           # NSGA-II config space + objective evaluators
 scripts/            # CLI entry points (train, search, conformal, aggregate, figures)
@@ -94,7 +94,7 @@ data/
   splits/           # Frozen calibration index files (commit-tracked)
   results/          # Per-seed and aggregate result tables (commit-tracked)
     conformal/        # Split-conformal per-seed outputs
-    multiseed/        # RoBERTa baselines, automaslite outputs
+    multiseed/        # RoBERTa baselines, selective_routing outputs
     llm_verifier_search_*  # Verifier-slot expansion + cost-ratio sweep
     rebuttal_*        # Appendix analyses: gates, slice, per-class, latency,
                       #   AG News, second LLM family, size ladder
@@ -115,7 +115,7 @@ of the paper for hyper-parameters.
 - [EmpatheticDialogues](https://huggingface.co/datasets/bdotloh/empathetic-dialogues-contexts) (English, mapped to Ekman-7)
 - [CEDR](https://huggingface.co/datasets/sagteam/cedr_v1) (Russian, Ekman-7)
 
-All three are loaded automatically by `automaslite.data_utils.DatasetWrapper`.
+All three are loaded automatically by `selective_routing.data_utils.DatasetWrapper`.
 
 ## Citation
 

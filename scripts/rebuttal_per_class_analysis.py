@@ -18,10 +18,10 @@ from pathlib import Path
 
 import numpy as np
 
-from automaslite.agents.cached_verifier import load_all_cached_verifiers
-from automaslite.agents.label_mapper import EKMAN_LABELS
-from automaslite.paths import REPO_ROOT as REPO
-from automaslite.paths import run_artifact
+from selective_routing.agents.cached_verifier import load_all_cached_verifiers
+from selective_routing.agents.label_mapper import EKMAN_LABELS
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 SEED_PATHS = {
     s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json")

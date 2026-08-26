@@ -29,8 +29,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from automaslite.search.config_space import ConfigSpace, GraphConfig
-from automaslite.search.fitness import FitnessResult, non_dominated_sort
+from selective_routing.search.config_space import ConfigSpace, GraphConfig
+from selective_routing.search.fitness import FitnessResult, non_dominated_sort
 
 logger = logging.getLogger(__name__)
 
@@ -186,7 +186,7 @@ class EvolutionarySearch:
                     logger.warning(f"Evaluation failed for config "
                                    f"{ind.config.to_dict()}: {e}")
                     # Assign worst possible fitness
-                    from automaslite.search.fitness import FitnessResult
+                    from selective_routing.search.fitness import FitnessResult
                     ind.fitness = FitnessResult(
                         macro_f1_all=0.0, macro_f1_accepted=0.0,
                         coverage_at_5pct_risk=0.0, coverage_at_10pct_risk=0.0,

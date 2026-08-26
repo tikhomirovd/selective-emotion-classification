@@ -22,7 +22,7 @@ from sklearn.metrics import (
     f1_score,
 )
 
-from automaslite.calibration.metrics import calibration_summary
+from selective_routing.calibration.metrics import calibration_summary
 
 
 @dataclass

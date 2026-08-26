@@ -10,7 +10,7 @@
 #      baseline plus an NSGA-II search). For each seed:
 #        1. Train RoBERTa-base on GoEmotions   (~30-45 min on M4 Max MPS)
 #        2. NSGA-II search on cached logits    (~2-3 min)
-#      Aggregated into data/results/automaslite_summary.csv.
+#      Aggregated into data/results/selective_routing_summary.csv.
 #
 #   B. Multi-seed conformal eval (seeds 42, 43 × {ge, ed, cedr}).
 #      Aggregated into data/results/conformal_summary.csv.
@@ -74,7 +74,7 @@ fi
 # -- Pipeline A: multi-seed AutoMAS-lite -----------------------------------
 for seed in "${AUTOMASLITE_SEEDS[@]}"; do
   seed_dir="experiments/multiseed/seed${seed}"
-  target="${seed_dir}/best_automaslite_config.json"
+  target="${seed_dir}/best_config.json"
   log_file="${seed_dir}/run.log"
   mkdir -p "${seed_dir}"
   run_or_skip "AutoMAS-lite seed=${seed}" "${target}" \

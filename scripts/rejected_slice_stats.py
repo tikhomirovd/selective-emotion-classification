@@ -15,7 +15,7 @@ Inputs (read-only):
   - multiseed/seed{42,43,44}_llm_all/test_per_sample.json
       provides encoder preds, gold labels, accepted_mask per seed (from a local
       experiments/ run if present, else the committed data/cache/runs/ snapshot)
-  - cached verifier predictions via automaslite.agents.cached_verifier
+  - cached verifier predictions via selective_routing.agents.cached_verifier
       (deterministic temp=0 LLM outputs, seed-independent)
 
 Output:
@@ -37,9 +37,9 @@ from typing import Dict, List, Tuple
 import numpy as np
 from scipy.stats import binomtest, norm  # type: ignore
 
-from automaslite.agents.cached_verifier import load_all_cached_verifiers
-from automaslite.paths import REPO_ROOT as REPO
-from automaslite.paths import run_artifact
+from selective_routing.agents.cached_verifier import load_all_cached_verifiers
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
 
 SEED_PATHS = {
     s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json")

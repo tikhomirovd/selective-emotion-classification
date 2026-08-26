@@ -20,7 +20,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
-from automaslite.agents.fast_classifier import ClassifierOutput, FastClassifier
+from selective_routing.agents.fast_classifier import ClassifierOutput, FastClassifier
 
 
 # ---------------------------------------------------------------------------

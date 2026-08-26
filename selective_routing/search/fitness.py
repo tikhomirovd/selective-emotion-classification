@@ -19,8 +19,8 @@ from typing import List, Optional, Tuple
 import numpy as np
 from sklearn.metrics import f1_score
 
-from automaslite.graph.router import Router
-from automaslite.search.config_space import GraphConfig
+from selective_routing.graph.router import Router
+from selective_routing.search.config_space import GraphConfig
 
 
 @dataclass

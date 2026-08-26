@@ -25,6 +25,7 @@ __all__ = [
     "ladder_cache",
     "agnews_artifact",
     "encoder_cache",
+    "relpath",
 ]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +43,19 @@ def resolve(*candidates: Path) -> Path:
         if path.exists():
             return path
     return candidates[-1]
+
+
+def relpath(path: Path) -> str:
+    """Repo-relative string for provenance fields written into result files.
+
+    Result tables are committed and read by people who are not us, so an
+    absolute path from the machine that produced them is both noise and a
+    small privacy leak. Paths outside the repository are returned unchanged.
+    """
+    try:
+        return str(Path(path).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
 
 
 def run_artifact(rel: str) -> Path:

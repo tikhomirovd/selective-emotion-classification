@@ -41,6 +41,6 @@ uv run python scripts/aggregate_automaslite_multiseed.py \
 
 echo "[$(date '+%H:%M:%S')] DeBERTa addendum complete."
 echo "Outputs:"
-echo "  - data/results/automaslite_summary_deberta.csv"
-echo "  - data/results/automaslite_per_seed_deberta.csv"
-echo "  - data/results/automaslite_aggregate_deberta.json"
+echo "  - data/results/selective_routing_summary_deberta.csv"
+echo "  - data/results/selective_routing_per_seed_deberta.csv"
+echo "  - data/results/selective_routing_aggregate_deberta.json"
