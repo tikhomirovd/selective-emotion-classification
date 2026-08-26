@@ -344,12 +344,12 @@ def run_dataset(
     import csv
 
     with (RESULTS_DIR / f"coverage_risk_{ds_key}.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
     with (RESULTS_DIR / f"per_class_coverage_{ds_key}.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(per_class_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(per_class_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(per_class_rows)
 

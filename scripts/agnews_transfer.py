@@ -491,7 +491,7 @@ def stage_analyze(seeds: tuple[int, ...] = TRAIN_SEEDS) -> None:
 
     csv_rows = [r for d in per_seed for r in d["margin_gate_sweep"]]
     with OUT_CSV.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(csv_rows)
     print(f"wrote {OUT_JSON}\nwrote {OUT_CSV}")

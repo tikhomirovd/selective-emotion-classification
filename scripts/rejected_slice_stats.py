@@ -150,7 +150,7 @@ def main() -> None:
         "mcnemar_p_exact",
     ]
     with OUT_CSV.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         w.writeheader()
         for row in all_rows:
             w.writerow(row)

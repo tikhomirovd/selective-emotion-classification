@@ -211,7 +211,7 @@ def main():
     pareto_csv = args.out_dir / f"llm_verifier_search_pareto{args.out_suffix}.csv"
     if pareto_rows:
         with pareto_csv.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(pareto_rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(pareto_rows[0].keys()), lineterminator="\n")
             w.writeheader()
             w.writerows(pareto_rows)
 
@@ -244,7 +244,7 @@ def main():
     summary_csv = args.out_dir / f"llm_verifier_search_summary{args.out_suffix}.csv"
     if summary_rows:
         with summary_csv.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()), lineterminator="\n")
             w.writeheader()
             w.writerows(summary_rows)
 
@@ -283,7 +283,7 @@ def main():
     rejected_csv = args.out_dir / f"llm_verifier_search_rejected{args.out_suffix}.csv"
     if rej_summary_rows:
         with rejected_csv.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(rej_summary_rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(rej_summary_rows[0].keys()), lineterminator="\n")
             w.writeheader()
             w.writerows(rej_summary_rows)
 

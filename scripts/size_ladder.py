@@ -768,7 +768,7 @@ def analyze(slugs: List[str]) -> None:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(out, indent=2))
     with OUT_CSV.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(all_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(all_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(all_rows)
     print(f"\nwrote {OUT_JSON}\nwrote {OUT_CSV}")

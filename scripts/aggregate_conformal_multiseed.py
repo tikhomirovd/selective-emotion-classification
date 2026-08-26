@@ -76,6 +76,7 @@ def main() -> None:
                 "avg_set_size_mean",
                 "avg_set_size_std",
             ],
+            lineterminator="\n",
         )
         w.writeheader()
         for (ds, method, alpha), runs in sorted(rows_by_key.items()):

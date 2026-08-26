@@ -222,7 +222,7 @@ def main() -> None:
         )
     )
     with OUT_CSV.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(table[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(table[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(table)
     print(f"\nwrote {OUT_JSON}\nwrote {OUT_CSV}\n")

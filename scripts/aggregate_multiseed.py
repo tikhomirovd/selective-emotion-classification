@@ -162,7 +162,7 @@ def main():
 
     per_seed_csv = args.out_dir / f"selective_routing_per_seed{args.suffix}.csv"
     with per_seed_csv.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(per_seed_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(per_seed_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(per_seed_rows)
 
@@ -201,7 +201,7 @@ def main():
 
     summary_csv = args.out_dir / f"selective_routing_summary{args.suffix}.csv"
     with summary_csv.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(summary_rows)
 
@@ -248,7 +248,7 @@ def main():
     paired_csv = args.out_dir / f"selective_routing_paired_vs_baseline{args.suffix}.csv"
     if paired_rows:
         with paired_csv.open("w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(paired_rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(paired_rows[0].keys()), lineterminator="\n")
             w.writeheader()
             w.writerows(paired_rows)
 

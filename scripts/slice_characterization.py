@@ -223,7 +223,7 @@ def main() -> None:
     }
     OUT_JSON.write_text(json.dumps(out, indent=2))
     with OUT_CSV.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(bucket_rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(bucket_rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(bucket_rows)
     print(f"wrote {OUT_JSON}\nwrote {OUT_CSV}")
