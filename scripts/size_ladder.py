@@ -35,17 +35,15 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
 from datetime import date
-from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score
 
+from selective_routing.agents.cached_verifier import load_cached_verifier
 from selective_routing.agents.label_mapper import EKMAN_LABELS
 from selective_routing.ladder import (
-    CACHE_WRITE_ROOT,
     CAVEATS,
     DECODE_SEED,
     LADDER,
@@ -58,7 +56,7 @@ from selective_routing.ladder import (
     TASKS,
     TEMPERATURE,
     RungSpec,
-    build_taxonomy_prompt,
+    TaskSpec,
 )
 from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.paths import relpath
@@ -468,7 +466,7 @@ def run_rung(
     )
     # CEDR gold covers only 5 of the 7 Ekman classes, so macro-F1 must average
     # over the classes actually present or two empty classes drag it to zero.
-    scored = [l for l in task.labels if l in set(gold_n)]
+    scored = [lbl for lbl in task.labels if lbl in set(gold_n)]
     macro_f1 = f1_score(gold_n, preds, labels=scored, average="macro")
     acc = accuracy_score(gold_n, preds)
     per_class = f1_score(gold_n, preds, labels=scored, average=None)
@@ -491,7 +489,7 @@ def run_rung(
         "gold_labels": gold_n,
         "macro_f1": round(float(macro_f1), 6),
         "accuracy": round(float(acc), 6),
-        "per_class_f1": {l: round(float(v), 4) for l, v in zip(scored, per_class)},
+        "per_class_f1": {lbl: round(float(v), 4) for lbl, v in zip(scored, per_class)},
         "parse_failure_rate": round(parse_failures / n, 4),
         "avg_time_per_sample_s": round(
             float(np.mean([r["elapsed_s"] for r in recs])), 4
@@ -559,7 +557,7 @@ def run_rung(
 # --------------------------------------------------------------------------
 def load_rung_predictions(spec: RungSpec) -> Tuple[np.ndarray, Dict]:
     """Return (verifier predictions as Ekman indices, standalone stat dict)."""
-    name_to_idx = {l: i for i, l in enumerate(EKMAN_LABELS)}
+    name_to_idx = {lbl: i for i, lbl in enumerate(EKMAN_LABELS)}
 
     if spec.verifier_key is not None:
         cv = load_cached_verifier(spec.verifier_key, "goemotions")
@@ -817,12 +815,12 @@ def standalone_report(task_name: str, variant: str) -> None:
             continue
         d = json.loads(path.read_text())
         preds, gold = d["predictions"], d["gold_labels"]
-        scored = [l for l in task.labels if l in set(gold)]
+        scored = [lbl for lbl in task.labels if lbl in set(gold)]
         dist = {
-            l: round(sum(p == l for p in preds) / len(preds), 4) for l in task.labels
+            lbl: round(sum(p == lbl for p in preds) / len(preds), 4) for lbl in task.labels
         }
         gdist = {
-            l: round(sum(g == l for g in gold) / len(gold), 4) for l in task.labels
+            lbl: round(sum(g == lbl for g in gold) / len(gold), 4) for lbl in task.labels
         }
         rows.append(
             {
@@ -835,8 +833,8 @@ def standalone_report(task_name: str, variant: str) -> None:
                 ),
                 "accuracy": round(float(accuracy_score(gold, preds)), 6),
                 "per_class_f1": {
-                    l: round(float(v), 4)
-                    for l, v in zip(
+                    lbl: round(float(v), 4)
+                    for lbl, v in zip(
                         scored, f1_score(gold, preds, labels=scored, average=None)
                     )
                 },

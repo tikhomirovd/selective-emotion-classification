@@ -40,8 +40,6 @@ import argparse
 import csv
 import json
 import os
-import re
-import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -178,6 +176,7 @@ def stage_train(seed: int = SEED, keep_checkpoints: bool = False) -> None:
     import shutil
 
     import torch
+
     from selective_routing.baselines.single_model import SingleModelBaseline
     from selective_routing.calibration.temperature_scale import TemperatureScaler
 
@@ -336,7 +335,7 @@ def stage_llm(limit: int | None, concurrency: int) -> None:
 def _load_llm_predictions(test_labels: np.ndarray) -> tuple[np.ndarray, Dict]:
     """Cached zero-shot predictions on the frozen test subsample (seed-independent)."""
     llm = json.loads(agnews_artifact(LLM_CACHE_NAME).read_text())
-    name_to_idx = {l: i for i, l in enumerate(AG_LABELS)}
+    name_to_idx = {lbl: i for i, lbl in enumerate(AG_LABELS)}
     llm_pred = np.array([name_to_idx[p] for p in llm["predictions"]], dtype=int)
     assert len(llm_pred) == len(test_labels), \
         f"LLM cache n={len(llm_pred)} != test n={len(test_labels)}"

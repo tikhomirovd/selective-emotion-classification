@@ -34,7 +34,6 @@ import numpy as np
 from selective_routing.agents.label_mapper import EKMAN_LABELS
 from selective_routing.paths import REPO_ROOT
 
-
 # Per-verifier configuration: where to find cached predictions and the observed
 # average number of LLM calls per sample (used to price the slot in COST_MODEL).
 # Costs are in units of one encoder forward pass. Paths are repo-relative.
@@ -122,7 +121,7 @@ def _labels_to_idx(labels: List[str]) -> np.ndarray:
     """Map label strings to EKMAN_LABELS indices. Unknown labels go to 'neutral'."""
     neutral_idx = EKMAN_LABELS.index("neutral")
     name_to_idx = {n: i for i, n in enumerate(EKMAN_LABELS)}
-    return np.array([name_to_idx.get(l, neutral_idx) for l in labels], dtype=np.int64)
+    return np.array([name_to_idx.get(lbl, neutral_idx) for lbl in labels], dtype=np.int64)
 
 
 def load_cached_verifier(

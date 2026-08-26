@@ -33,14 +33,14 @@ import numpy as np
 import torch
 from sklearn.metrics import f1_score as sk_f1
 from torch.utils.data import DataLoader
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from tqdm.auto import tqdm
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from selective_routing.agents.label_mapper import EKMAN_LABELS
 from selective_routing.agents.verifier import LLMVerifier
 from selective_routing.calibration.temperature_scale import TemperatureScaler
 from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
-from selective_routing.search.config_space import ConfigSpace, GraphConfig, COST_MODEL
+from selective_routing.search.config_space import COST_MODEL, ConfigSpace, GraphConfig
 from selective_routing.search.evolutionary import EvolutionarySearch
 from selective_routing.search.fitness import FitnessResult, _coverage_at_risk
 
@@ -243,7 +243,7 @@ def main(skip_llm: bool = False) -> None:
 
     plt.tight_layout()
     plt.savefig(RESULTS_DIR / "pareto_front.png", dpi=150)
-    log.info(f"Saved pareto_front.png")
+    log.info("Saved pareto_front.png")
 
     # Search convergence
     gens  = [h["generation"] for h in result.history]

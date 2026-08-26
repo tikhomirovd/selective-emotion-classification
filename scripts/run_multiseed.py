@@ -25,9 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import random
-import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -56,7 +54,6 @@ from selective_routing.search.config_space import (
 )
 from selective_routing.search.evolutionary import EvolutionarySearch
 from selective_routing.search.fitness import FitnessResult, _coverage_at_risk
-
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("selective_routing-multiseed")
@@ -285,14 +282,12 @@ def make_conformal_eval_fn(
             # already agrees there. We keep argmax for safety.
             pass
 
-        verifier_was_invoked = False
         if (
             config.verifier_type in cached_verifiers
             and rejected_mask.any()
         ):
             ver = cached_verifiers[config.verifier_type]
             preds[rejected_mask] = ver.pred_idx[: len(preds)][rejected_mask]
-            verifier_was_invoked = True
 
         f1_all = float(f1_score(labels, preds, average="macro", zero_division=0))
         f1_accepted = (

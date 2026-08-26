@@ -6,7 +6,7 @@ Reference: Guo et al. (2017) "On Calibration of Modern Neural Networks"
 
 from __future__ import annotations
 
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 

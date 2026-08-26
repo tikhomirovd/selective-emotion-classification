@@ -43,7 +43,6 @@ import numpy as np
 
 from selective_routing.paths import relpath
 
-
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO / "data" / "results"
 
@@ -200,9 +199,7 @@ def main():
         # Headline metric: F1_accepted vs F1_all per-sample correctness diff
         baseline_correct = (preds == labels).astype(int)
         if accepted.sum() > 0:
-            acc_correct_full = np.where(accepted, baseline_correct, 0)
             acc_correct_only = baseline_correct[accepted]
-            base_correct_only = baseline_correct[accepted]
             # F1_accepted comes from the *same* preds on the accepted subset.
             # The interesting comparison for the paper is "what fraction of
             # the accepted predictions are correct" vs "overall correctness".

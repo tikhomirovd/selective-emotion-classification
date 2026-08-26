@@ -36,7 +36,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 import torch
-from sklearn.metrics import classification_report, f1_score
+from sklearn.metrics import f1_score
 from torch.utils.data import DataLoader
 from transformers import (
     AutoModelForSequenceClassification,
@@ -45,9 +45,9 @@ from transformers import (
     TrainingArguments,
 )
 
-from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
-from selective_routing.calibration.temperature_scale import TemperatureScaler
 from selective_routing.calibration.metrics import calibration_summary
+from selective_routing.calibration.temperature_scale import TemperatureScaler
+from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
 
 logger = logging.getLogger(__name__)
 

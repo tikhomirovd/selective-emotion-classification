@@ -31,8 +31,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import sys
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -45,9 +43,8 @@ from selective_routing.data_utils import (
     TokenizedDataset,
     stratified_subsample,
 )
-from selective_routing.paths import EXPERIMENTS_ROOT
+from selective_routing.paths import EXPERIMENTS_ROOT, run_artifact
 from selective_routing.paths import REPO_ROOT as REPO
-from selective_routing.paths import run_artifact
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("encoder_cache")

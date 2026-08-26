@@ -32,20 +32,17 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
 import time
-from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-REPO = Path(__file__).resolve().parent.parent
-
 from selective_routing.agents.cached_verifier import VERIFIER_CACHE_SPEC
 from selective_routing.data_utils import DatasetWrapper
 from selective_routing.paths import REPO_ROOT, ladder_cache, relpath
+from selective_routing.paths import REPO_ROOT as REPO
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 MAX_LEN = 128

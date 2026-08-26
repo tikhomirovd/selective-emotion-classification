@@ -31,26 +31,24 @@ from __future__ import annotations
 
 import csv
 import json
-from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 import numpy as np
-from scipy.stats import binomtest, norm  # type: ignore
 
 from selective_routing.agents.cached_verifier import load_all_cached_verifiers
 from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.runs import per_seed_rejected
 from selective_routing.stats import (
-    DEFAULT_ALPHA as ALPHA,
-)
-from selective_routing.stats import (
-    DEFAULT_N_BOOT as N_BOOT,
-)
-from selective_routing.stats import (
     BOOTSTRAP_SEED,
     exact_mcnemar,
     paired_bootstrap_ci,
     stouffer_combine,
+)
+from selective_routing.stats import (
+    DEFAULT_ALPHA as ALPHA,
+)
+from selective_routing.stats import (
+    DEFAULT_N_BOOT as N_BOOT,
 )
 
 # One generator threaded through every bootstrap call, not one per call: the

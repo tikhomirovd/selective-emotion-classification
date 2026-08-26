@@ -14,13 +14,12 @@ Each verifier returns a ClassifierOutput-compatible result with a higher cost.
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 import numpy as np
 
-from selective_routing.agents.fast_classifier import ClassifierOutput, FastClassifier
+from selective_routing.agents.fast_classifier import FastClassifier
 
 
 # ---------------------------------------------------------------------------

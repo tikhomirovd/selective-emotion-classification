@@ -15,15 +15,15 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional
 
 import numpy as np
 import pandas as pd
-from datasets import load_dataset, Dataset, DatasetDict
+from datasets import Dataset, DatasetDict, load_dataset
 from torch.utils.data import Dataset as TorchDataset
 from transformers import PreTrainedTokenizerBase
 
-from selective_routing.agents.label_mapper import LabelMapper, DATASET_REGISTRY
+from selective_routing.agents.label_mapper import DATASET_REGISTRY, LabelMapper
 
 
 # ---------------------------------------------------------------------------

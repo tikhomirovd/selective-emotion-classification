@@ -20,7 +20,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "data" / "results"
 # Searched in order; the first hit for a (dataset, method, alpha, seed) wins, so

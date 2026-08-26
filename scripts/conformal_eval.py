@@ -42,7 +42,6 @@ import argparse
 import json
 import logging
 from collections import Counter
-from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -64,7 +63,6 @@ from selective_routing.data_utils import (
     TokenizedDataset,
     stratified_subsample,
 )
-
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("e13")

@@ -12,17 +12,19 @@ Computes and formats all metrics needed for the thesis comparison:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Dict, List, Optional
 
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
     f1_score,
 )
 
 from selective_routing.calibration.metrics import calibration_summary
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 @dataclass
@@ -174,7 +176,12 @@ def _coverage_at_risk(confs, errors, target_risk, n_points=500):
 
 
 def comparison_table(results: List[EvalResult]) -> "pd.DataFrame":
-    """Build a pandas DataFrame comparison table from a list of EvalResult."""
+    """Build a pandas DataFrame comparison table from a list of EvalResult.
+
+    pandas is imported lazily: this is the only place in the package that
+    needs it, and it is not on the path of any analysis that runs offline.
+    """
     import pandas as pd
+
     rows = [r.to_row() for r in results]
     return pd.DataFrame(rows)

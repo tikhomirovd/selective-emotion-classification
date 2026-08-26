@@ -37,9 +37,8 @@ import numpy as np
 from sklearn.metrics import f1_score
 
 from selective_routing.agents.cached_verifier import load_all_cached_verifiers
-from selective_routing.paths import CACHE_ROOT, EXPERIMENTS_ROOT
+from selective_routing.paths import CACHE_ROOT, EXPERIMENTS_ROOT, run_artifact
 from selective_routing.paths import REPO_ROOT as REPO
-from selective_routing.paths import run_artifact
 
 DEFAULT_OUT = REPO / "data" / "results"
 

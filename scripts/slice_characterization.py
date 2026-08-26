@@ -34,19 +34,16 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
 from collections import defaultdict
-from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
 from scipy.stats import mannwhitneyu
 from sklearn.neighbors import NearestNeighbors
 
-REPO = Path(__file__).resolve().parent.parent
-
 from selective_routing.agents.cached_verifier import load_all_cached_verifiers
 from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
+from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.paths import encoder_cache, run_artifact
 
 SEEDS = (42, 43, 44)
@@ -225,7 +222,7 @@ def main() -> None:
     print(f"wrote {OUT_JSON}\nwrote {OUT_CSV}")
 
     s = per_seed[0]
-    print(f"\nseed 42: rejected vs accepted")
+    print("\nseed 42: rejected vs accepted")
     for k in ("mean_plurality_frac", "full_agreement_rate", "mean_gold_support",
               "any_very_unclear_rate", "minority_class_share", "mean_knn_novelty"):
         print(f"  {k:24s} {s['rejected'][k]:.4f} vs {s['accepted'][k]:.4f}")

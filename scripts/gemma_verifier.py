@@ -27,13 +27,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
-import sys
 import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
@@ -175,7 +172,7 @@ def run_inference(limit: int | None, concurrency: int) -> None:
         "gold_labels": gold_n,
         "macro_f1": round(float(macro_f1), 6),
         "accuracy": round(float(acc), 6),
-        "per_class_f1": {l: round(float(v), 4) for l, v in zip(EKMAN_LABELS, per_class)},
+        "per_class_f1": {lbl: round(float(v), 4) for lbl, v in zip(EKMAN_LABELS, per_class)},
         "parse_failure_rate": round(parse_failures / n, 4),
         "avg_time_per_sample_s": round(float(np.mean(elapsed)), 4),
         "wall_s_per_sample": round(total_wall / max(len(todo), 1), 4),
@@ -190,10 +187,9 @@ def run_inference(limit: int | None, concurrency: int) -> None:
 
 def analyze() -> None:
     data = json.loads(CACHE_PATH.read_text())
-    name_to_idx = {l: i for i, l in enumerate(EKMAN_LABELS)}
+    name_to_idx = {lbl: i for i, lbl in enumerate(EKMAN_LABELS)}
     ver_pred = np.array([name_to_idx.get(p, name_to_idx["neutral"])
                          for p in data["predictions"]], dtype=int)
-    gold = np.array([name_to_idx[g] for g in data["gold_labels"]], dtype=int)
     n = len(ver_pred)
     if n != 5427:
         print(f"WARNING: cache has n={n} (not the full test split); "

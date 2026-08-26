@@ -41,12 +41,9 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
-from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
-from scipy.stats import norm
 from sklearn.covariance import LedoitWolf
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
@@ -56,7 +53,7 @@ from selective_routing.agents.cached_verifier import load_all_cached_verifiers
 from selective_routing.agents.label_mapper import EKMAN_LABELS
 from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.paths import ladder_cache
-from selective_routing.runs import SeedData, softmax
+from selective_routing.runs import SeedData
 from selective_routing.stats import exact_mcnemar, stouffer_combine
 
 SEEDS = (42, 43, 44)
@@ -149,7 +146,7 @@ def load_gemma_verifier():
     if data["config"]["n_samples"] != 5427:
         print(f"gemma cache incomplete (n={data['config']['n_samples']}) — skipping")
         return None
-    name_to_idx = {l: i for i, l in enumerate(EKMAN_LABELS)}
+    name_to_idx = {lbl: i for i, lbl in enumerate(EKMAN_LABELS)}
     pred_idx = np.array(
         [name_to_idx.get(p, name_to_idx["neutral"]) for p in data["predictions"]],
         dtype=np.int64,

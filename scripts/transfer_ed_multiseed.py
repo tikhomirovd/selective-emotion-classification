@@ -12,10 +12,7 @@ Output:
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
-
-REPO = Path(__file__).resolve().parent.parent
 
 import numpy as np
 import torch
@@ -24,7 +21,7 @@ from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
-
+from selective_routing.paths import REPO_ROOT as REPO
 
 SEED_CKPTS = {
     s: REPO / f"experiments/multiseed/seed{s}/single_model_roberta/checkpoint-4071"

@@ -30,13 +30,13 @@ from selective_routing.paths import (
     ladder_cache,
 )
 from selective_routing.prompts import (
+    AG_CATEGORIES_LINE,
     AG_LABELS,
     AG_SYSTEM_PROMPT,
     build_ekman_prompt,
     parse_ekman_response,
     parse_topic_response,
 )
-from selective_routing.prompts import AG_CATEGORIES_LINE
 from selective_routing.prompts import EKMAN_SYSTEM_PROMPT as SYSTEM_PROMPT_E01
 
 __all__ = [
@@ -76,7 +76,7 @@ DECODE_SEED = 42
 # appendix; it is read from LabelMapper so it cannot drift from the mapping the
 # encoder was trained against.
 def _ekman_groups() -> Dict[str, List[str]]:
-    groups: Dict[str, List[str]] = {l: [] for l in EKMAN_LABELS}
+    groups: Dict[str, List[str]] = {lbl: [] for lbl in EKMAN_LABELS}
     for src, tgt in GOEMOTIONS_TO_EKMAN.items():
         if src != tgt:
             groups[tgt].append(src)

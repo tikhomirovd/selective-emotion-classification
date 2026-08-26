@@ -16,8 +16,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Union
 
-import numpy as np
-
 from selective_routing.agents.confidence_estimator import ConfidenceEstimator, ConfidenceOutput
 from selective_routing.agents.fast_classifier import ClassifierOutput, FastClassifier
 from selective_routing.agents.verifier import EnsembleVerifier, LLMVerifier, SecondEncoderVerifier

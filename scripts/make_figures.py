@@ -49,14 +49,13 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
 
 from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.paths import run_artifact
@@ -215,7 +214,7 @@ def render_cost_ratio(cost_ratio_path: Path, out: Path) -> None:
     data = json.loads(cost_ratio_path.read_text())
     rows = data.get("ratios", [])
     if not rows:
-        print(f"skip: no ratio data")
+        print("skip: no ratio data")
         return
     ratios = [r["cost_ratio"] for r in rows]
     shares = [r["llm_share_on_pareto"] for r in rows]

@@ -30,18 +30,15 @@ Usage:
 from __future__ import annotations
 
 import json
-import sys
 from collections import Counter
 from itertools import combinations
-from pathlib import Path
 from typing import Dict, List, Optional
 
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
-
 from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
 from selective_routing.ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
+from selective_routing.paths import REPO_ROOT as REPO
 
 OUT_JSON = REPO / "data/results/ladder_diagnostics.json"
 
@@ -114,7 +111,7 @@ def confusion_block(preds: Dict[str, Dict], slug: str, labels: List[str]) -> Dic
         if not idx:
             continue
         c = Counter(pr[i] for i in idx)
-        table[g] = {l: round(c[l] / len(idx), 4) for l in labels}
+        table[g] = {lbl: round(c[lbl] / len(idx), 4) for lbl in labels}
         table[g]["_n"] = len(idx)
     return table
 
@@ -124,13 +121,13 @@ def drift_block(preds: Dict[str, Dict], labels: List[str]) -> Dict:
     slugs = list(preds)
     gold = preds[slugs[0]]["gold"]
     n = len(gold)
-    gdist = {l: round(sum(g == l for g in gold) / n, 4) for l in labels}
+    gdist = {lbl: round(sum(g == lbl for g in gold) / n, 4) for lbl in labels}
     rows = {}
     for s in slugs:
-        pd = {l: round(sum(p == l for p in preds[s]["preds"]) / n, 4) for l in labels}
+        pd = {lbl: round(sum(p == lbl for p in preds[s]["preds"]) / n, 4) for lbl in labels}
         # Total variation distance from the gold label distribution: one number
         # for "how far is this model's output convention from the dataset's".
-        tv = 0.5 * sum(abs(pd[l] - gdist[l]) for l in labels)
+        tv = 0.5 * sum(abs(pd[lbl] - gdist[lbl]) for lbl in labels)
         rows[s] = {
             "params_total_b": LADDER[s].params_total_b,
             "pred_distribution": pd,
@@ -150,7 +147,7 @@ def lenient_block(preds: Dict[str, Dict]) -> Optional[Dict]:
         names = ds.features["labels"].feature.names
         mapper = LabelMapper("goemotions", "ekman")
         ek_sets = [
-            {EKMAN_LABELS[mapper.map_to_idx(names[l])] for l in r["labels"]}
+            {EKMAN_LABELS[mapper.map_to_idx(names[lbl])] for lbl in r["labels"]}
             for r in ds
             if len(r["labels"]) > 0
         ]
@@ -233,7 +230,7 @@ def taxonomy_probe_block() -> Optional[Dict]:
 
 
 def _groups() -> Dict[str, List[str]]:
-    g: Dict[str, List[str]] = {l: [] for l in EKMAN_LABELS}
+    g: Dict[str, List[str]] = {lbl: [] for lbl in EKMAN_LABELS}
     for src, tgt in GOEMOTIONS_TO_EKMAN.items():
         if src != tgt:
             g[tgt].append(src)
@@ -249,7 +246,7 @@ def main() -> None:
             print(f"skip {task}: only {len(preds)} cached rung(s)")
             continue
         labels = TASKS[task].labels
-        present = [l for l in labels if l in set(preds[list(preds)[0]]["gold"])]
+        present = [lbl for lbl in labels if lbl in set(preds[list(preds)[0]]["gold"])]
         block = {
             "n_rungs": len(preds),
             "agreement": agreement_block(preds),

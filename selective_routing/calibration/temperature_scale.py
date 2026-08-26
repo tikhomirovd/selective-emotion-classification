@@ -21,7 +21,6 @@ import numpy as np
 import torch
 import torch.nn as nn
 from scipy.optimize import minimize_scalar
-from typing import Optional
 
 
 class TemperatureScaler(nn.Module):

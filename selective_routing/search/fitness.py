@@ -64,7 +64,6 @@ def evaluate_graph(
     Returns:
         FitnessResult
     """
-    N = len(graph_results)
     preds = np.array([r.pred_label_idx for r in graph_results])
     confs = np.array([r.confidence for r in graph_results])
     costs = np.array([r.total_cost for r in graph_results])

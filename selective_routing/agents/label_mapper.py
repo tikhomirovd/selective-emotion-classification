@@ -11,9 +11,8 @@ basic emotions as a coarse pivot layer. Supports:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
-
+from dataclasses import dataclass
+from typing import Dict, List
 
 # ---------------------------------------------------------------------------
 # Ekman pivot labels
@@ -124,7 +123,7 @@ DATASET_REGISTRY: Dict[str, DatasetInfo] = {
     "ekman": DatasetInfo(
         name="ekman",
         label_set=EKMAN_LABELS,
-        to_ekman={l: l for l in EKMAN_LABELS},
+        to_ekman={lbl: lbl for lbl in EKMAN_LABELS},
     ),
 }
 
