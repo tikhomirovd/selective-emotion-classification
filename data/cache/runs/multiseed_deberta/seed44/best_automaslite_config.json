@@ -1,0 +1,26 @@
+{
+  "seed": 44,
+  "temperature": 1.311210409020619,
+  "config": {
+    "classifier_model": "microsoft/deberta-v3-base",
+    "classifier_max_length": 128,
+    "confidence_method": "max_prob",
+    "confidence_threshold": 0.7076769424777668,
+    "verifier_type": null,
+    "use_temperature_scaling": true
+  },
+  "val_fitness": {
+    "macro_f1_accepted": 0.8012719809085922,
+    "coverage_at_5pct_risk": 0.22318466642093623,
+    "avg_cost": 1.3,
+    "scalar": 0.44159139038057693
+  },
+  "test_fitness": {
+    "macro_f1_all": 0.6150317978835703,
+    "macro_f1_accepted": 0.7681279808703094,
+    "coverage_at_5pct_risk": 0.2316196793808734,
+    "coverage_at_10pct_risk": 0.36686935691910816,
+    "avg_cost": 1.3,
+    "verifier_call_rate": 0.48608807812787913
+  }
+}

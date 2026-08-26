@@ -29,6 +29,12 @@ experiments/
 *.ckpt
 checkpoint-*/
 
+# Encoder logit/embedding cache: 94 MB, distributed as a release asset.
+# The manifest that verifies it is tracked; the arrays themselves are not.
+# Fetch with: uv run python scripts/fetch_encoder_cache.py
+data/cache/encoder/*
+!data/cache/encoder/MANIFEST.json
+
 # OS
 .DS_Store
 Thumbs.db

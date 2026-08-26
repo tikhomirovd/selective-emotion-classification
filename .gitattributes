@@ -1,0 +1,16 @@
+# Python's csv.writer emits CRLF. Normalising here rather than relying on each
+# clone's core.autocrlf keeps regenerated result tables byte-comparable against
+# the committed ones on every platform — which is what the reproduction test
+# checks.
+*.csv text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
+
+# Binary artifacts: never touch these.
+*.pdf binary
+*.npy binary
+*.png binary

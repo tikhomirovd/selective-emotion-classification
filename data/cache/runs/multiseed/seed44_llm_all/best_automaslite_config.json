@@ -1,0 +1,227 @@
+{
+  "seed": 44,
+  "temperature": 1.270815490796132,
+  "config": {
+    "classifier_model": "roberta-base",
+    "classifier_max_length": 256,
+    "confidence_method": "margin",
+    "confidence_threshold": 0.8009761763994901,
+    "verifier_type": null,
+    "use_temperature_scaling": true
+  },
+  "allowed_llm_verifiers": [
+    "llm_zs",
+    "llm_lora",
+    "llm_vote_k3",
+    "llm_self_consistency_k5",
+    "llm_mas_esc",
+    "llm_heterogeneous_k3"
+  ],
+  "llm_cost_ratio": 10.0,
+  "val_fitness": {
+    "macro_f1_accepted": 0.8515282996937078,
+    "coverage_at_5pct_risk": 0.23843744241754192,
+    "avg_cost": 1.1,
+    "scalar": 0.47529538257211645
+  },
+  "test_fitness": {
+    "macro_f1_all": 0.6186903803698879,
+    "macro_f1_accepted": 0.8515282996937078,
+    "coverage_at_5pct_risk": 0.23843744241754192,
+    "coverage_at_10pct_risk": 0.3771881334070389,
+    "avg_cost": 1.1,
+    "verifier_call_rate": 0.7252625760088447
+  },
+  "pareto_front": [
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.76,
+        "verifier_type": "second_encoder",
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7975032172472416,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 2.8119955776672194,
+        "verifier_call_rate": 0.5706651925557398,
+        "scalar": 0.4145404422333499
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 64,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.76,
+        "verifier_type": "second_encoder",
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7975032172472416,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 2.8119955776672194,
+        "verifier_call_rate": 0.5706651925557398,
+        "scalar": 0.4145404422333499
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 64,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.76,
+        "verifier_type": "second_encoder",
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7975032172472416,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 2.8119955776672194,
+        "verifier_call_rate": 0.5706651925557398,
+        "scalar": 0.4145404422333499
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.76,
+        "verifier_type": "second_encoder",
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7975032172472416,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 2.8119955776672194,
+        "verifier_call_rate": 0.5706651925557398,
+        "scalar": 0.4145404422333499
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.7491480750574542,
+        "verifier_type": null,
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7949490160045674,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.5596093606043855,
+        "scalar": 0.44750325316535716
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.7491480750574542,
+        "verifier_type": null,
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7949490160045674,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.5596093606043855,
+        "scalar": 0.44750325316535716
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.7491480750574542,
+        "verifier_type": null,
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7949490160045674,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.5596093606043855,
+        "scalar": 0.44750325316535716
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.8009761763994901,
+        "verifier_type": null,
+        "use_temperature_scaling": true
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.8515282996937078,
+        "coverage_at_5pct_risk": 0.23843744241754192,
+        "coverage_at_10pct_risk": 0.3771881334070389,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.7252625760088447,
+        "scalar": 0.47529538257211645
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.7491480750574542,
+        "verifier_type": null,
+        "use_temperature_scaling": false
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.7949490160045674,
+        "coverage_at_5pct_risk": 0.24009581721024506,
+        "coverage_at_10pct_risk": 0.37645107794361526,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.5596093606043855,
+        "scalar": 0.44750325316535716
+      }
+    },
+    {
+      "config": {
+        "classifier_model": "roberta-base",
+        "classifier_max_length": 256,
+        "confidence_method": "margin",
+        "confidence_threshold": 0.8009761763994901,
+        "verifier_type": null,
+        "use_temperature_scaling": true
+      },
+      "val_fitness": {
+        "macro_f1_all": 0.6186903803698879,
+        "macro_f1_accepted": 0.8515282996937078,
+        "coverage_at_5pct_risk": 0.23843744241754192,
+        "coverage_at_10pct_risk": 0.3771881334070389,
+        "avg_cost": 1.1,
+        "verifier_call_rate": 0.7252625760088447,
+        "scalar": 0.47529538257211645
+      }
+    }
+  ]
+}

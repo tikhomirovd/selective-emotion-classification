@@ -82,7 +82,7 @@ for seed in "${AUTOMASLITE_SEEDS[@]}"; do
 done
 
 echo "[$(stamp)] aggregating AutoMAS-lite multi-seed artifacts..."
-uv run python scripts/aggregate_automaslite_multiseed.py --include-seed42 || true
+uv run python scripts/aggregate_automaslite_multiseed.py || true
 
 # -- Pipeline B: multi-seed conformal --------------------------------------
 for seed in "${CONFORMAL_SEEDS[@]}"; do

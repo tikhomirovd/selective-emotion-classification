@@ -1,0 +1,174 @@
+{
+  "description": "Cached RoBERTa-base logits, CLS embeddings and labels for GoEmotions val/test plus a stratified 10k train subsample, per encoder seed. Required by the alternative-escalation-gates and slice-characterization analyses (kNN, Mahalanobis, learned router).",
+  "asset": "encoder-cache-v1.tar.gz",
+  "extract_to": "data/cache/encoder/",
+  "n_files": 33,
+  "total_bytes": 98550101,
+  "files": [
+    {
+      "path": "seed42/meta.json",
+      "bytes": 467,
+      "sha256": "d02777e55e93a06f6bd758ee84329c276cb5815df9c03ddfb056115bdd8739fd"
+    },
+    {
+      "path": "seed42/test_embeds.npy",
+      "bytes": 8336000,
+      "sha256": "f56c8a7fad237bff24b0586646ff8c22e09458d91eed0400a56573db18a07ef5"
+    },
+    {
+      "path": "seed42/test_labels.npy",
+      "bytes": 43544,
+      "sha256": "e3e119fff39a7b96eaf94c1b59ed1fca8784cde93323be3f06cc98ccef944daf"
+    },
+    {
+      "path": "seed42/test_logits.npy",
+      "bytes": 152084,
+      "sha256": "ea7f06657c266fe0bf46a81e692cf8a19d53007788c79fa8beaff3d386b58e87"
+    },
+    {
+      "path": "seed42/train10k_embeds.npy",
+      "bytes": 15360128,
+      "sha256": "767f8921fa9651fdb2ce99b4ea3137836ba86fb85e4ce7d5d31b1d74e82d574a"
+    },
+    {
+      "path": "seed42/train10k_indices.json",
+      "bytes": 67499,
+      "sha256": "04c4773527332e19cf394576e3b2d388ca7f7d7bc6435dcdfeaad9932506fc97"
+    },
+    {
+      "path": "seed42/train10k_labels.npy",
+      "bytes": 80128,
+      "sha256": "4c3b26e955347596db6f8e8a8f13c2d34cd9e48532e5064e96e0e58b0e806557"
+    },
+    {
+      "path": "seed42/train10k_logits.npy",
+      "bytes": 280128,
+      "sha256": "bd13f62e7ce79c8b4d6cd901453cb9a4abc679e28b96ebd7d9aa4ef5afa6adc4"
+    },
+    {
+      "path": "seed42/val_embeds.npy",
+      "bytes": 8334464,
+      "sha256": "8538dfa9df2c0a239be1b11810d9bbb9a149e51cf827767dd958444a70a5d363"
+    },
+    {
+      "path": "seed42/val_labels.npy",
+      "bytes": 43536,
+      "sha256": "fd1d7862ad3f907f71a829af4b0f7b7f38f6cde3f4488c9a64f4837bfaa3b30e"
+    },
+    {
+      "path": "seed42/val_logits.npy",
+      "bytes": 152056,
+      "sha256": "c17472c4155c7071801382f77ab1041a2316a9358bdb73771587227f0ec14ba8"
+    },
+    {
+      "path": "seed43/meta.json",
+      "bytes": 467,
+      "sha256": "bb5359ef374d9ef78f2aac518055d2363543eb374a82849822e5a0c6d60054d6"
+    },
+    {
+      "path": "seed43/test_embeds.npy",
+      "bytes": 8336000,
+      "sha256": "c5595def22771b5ad276913edbce7a32e28a817256394833795d25eb1ccfb18a"
+    },
+    {
+      "path": "seed43/test_labels.npy",
+      "bytes": 43544,
+      "sha256": "e3e119fff39a7b96eaf94c1b59ed1fca8784cde93323be3f06cc98ccef944daf"
+    },
+    {
+      "path": "seed43/test_logits.npy",
+      "bytes": 152084,
+      "sha256": "1ac26bbf73cf1c4d20ac709b5de7413d121d430345b5c4493b7f4e67fcdde236"
+    },
+    {
+      "path": "seed43/train10k_embeds.npy",
+      "bytes": 15360128,
+      "sha256": "b422cc2531d1238fb1f62aa1dbf607a4604214a45f126055e1e978004e807824"
+    },
+    {
+      "path": "seed43/train10k_indices.json",
+      "bytes": 67499,
+      "sha256": "04c4773527332e19cf394576e3b2d388ca7f7d7bc6435dcdfeaad9932506fc97"
+    },
+    {
+      "path": "seed43/train10k_labels.npy",
+      "bytes": 80128,
+      "sha256": "4c3b26e955347596db6f8e8a8f13c2d34cd9e48532e5064e96e0e58b0e806557"
+    },
+    {
+      "path": "seed43/train10k_logits.npy",
+      "bytes": 280128,
+      "sha256": "e4550124791ce4cfd1ba3ffb3a7ba60f85019b618c84e5d10633405ce84d1027"
+    },
+    {
+      "path": "seed43/val_embeds.npy",
+      "bytes": 8334464,
+      "sha256": "7eddb7add6fff33cc1f3d3cef1b2105254be13e4965e264bf9a5e305e80448f8"
+    },
+    {
+      "path": "seed43/val_labels.npy",
+      "bytes": 43536,
+      "sha256": "fd1d7862ad3f907f71a829af4b0f7b7f38f6cde3f4488c9a64f4837bfaa3b30e"
+    },
+    {
+      "path": "seed43/val_logits.npy",
+      "bytes": 152056,
+      "sha256": "8e5d7bf069a5e4f131ff01aaf09108ca142b72ba305ea3e2f8adb37d3e932dff"
+    },
+    {
+      "path": "seed44/meta.json",
+      "bytes": 466,
+      "sha256": "7276c0a4d4a1fef97bac6830b6d094e8fdd5dd3d61d6020fbac4f0292341673e"
+    },
+    {
+      "path": "seed44/test_embeds.npy",
+      "bytes": 8336000,
+      "sha256": "a654d53d3f873f04e106e5c4c6f2c64776c46da9ae1aa4bd90c7b0f6be21ee64"
+    },
+    {
+      "path": "seed44/test_labels.npy",
+      "bytes": 43544,
+      "sha256": "e3e119fff39a7b96eaf94c1b59ed1fca8784cde93323be3f06cc98ccef944daf"
+    },
+    {
+      "path": "seed44/test_logits.npy",
+      "bytes": 152084,
+      "sha256": "0081836a0cf9b5a5b2cd1cb161fc811e2534d7189ab9c41ae22e2bc5795252e9"
+    },
+    {
+      "path": "seed44/train10k_embeds.npy",
+      "bytes": 15360128,
+      "sha256": "f4efd8201c226e77feaf01acebe133174d309521ec90b18819f70f048c48b6dc"
+    },
+    {
+      "path": "seed44/train10k_indices.json",
+      "bytes": 67499,
+      "sha256": "04c4773527332e19cf394576e3b2d388ca7f7d7bc6435dcdfeaad9932506fc97"
+    },
+    {
+      "path": "seed44/train10k_labels.npy",
+      "bytes": 80128,
+      "sha256": "4c3b26e955347596db6f8e8a8f13c2d34cd9e48532e5064e96e0e58b0e806557"
+    },
+    {
+      "path": "seed44/train10k_logits.npy",
+      "bytes": 280128,
+      "sha256": "af35a96b68621d8bcce1ccf41a2fbf6973ea6cf5e88e8bcbbd8fdb7f9608d5f2"
+    },
+    {
+      "path": "seed44/val_embeds.npy",
+      "bytes": 8334464,
+      "sha256": "280a17b27f960b091109ce7c10105a58933c9770af069ef680cf4b820d7752e5"
+    },
+    {
+      "path": "seed44/val_labels.npy",
+      "bytes": 43536,
+      "sha256": "fd1d7862ad3f907f71a829af4b0f7b7f38f6cde3f4488c9a64f4837bfaa3b30e"
+    },
+    {
+      "path": "seed44/val_logits.npy",
+      "bytes": 152056,
+      "sha256": "7b9e2fefb88616c7e18041383bb8a65462e02acf5690c4ff30ab4040e1cea9e0"
+    }
+  ]
+}

@@ -53,6 +53,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from automaslite.paths import EXPERIMENTS_ROOT, agnews_artifact
 from exp13_conformal_eval import stratified_subsample
 from rejected_slice_stats import _exact_mcnemar
 
@@ -63,9 +64,12 @@ MAX_LEN = 128
 MODEL_LLM = "qwen3.5:4b"
 AG_LABELS = ["world", "sports", "business", "sci_tech"]
 
-WORK = REPO / "experiments/rebuttal_agnews"
+# Live runs write into experiments/; reads fall back to the committed snapshot
+# under data/cache/agnews/ so the analysis stage works from a clean clone.
+WORK = EXPERIMENTS_ROOT / "rebuttal_agnews"
 SPLIT_PATH = REPO / "data/splits/agnews_rebuttal_seed42.json"
-LLM_CACHE = WORK / f"llm_zs_agnews_{MODEL_LLM.replace(':', '-').replace('.', '')}_n{N_TEST}_s{SEED}.json"
+LLM_CACHE_NAME = f"llm_zs_agnews_{MODEL_LLM.replace(':', '-').replace('.', '')}_n{N_TEST}_s{SEED}.json"
+LLM_CACHE = agnews_artifact(LLM_CACHE_NAME)
 LLM_JSONL = WORK / "llm_zs_agnews_raw.jsonl"
 OUT_JSON = REPO / "data/results/rebuttal_new_task_agnews.json"
 OUT_CSV = REPO / "data/results/rebuttal_new_task_agnews.csv"
@@ -78,10 +82,10 @@ def encoder_dir(seed: int) -> Path:
     Seed 42 was produced before the script was made multi-seed and keeps its
     flat layout so its numbers stay byte-identical to the rebuttal artifact.
     """
-    legacy = WORK / "meta.json"
+    legacy = agnews_artifact("meta.json")
     if seed == SEED and legacy.exists():
-        return WORK
-    return WORK / f"enc_seed{seed}"
+        return legacy.parent
+    return agnews_artifact(f"enc_seed{seed}")
 
 SYSTEM_PROMPT = (
     "You are an expert news topic classifier. "
@@ -349,8 +353,8 @@ def stage_llm(limit: int | None, concurrency: int) -> None:
             float(np.mean([done[i]["elapsed_s"] for i in range(n)])), 4),
         "total_time_s": round(time.time() - t0, 1),
     }
-    LLM_CACHE.write_text(json.dumps(payload, ensure_ascii=False))
-    print(f"wrote {LLM_CACHE}")
+    (WORK / LLM_CACHE_NAME).write_text(json.dumps(payload, ensure_ascii=False))
+    print(f"wrote {WORK / LLM_CACHE_NAME}")
     print(f"LLM macro_f1={macro:.4f} acc={acc:.4f} parse_failure={fail:.4f}")
 
 
@@ -359,7 +363,7 @@ def stage_llm(limit: int | None, concurrency: int) -> None:
 # ---------------------------------------------------------------------------
 def _load_llm_predictions(test_labels: np.ndarray) -> tuple[np.ndarray, Dict]:
     """Cached zero-shot predictions on the frozen test subsample (seed-independent)."""
-    llm = json.loads(LLM_CACHE.read_text())
+    llm = json.loads(agnews_artifact(LLM_CACHE_NAME).read_text())
     name_to_idx = {l: i for i, l in enumerate(AG_LABELS)}
     llm_pred = np.array([name_to_idx[p] for p in llm["predictions"]], dtype=int)
     assert len(llm_pred) == len(test_labels), \

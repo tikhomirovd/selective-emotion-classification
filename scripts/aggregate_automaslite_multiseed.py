@@ -2,13 +2,17 @@
 Aggregate AutoMAS-lite multi-seed runs into mean/std/CI tables.
 
 Inputs (in order of preference, fresh local runs override committed):
-    experiments/multiseed/seed*/best_automaslite_config.json
+    experiments/multiseed/seed<N>/best_automaslite_config.json
         (fresh runs from scripts/run_automaslite_multiseed.py)
-    data/results/multiseed/seed*/best_automaslite_config.json
+    data/results/multiseed/seed<N>/best_automaslite_config.json
         (committed snapshot, used when nothing else is present)
+    data/results/best_automaslite_config.json
+        (seed 42, which predates the multi-seed wrapper and keeps a flat path;
+        no per-sample dump for the same reason)
 
-Optional with --include-seed42: data/results/best_automaslite_config.json
-(seed 42, no per-sample dump because it predates the multi-seed wrapper).
+Only canonical seed<N> directories are read. Variant runs that sit beside them
+-- seed42_cost10, seed43_llm_all -- belong to the cost sweep and the verifier
+slot expansion and are aggregated by aggregate_llm_verifier_search.py.
 
 Outputs:
     data/results/automaslite_per_seed.csv
@@ -23,7 +27,6 @@ This requires ``test_per_sample.json`` next to ``best_automaslite_config.json``
 
 Usage:
     uv run python scripts/aggregate_automaslite_multiseed.py
-    uv run python scripts/aggregate_automaslite_multiseed.py --include-seed42
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ import argparse
 import csv
 import glob
 import json
+import re
 from pathlib import Path
 from typing import Dict, List
 
@@ -61,36 +65,46 @@ def _bootstrap_diff_ci(
     )
 
 
-def _load_runs(include_seed42: bool, roots: List[str] | None = None) -> List[Dict]:
+CANONICAL_SEED_DIR = re.compile(r"^seed(\d+)$")
+
+
+def _load_runs(roots: List[str] | None = None) -> List[Dict]:
     """
-    Collect per-seed AutoMAS-lite configs. Fresh local runs under
-    ``experiments/multiseed/`` take precedence; for any seed not present
+    Collect the per-seed AutoMAS-lite configs behind Table 1. Fresh local runs
+    under ``experiments/multiseed/`` take precedence; for any seed not present
     locally we fall back to the committed snapshot under
     ``data/results/multiseed/``. ``roots`` overrides this scan order.
+
+    Only canonical ``seed<N>`` directories count. The sibling variants —
+    ``seed42_cost10``, ``seed43_llm_all`` and friends — are the cost sweep and
+    the verifier-slot expansion, different experiments with their own
+    aggregator (aggregate_llm_verifier_search.py). Matching them here used to
+    let string sort order decide which run stood in for a seed, which quietly
+    substituted a cost-sweep config for the paper's.
     """
     runs_by_seed: Dict[int, Dict] = {}
     scan_prefixes = roots if roots else ("experiments/multiseed", "data/results/multiseed")
     for prefix in scan_prefixes:
         for p in sorted(glob.glob(str(REPO / prefix / "seed*/best_automaslite_config.json"))):
+            m = CANONICAL_SEED_DIR.match(Path(p).parent.name)
+            if not m:
+                continue
+            seed = int(m.group(1))
             d = json.loads(Path(p).read_text())
             d["_path"] = p
-            seed = d.get("seed")
-            if seed is None:
-                # Infer from directory name ``seed42``
-                try:
-                    seed = int(Path(p).parent.name.replace("seed", ""))
-                    d.setdefault("seed", seed)
-                except ValueError:
-                    continue
+            d["seed"] = seed
             # First write wins (experiments/multiseed scanned first).
             if seed not in runs_by_seed:
                 runs_by_seed[seed] = d
 
-    if include_seed42 and 42 not in runs_by_seed:
+    # Seed 42 predates the per-seed layout and keeps its flat legacy path. Only
+    # for the default roots: under an explicit --root (the DeBERTa addendum)
+    # this RoBERTa config would be the wrong model entirely.
+    if roots is None and 42 not in runs_by_seed:
         legacy = REPO / "data/results/best_automaslite_config.json"
         if legacy.exists():
             d = json.loads(legacy.read_text())
-            d.setdefault("seed", 42)
+            d["seed"] = 42
             d["_path"] = str(legacy)
             runs_by_seed[42] = d
     return [runs_by_seed[s] for s in sorted(runs_by_seed)]
@@ -98,8 +112,6 @@ def _load_runs(include_seed42: bool, roots: List[str] | None = None) -> List[Dic
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--include-seed42", action="store_true",
-                   help="Include the legacy experiments/best_automaslite_config.json (seed 42)")
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     p.add_argument("--root", action="append", default=None,
                    help="Override the default scan roots. May be passed multiple times.")
@@ -107,7 +119,7 @@ def main():
                    help="Suffix appended to output filenames, e.g. '_deberta'.")
     args = p.parse_args()
 
-    runs = _load_runs(args.include_seed42, roots=args.root)
+    runs = _load_runs(roots=args.root)
     if not runs:
         print("no AutoMAS-lite runs found", flush=True)
         return

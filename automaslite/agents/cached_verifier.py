@@ -8,11 +8,14 @@ the search is infeasible — a single search uses ~300 config evaluations on the
 full GoEmotions test split, and a single LLM call averages 0.5 sec/sample on
 local MPS inference.
 
-We sidestep this with one-shot caching: the sibling repo `diploma_agents` has
-already produced full-test-split per-sample predictions for every verifier
-slot we want to evaluate. Those predictions are deterministic at temperature 0
-(or fixed-seed at higher temperatures), so loading them once and indexing into
-them during the search gives exactly the same result as live inference.
+One-shot caching sidesteps that. Full-test-split per-sample predictions were
+produced once for every verifier slot; they are deterministic at temperature 0
+(and fixed-seed above it), so loading them once and indexing into them during
+the search gives exactly what live inference would.
+
+Those caches are committed under `data/cache/verifier/` — 1.8 MB covering all
+seven slots on both datasets — so the search and every downstream slice
+statistic reproduce from a clean clone with no model server and no API key.
 
 The gold-label sequences in the cached files are verified to match the order
 produced by `DatasetWrapper("goemotions", split="test", target_taxonomy="ekman")`
@@ -29,72 +32,70 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from automaslite.agents.label_mapper import EKMAN_LABELS
+from automaslite.paths import REPO_ROOT
 
 
-DIPLOMA_AGENTS_ROOT = Path.home() / "Documents" / "CU" / "diploma_agents"
-
-
-# Per-verifier configuration: where to find cached predictions and the
-# observed average number of LLM calls per sample (used to price the slot
-# in COST_MODEL). Costs are in units of one encoder forward pass.
+# Per-verifier configuration: where to find cached predictions and the observed
+# average number of LLM calls per sample (used to price the slot in COST_MODEL).
+# Costs are in units of one encoder forward pass. Paths are repo-relative.
 VERIFIER_CACHE_SPEC: Dict[str, Dict[str, Dict]] = {
     "llm_zs": {
         "goemotions": {
-            "path": "experiments/e01/ge_v6_n5427_s42.json",
+            "path": "data/cache/verifier/llm_zs_ge.json",
             "calls_per_sample": 1.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e01/ed_v2_n2542_s42.json",
+            "path": "data/cache/verifier/llm_zs_ed.json",
             "calls_per_sample": 1.0,
         },
     },
     "llm_lora": {
         "goemotions": {
-            "path": "experiments/e05/eval/ep1/ge_test.json",
+            "path": "data/cache/verifier/llm_lora_ge.json",
             "calls_per_sample": 1.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e05/eval/ep1/ed_test.json",
+            "path": "data/cache/verifier/llm_lora_ed.json",
             "calls_per_sample": 1.0,
         },
     },
     "llm_vote_k3": {
         "goemotions": {
-            "path": "experiments/e25/voting_ge_multisenti_k3_T0.70_n5427_s42.json",
+            "path": "data/cache/verifier/llm_vote_k3_ge.json",
             "calls_per_sample": 3.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e25/voting_ed_multisenti_k3_T0.70_n2542_s42.json",
+            "path": "data/cache/verifier/llm_vote_k3_ed.json",
             "calls_per_sample": 3.0,
         },
     },
     "llm_self_consistency_k5": {
         "goemotions": {
-            "path": "experiments/e26/voting_ge_self_consistency_k5_T0.70_n5427_s42.json",
+            "path": "data/cache/verifier/llm_self_consistency_k5_ge.json",
             "calls_per_sample": 5.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e26/voting_ed_self_consistency_k5_T0.70_n2542_s42.json",
+            "path": "data/cache/verifier/llm_self_consistency_k5_ed.json",
             "calls_per_sample": 5.0,
         },
     },
     "llm_mas_esc": {
         "goemotions": {
-            "path": "experiments/e27/multiagentesc_ge_n5427_s42.json",
+            "path": "data/cache/verifier/llm_mas_esc_ge.json",
             "calls_per_sample": 3.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e27/multiagentesc_ed_n2542_s42.json",
+            "path": "data/cache/verifier/llm_mas_esc_ed.json",
             "calls_per_sample": 3.0,
         },
     },
     "llm_heterogeneous_k3": {
         "goemotions": {
-            "path": "experiments/e28/voting_ge_heterogeneous_voting_k3_T0.00_n5427_s42.json",
+            "path": "data/cache/verifier/llm_heterogeneous_k3_ge.json",
             "calls_per_sample": 3.0,
         },
         "empathetic_dialogues": {
-            "path": "experiments/e28/voting_ed_heterogeneous_voting_k3_T0.00_n2542_s42.json",
+            "path": "data/cache/verifier/llm_heterogeneous_k3_ed.json",
             "calls_per_sample": 3.0,
         },
     },
@@ -131,7 +132,7 @@ def load_cached_verifier(
 ) -> CachedVerifier:
     """Load per-sample predictions for one cached verifier on one dataset."""
     if root is None:
-        root = DIPLOMA_AGENTS_ROOT
+        root = REPO_ROOT
     spec = VERIFIER_CACHE_SPEC.get(verifier_type)
     if spec is None:
         raise KeyError(f"Unknown cached verifier type: {verifier_type}")

@@ -49,6 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from automaslite.agents.cached_verifier import load_cached_verifier
 from automaslite.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
 from automaslite.data_utils import DatasetWrapper
+from automaslite.paths import CACHE_ROOT, EXPERIMENTS_ROOT, agnews_artifact, ladder_cache
 
 # The protocol itself. Imported so that it cannot drift from the 4B runs.
 from rebuttal_gemma_verifier import (
@@ -65,7 +66,9 @@ from rebuttal_new_task import (
 from rebuttal_alt_gates import SeedData
 from rejected_slice_stats import _exact_mcnemar, _per_seed_rejected, _stouffer_combine
 
-CACHE_ROOT = REPO / "experiments/rebuttal_cache"
+# Live runs write here; reads go through ladder_cache(), which prefers a local
+# experiments/ run and falls back to the committed data/cache/ladder/ snapshot.
+CACHE_WRITE_ROOT = EXPERIMENTS_ROOT / "rebuttal_cache"
 OUT_JSON = REPO / "data/results/rebuttal_size_ladder.json"
 OUT_CSV = REPO / "data/results/rebuttal_size_ladder.csv"
 SPLITS_DIR = REPO / "data/splits"
@@ -225,13 +228,13 @@ class RungSpec:
         # GoEmotions/v6 keeps its original naming so the ladder already computed
         # under it stays addressable; every other combination is namespaced.
         if task == "goemotions" and variant == "v6":
-            return CACHE_ROOT / f"{self.slug}_ge_v6_n{N_TEST}_s{DECODE_SEED}.json"
-        return CACHE_ROOT / f"{self.slug}_{task}_{variant}_s{DECODE_SEED}.json"
+            return ladder_cache(f"{self.slug}_ge_v6_n{N_TEST}_s{DECODE_SEED}.json")
+        return ladder_cache(f"{self.slug}_{task}_{variant}_s{DECODE_SEED}.json")
 
     def jsonl_path(self, task: str = "goemotions", variant: str = "v6") -> Path:
         if task == "goemotions" and variant == "v6":
-            return CACHE_ROOT / f"{self.slug}_ge_v6_raw.jsonl"
-        return CACHE_ROOT / f"{self.slug}_{task}_{variant}_raw.jsonl"
+            return CACHE_WRITE_ROOT / f"{self.slug}_ge_v6_raw.jsonl"
+        return CACHE_WRITE_ROOT / f"{self.slug}_{task}_{variant}_raw.jsonl"
 
 
 # Ladder as of 2026-08-16 (OpenRouter catalogue verified live on that date).
@@ -263,7 +266,7 @@ LADDER: Dict[str, RungSpec] = {
         arch="dense",
         open_weights=True,
         backend="ollama",
-        cache_path=CACHE_ROOT / "gemma3_4b_ge_v6_n5427_s42.json",
+        cache_path=ladder_cache("gemma3_4b_ge_v6_n5427_s42.json"),
         on_ladder=False,  # second family, not a Qwen size rung
     ),
     "qwen3.5-9b": RungSpec(
@@ -1089,12 +1092,9 @@ def analyze(slugs: List[str]) -> None:
 # Pre-existing 4B caches that are the regression anchors for each task. They
 # were produced by the original scripts, not by this one.
 LEGACY_4B_CACHE = {
-    "goemotions": Path.home()
-    / "Documents/CU/diploma_agents/experiments/e01/ge_v6_n5427_s42.json",
-    "ed": Path.home()
-    / "Documents/CU/diploma_agents/experiments/e01/ed_v6_n2542_s42.json",
-    "agnews": REPO
-    / "experiments/rebuttal_agnews/llm_zs_agnews_qwen35-4b_n2000_s42.json",
+    "goemotions": CACHE_ROOT / "ladder/legacy_4b/goemotions_v6_s42.json",
+    "ed": CACHE_ROOT / "ladder/legacy_4b/ed_v6_s42.json",
+    "agnews": agnews_artifact("llm_zs_agnews_qwen35-4b_n2000_s42.json"),
 }
 
 

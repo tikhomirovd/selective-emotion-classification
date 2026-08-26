@@ -23,9 +23,15 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "data" / "results"
+# Searched in order; the first hit for a (dataset, method, alpha, seed) wins, so
+# a local experiments/ run shadows the committed snapshots. Seeds 42 and 43 are
+# published under data/results/conformal/ as paper artifacts; seed 44 is carried
+# in data/cache/ alongside the other run outputs. All three are required — the
+# paper reports 3-seed means for GE and ED.
 PATTERNS = [
     str(REPO / "experiments" / "e13" / "seed*" / "coverage_risk_*.csv"),
     str(REPO / "data" / "results" / "conformal" / "seed*" / "coverage_risk_*.csv"),
+    str(REPO / "data" / "cache" / "runs" / "e13" / "seed*" / "coverage_risk_*.csv"),
 ]
 SEED_RE = re.compile(r"seed(\d+)")
 

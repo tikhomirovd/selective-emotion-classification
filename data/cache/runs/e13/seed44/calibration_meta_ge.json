@@ -1,0 +1,76 @@
+{
+  "dataset": "ge",
+  "checkpoint": "experiments/multiseed/seed44/single_model_roberta/checkpoint-4071",
+  "n_calib": 500,
+  "n_test": 5427,
+  "temperature": 1.3061838881390255,
+  "seed": 44,
+  "alphas": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "methods": [
+    {
+      "method": "marginal",
+      "alpha": 0.05,
+      "q_hat": 0.9526396989822388,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.05,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.9790449142456055,
+        0.9844986200332642,
+        0.960026204586029,
+        0.9274053573608398,
+        0.9914254546165466,
+        0.9898250699043274,
+        0.9347078204154968
+      ]
+    },
+    {
+      "method": "marginal",
+      "alpha": 0.1,
+      "q_hat": 0.8996708989143372,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.1,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.9615973830223083,
+        0.9844986200332642,
+        0.960026204586029,
+        0.8435899019241333,
+        0.9914254546165466,
+        0.9726340770721436,
+        0.8896510601043701
+      ]
+    },
+    {
+      "method": "marginal",
+      "alpha": 0.2,
+      "q_hat": 0.756152868270874,
+      "per_class_q_hat": null
+    },
+    {
+      "method": "class_conditional",
+      "alpha": 0.2,
+      "q_hat": null,
+      "per_class_q_hat": [
+        0.8996708989143372,
+        0.9844986200332642,
+        0.960026204586029,
+        0.6199589967727661,
+        0.9437321424484253,
+        0.8972285985946655,
+        0.756152868270874
+      ]
+    }
+  ],
+  "hoeffding_bound_95pct": 0.060736146190830516
+}

@@ -31,8 +31,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from automaslite.paths import REPO_ROOT as REPO
+from automaslite.paths import run_artifact
 
-REPO = Path(__file__).resolve().parent.parent
 FIG_DIR = REPO / "paper" / "figures"
 
 
@@ -365,31 +366,32 @@ def render_aurc_curve(out: Path) -> None:
         ax.scatter([risk5_acc], [risk5_err], marker="o", color="#2ca02c", s=70,
                    zorder=5, label=fr"Test-side 5%-risk point ($\mathrm{{Cov}}_{{5\%}}{{=}}{risk5_acc:.2f}$)")
 
-    # Optional: overlay a DeBERTa curve if any seed has completed
-    deberta_root = REPO / "experiments/multiseed_deberta"
-    if deberta_root.exists():
-        for d_seed in (44, 43, 42):
-            d_per = deberta_root / f"seed{d_seed}" / "test_per_sample.json"
-            if not d_per.exists():
+    # Overlay the DeBERTa robustness curve. Resolved through run_artifact so a
+    # clean clone draws the same figure as a machine with a local experiments/ tree.
+    for d_seed in (44, 43, 42):
+        d_per = run_artifact(f"multiseed_deberta/seed{d_seed}/test_per_sample.json")
+        if not d_per.exists():
+            continue
+        dd = json.loads(d_per.read_text())
+        d_labels = np.asarray(dd["labels"])
+        d_preds = np.asarray(dd["preds"])
+        d_confs = np.asarray(dd["confidences"], dtype=float)
+        d_errors = (d_preds != d_labels).astype(float)
+        d_thresh = np.linspace(d_confs.min(), d_confs.max(), 200)
+        d_acc, d_err = [], []
+        for theta in d_thresh:
+            m = d_confs >= theta
+            if m.sum() == 0:
                 continue
-            dd = json.loads(d_per.read_text())
-            d_labels = np.asarray(dd["labels"])
-            d_preds = np.asarray(dd["preds"])
-            d_confs = np.asarray(dd["confidences"], dtype=float)
-            d_errors = (d_preds != d_labels).astype(float)
-            d_thresh = np.linspace(d_confs.min(), d_confs.max(), 200)
-            d_acc, d_err = [], []
-            for theta in d_thresh:
-                m = d_confs >= theta
-                if m.sum() == 0:
-                    continue
-                d_acc.append(float(m.mean()))
-                d_err.append(float(d_errors[m].mean()))
-            d_acc = np.asarray(d_acc); d_err = np.asarray(d_err)
-            o = np.argsort(d_acc)
-            ax.plot(d_acc[o], d_err[o], color="#9467bd", linewidth=1.6, linestyle="-",
-                    label=f"DeBERTa-v3-base (seed {d_seed})")
-            break  # one DeBERTa overlay is enough
+            d_acc.append(float(m.mean()))
+            d_err.append(float(d_errors[m].mean()))
+        d_acc = np.asarray(d_acc)
+        d_err = np.asarray(d_err)
+        o = np.argsort(d_acc)
+        ax.plot(d_acc[o], d_err[o], color="#9467bd", linewidth=1.6, linestyle="-",
+                label=f"DeBERTa-v3-base (seed {d_seed})")
+        break  # one DeBERTa overlay is enough
+
     ax.set_xlabel("Acceptance rate")
     ax.set_ylabel("Error rate on accepted subset")
     ax.set_title(f"Risk--coverage curve, GoEmotions test (seed {seed})")

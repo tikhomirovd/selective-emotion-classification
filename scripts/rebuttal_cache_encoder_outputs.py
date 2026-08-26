@@ -51,7 +51,7 @@ log = logging.getLogger("rebuttal_cache")
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 MAX_LEN = 128
-CACHE_ROOT = REPO / "experiments" / "rebuttal_cache"
+CACHE_ROOT = EXPERIMENTS_ROOT / "rebuttal_cache"
 TRAIN_SUBSAMPLE_N = 10_000
 TRAIN_SUBSAMPLE_SEED = 20260709
 
@@ -157,11 +157,10 @@ def run_seed(seed: int, batch_size: int) -> None:
     # `confidences` use the per-seed best config's confidence method
     # (margin for seeds 42/44, max_prob for seed 43), so replicate that.
     best_cfg = json.loads(
-        (REPO / f"experiments/multiseed/seed{seed}_llm_all/best_automaslite_config.json")
-        .read_text()
+        run_artifact(f"multiseed/seed{seed}_llm_all/best_automaslite_config.json").read_text()
     )["config"]
     conf_method = best_cfg["confidence_method"]
-    dump_path = REPO / f"experiments/multiseed/seed{seed}_llm_all/test_per_sample.json"
+    dump_path = run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json")
     dump = json.loads(dump_path.read_text())
     logits_test = np.load(out_dir / "test_logits.npy")
     labels_test = np.load(out_dir / "test_labels.npy")

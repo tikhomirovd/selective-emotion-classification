@@ -25,8 +25,9 @@ slice, verifier accuracy, delta, paired-bootstrap CI, exact McNemar p;
 aggregated across encoder seeds 42/43/44 via Stouffer. Jaccard overlap with
 the margin gate's forwarded set shows the subsets genuinely differ.
 
-Inputs: experiments/rebuttal_cache/seed{S}/ (Step 0), test_per_sample.json
-dumps, cached verifier predictions (diploma_agents), optional Gemma cache.
+Inputs: cached encoder logits and embeddings per seed (93 MB, fetched by
+scripts/fetch_encoder_cache.py), per-seed test_per_sample.json dumps, the
+committed verifier prediction caches, and the Gemma cache when present.
 
 Output: data/results/rebuttal_alt_gates.{json,csv}
 
@@ -55,15 +56,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from automaslite.agents.cached_verifier import load_all_cached_verifiers
 from automaslite.agents.label_mapper import EKMAN_LABELS
+from automaslite.paths import encoder_cache, ladder_cache, run_artifact
 from rejected_slice_stats import _exact_mcnemar, _stouffer_combine
 
-CACHE_ROOT = REPO / "experiments/rebuttal_cache"
 SEEDS = (42, 43, 44)
 BUDGETS = (0.20, 0.40, 0.60, "paper", 0.80)
 KNN_K = 10
 N_BOOT = 5000
 RNG = np.random.default_rng(20260709)
-GEMMA_CACHE = CACHE_ROOT / "gemma3_4b_ge_v6_n5427_s42.json"
+GEMMA_CACHE = ladder_cache("gemma3_4b_ge_v6_n5427_s42.json")
 OUT_JSON = REPO / "data/results/rebuttal_alt_gates.json"
 OUT_CSV = REPO / "data/results/rebuttal_alt_gates.csv"
 
@@ -87,7 +88,14 @@ def conf_features(probs: np.ndarray) -> np.ndarray:
 
 class SeedData:
     def __init__(self, seed: int):
-        d = CACHE_ROOT / f"seed{seed}"
+        d = encoder_cache(f"seed{seed}")
+        if not d.is_dir():
+            raise SystemExit(
+                f"encoder cache for seed {seed} not found at {d}.\n"
+                "These logit and embedding dumps are 93 MB and ship as a release "
+                "asset rather than in the repository. Fetch them with:\n"
+                "    uv run python scripts/fetch_encoder_cache.py"
+            )
         meta = json.loads((d / "meta.json").read_text())
         self.seed = seed
         self.T = meta["temperature"]
@@ -107,15 +115,13 @@ class SeedData:
         self.margin = s[:, -1] - s[:, -2]
 
         dump = json.loads(
-            (REPO / f"experiments/multiseed/seed{seed}_llm_all/test_per_sample.json")
-            .read_text()
+            run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json").read_text()
         )
         self.paper_rejected = ~np.asarray(dump["accepted_mask"], dtype=bool)
         assert (np.asarray(dump["preds"]) == self.enc_pred).all()
 
         deb = json.loads(
-            (REPO / f"experiments/multiseed_deberta/seed{seed}/test_per_sample.json")
-            .read_text()
+            run_artifact(f"multiseed_deberta/seed{seed}/test_per_sample.json").read_text()
         )
         self.deberta_pred = np.asarray(deb["preds"], dtype=int)
         assert len(self.deberta_pred) == len(self.enc_pred)

@@ -20,10 +20,11 @@ import numpy as np
 
 from automaslite.agents.cached_verifier import load_all_cached_verifiers
 from automaslite.agents.label_mapper import EKMAN_LABELS
+from automaslite.paths import REPO_ROOT as REPO
+from automaslite.paths import run_artifact
 
-REPO = Path(__file__).resolve().parent.parent
 SEED_PATHS = {
-    s: REPO / f"experiments/multiseed/seed{s}_llm_all/test_per_sample.json"
+    s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json")
     for s in (42, 43, 44)
 }
 

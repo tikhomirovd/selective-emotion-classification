@@ -43,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from automaslite.agents.label_mapper import EKMAN_LABELS
 from automaslite.data_utils import DatasetWrapper
+from automaslite.paths import EXPERIMENTS_ROOT, ladder_cache
 from rejected_slice_stats import (
     _exact_mcnemar,
     _paired_bootstrap_ci,
@@ -51,8 +52,10 @@ from rejected_slice_stats import (
 )
 
 MODEL = "gemma3:4b"
-CACHE_PATH = REPO / "experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json"
-JSONL_PATH = REPO / "experiments/rebuttal_cache/gemma3_4b_ge_v6_raw.jsonl"
+CACHE_NAME = "gemma3_4b_ge_v6_n5427_s42.json"
+CACHE_PATH = ladder_cache(CACHE_NAME)          # read: experiments/ then data/cache/
+WRITE_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / CACHE_NAME
+JSONL_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / "gemma3_4b_ge_v6_raw.jsonl"
 OUT_JSON = REPO / "data/results/rebuttal_gemma_zs.json"
 
 # --- copied from diploma_agents/src/prompts/verbalizers.py (v6, n_shot=0) ---
@@ -205,8 +208,9 @@ def run_inference(limit: int | None, concurrency: int) -> None:
         "wall_s_per_sample": round(total_wall / max(len(todo), 1), 4),
         "total_time_s": round(total_wall, 1),
     }
-    CACHE_PATH.write_text(json.dumps(payload, ensure_ascii=False))
-    print(f"wrote {CACHE_PATH}")
+    WRITE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    WRITE_PATH.write_text(json.dumps(payload, ensure_ascii=False))
+    print(f"wrote {WRITE_PATH}")
     print(f"macro_f1={macro_f1:.4f} acc={acc:.4f} "
           f"parse_failure_rate={parse_failures / n:.4f}")
 

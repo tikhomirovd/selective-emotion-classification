@@ -37,41 +37,48 @@ import numpy as np
 from sklearn.metrics import f1_score
 
 from automaslite.agents.cached_verifier import load_all_cached_verifiers
+from automaslite.paths import CACHE_ROOT, EXPERIMENTS_ROOT
+from automaslite.paths import REPO_ROOT as REPO
+from automaslite.paths import run_artifact
 
-
-REPO = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO / "data" / "results"
 
-# Path to per-seed DeBERTa-v3-base per-sample predictions on the GE test split.
-# These play the role of the "second_encoder" verifier: an alternative encoder
-# whose argmax is loaded from disk (no inference at search time, same as the
-# cached LLM verifiers).
-SECOND_ENCODER_PREDS_GLOB = (
-    REPO / "experiments" / "multiseed_deberta" / "seed{seed}" / "test_per_sample.json"
-)
+# Per-seed DeBERTa-v3-base per-sample predictions on the GE test split. These
+# play the role of the "second_encoder" verifier: an alternative encoder whose
+# argmax is loaded from disk (no inference at search time, same as the cached
+# LLM verifiers).
+SECOND_ENCODER_PREDS = "multiseed_deberta/seed{seed}/test_per_sample.json"
+
+# A local experiments/ run wins over the committed snapshot; see automaslite.paths.
+RUN_ROOTS = (EXPERIMENTS_ROOT / "multiseed", CACHE_ROOT / "runs" / "multiseed")
 
 
 def _load_runs(suffix_pattern: str = "_llm_all") -> List[Dict]:
-    """Load all seed*<pattern> runs from experiments/multiseed."""
-    pattern = str(REPO / "experiments" / "multiseed" / f"seed*{suffix_pattern}" / "best_automaslite_config.json")
+    """Load all seed*<pattern> runs, preferring a local experiments/ tree."""
     runs = []
-    for p in sorted(glob.glob(pattern)):
-        d = json.loads(Path(p).read_text())
-        d["_path"] = p
-        if "seed" not in d:
-            # Infer from "seed42_llm_all" -> 42
+    seen: set[str] = set()
+    for root in RUN_ROOTS:
+        pattern = str(root / f"seed*{suffix_pattern}" / "best_automaslite_config.json")
+        for p in sorted(glob.glob(pattern)):
             stem = Path(p).parent.name
-            digits = "".join(ch for ch in stem.replace("seed", "").split("_")[0] if ch.isdigit())
-            d["seed"] = int(digits) if digits else 0
-        runs.append(d)
-    return runs
+            if stem in seen:
+                continue
+            seen.add(stem)
+            d = json.loads(Path(p).read_text())
+            d["_path"] = p
+            if "seed" not in d:
+                # Infer from "seed42_llm_all" -> 42
+                digits = "".join(ch for ch in stem.replace("seed", "").split("_")[0] if ch.isdigit())
+                d["seed"] = int(digits) if digits else 0
+            runs.append(d)
+    return sorted(runs, key=lambda d: d["seed"])
 
 
 def _load_second_encoder_preds(seed: int) -> Optional[Dict[str, np.ndarray]]:
     """Load DeBERTa-v3-base per-sample preds + labels for the given seed,
     if present. Returns a dict {pred_idx, gold_idx, macro_f1_standalone} or
     None if the file is missing."""
-    p = Path(str(SECOND_ENCODER_PREDS_GLOB).format(seed=seed))
+    p = run_artifact(SECOND_ENCODER_PREDS.format(seed=seed))
     if not p.exists():
         return None
     d = json.loads(p.read_text())

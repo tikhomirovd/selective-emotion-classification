@@ -47,8 +47,8 @@ sys.path.insert(0, str(REPO))
 
 from automaslite.agents.cached_verifier import load_all_cached_verifiers
 from automaslite.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
+from automaslite.paths import encoder_cache, run_artifact
 
-CACHE_ROOT = REPO / "experiments/rebuttal_cache"
 SEEDS = (42, 43, 44)
 KNN_K = 10
 OUT_JSON = REPO / "data/results/rebuttal_slice_characterization.json"
@@ -124,7 +124,7 @@ def main() -> None:
     joined = sum(1 for i in test_ids if i in rater)
     print(f"join coverage: {joined}/{n}")
 
-    labels = np.load(CACHE_ROOT / "seed42/test_labels.npy")
+    labels = np.load(encoder_cache("seed42/test_labels.npy"))
     gold_names = [EKMAN_LABELS[i] for i in labels]
 
     gold_support = np.full(n, np.nan)
@@ -141,8 +141,8 @@ def main() -> None:
         gold_support[i] = r["label_fracs"].get(gold_names[i], 0.0)
 
     # kNN novelty (seed 42 embeddings; gate scores are near-identical across seeds)
-    tr = np.load(CACHE_ROOT / "seed42/train10k_embeds.npy").astype(np.float32)
-    te = np.load(CACHE_ROOT / "seed42/test_embeds.npy").astype(np.float32)
+    tr = np.load(encoder_cache("seed42/train10k_embeds.npy")).astype(np.float32)
+    te = np.load(encoder_cache("seed42/test_embeds.npy")).astype(np.float32)
     tr /= np.linalg.norm(tr, axis=1, keepdims=True)
     te /= np.linalg.norm(te, axis=1, keepdims=True)
     dist, _ = NearestNeighbors(n_neighbors=KNN_K).fit(tr).kneighbors(te)
@@ -156,8 +156,7 @@ def main() -> None:
     bucket_rows: List[Dict] = []
     for seed in SEEDS:
         dump = json.loads(
-            (REPO / f"experiments/multiseed/seed{seed}_llm_all/test_per_sample.json")
-            .read_text()
+            run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json").read_text()
         )
         preds = np.asarray(dump["preds"], dtype=int)
         rejected = ~np.asarray(dump["accepted_mask"], dtype=bool)

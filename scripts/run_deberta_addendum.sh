@@ -36,6 +36,7 @@ echo "[$(date '+%H:%M:%S')] aggregating multi-seed DeBERTa results"
 echo "============================================================"
 uv run python scripts/aggregate_automaslite_multiseed.py \
     --root "${ROOT}" \
+    --root "data/cache/runs/multiseed_deberta" \
     --suffix "_deberta"
 
 echo "[$(date '+%H:%M:%S')] DeBERTa addendum complete."

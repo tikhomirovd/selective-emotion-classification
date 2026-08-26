@@ -1,0 +1,13 @@
+{
+  "temperature": 1.208400419504745,
+  "train_minutes": 24.0,
+  "n_train": 20000,
+  "n_val": 2000,
+  "n_test": 2000,
+  "seed": 44,
+  "split_seed": 42,
+  "model": "roberta-base",
+  "epochs": 2,
+  "batch_size": 32,
+  "lr": 2e-05
+}

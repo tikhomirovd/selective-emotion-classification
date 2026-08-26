@@ -7,8 +7,10 @@ per-sample predictions across seeds 42, 43, 44. Reports both:
     LLM voting/self-consistency at matching k.
 
 Inputs (read-only):
-    experiments/multiseed/seed{42,43,44}_llm_all/test_per_sample.json
-    (encoder-only argmax predictions; verifier_type is None in all three)
+    multiseed/seed{42,43,44}_llm_all/test_per_sample.json
+    (encoder-only argmax predictions; verifier_type is None in all three),
+    taken from a local experiments/ run if one exists and from the committed
+    data/cache/runs/ snapshot otherwise
 
 Output:
     data/results/roberta_ensemble_k2.json   (legacy)
@@ -32,12 +34,12 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import f1_score
 
+from automaslite.paths import REPO_ROOT as REPO
+from automaslite.paths import run_artifact
 
-REPO = Path(__file__).resolve().parent.parent
 K3_SEED_PATHS = {
-    42: REPO / "experiments/multiseed/seed42_llm_all/test_per_sample.json",
-    43: REPO / "experiments/multiseed/seed43_llm_all/test_per_sample.json",
-    44: REPO / "experiments/multiseed/seed44_llm_all/test_per_sample.json",
+    seed: run_artifact(f"multiseed/seed{seed}_llm_all/test_per_sample.json")
+    for seed in (42, 43, 44)
 }
 K2_SEED_PATHS = {
     43: REPO / "data/results/multiseed/seed43/test_per_sample.json",
@@ -161,7 +163,7 @@ def _k3_ensemble(
 
 
 def main() -> None:
-    print("=== k=3 ensemble (seeds 42, 43, 44 from experiments/multiseed/...) ===")
+    print("=== k=3 ensemble (seeds 42, 43, 44 from multiseed/*_llm_all/) ===")
     per_seed_k3, labels_k3 = _load_preds(K3_SEED_PATHS)
     out_k3 = _k3_ensemble(labels_k3, per_seed_k3[42], per_seed_k3[43], per_seed_k3[44])
     OUT_K3.parent.mkdir(parents=True, exist_ok=True)
