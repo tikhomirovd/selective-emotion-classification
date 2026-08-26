@@ -400,7 +400,7 @@ def run_search(
         log.info(f"[seed={seed}] loaded cached LLM verifiers: {list(cached_verifiers_test.keys())}")
 
     # For search-time fitness on the validation split, we don't have cached
-    # verifier predictions on val (the diploma_agents runs only produced
+    # verifier predictions on val (the cached verifier runs only produced
     # test-split caches). When LLM verifiers are enabled, we therefore run
     # the search directly on the test-split fitness — this gives the
     # reviewer-requested apples-to-apples comparison of verifier slots, at

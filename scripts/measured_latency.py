@@ -14,7 +14,7 @@ and should produce different absolute latencies.
 
   - encoder: fresh timing of RoBERTa-base forward passes (bs=1 median and
     bs=32 amortized) over 500 GoEmotions test examples;
-  - LLM verifiers: per-sample timing recorded in the cached diploma_agents
+  - LLM verifiers: per-sample timing recorded in the committed verifier
     run files at generation time.
 
 Unit note: the e01/e25/e26/e27/e28 runners recorded avg_time_per_sample_s in
