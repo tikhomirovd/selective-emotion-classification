@@ -37,17 +37,19 @@ CONFIDENCE_METHODS = ["max_prob", "entropy", "margin"]
 # `selective_routing.agents.cached_verifier`. They contribute *real* predictions
 # (and therefore real F1 changes on rejected samples), not just cost.
 CACHED_LLM_VERIFIER_TYPES = [
-    "llm",                     # legacy alias for llm_zs (kept for back-compat)
-    "llm_zs",                  # zero-shot Qwen3.5-4B (best verbalizer)
-    "llm_lora",                # LoRA-finetuned Qwen3.5-4B
-    "llm_vote_k3",             # homogeneous voting committee, k=3
-    "llm_self_consistency_k5", # self-consistency, k=5
-    "llm_mas_esc",             # MultiAgentESC 3-stage pipeline
-    "llm_heterogeneous_k3",    # heterogeneous-prompt voting, k=3
+    "llm",  # legacy alias for llm_zs (kept for back-compat)
+    "llm_zs",  # zero-shot Qwen3.5-4B (best verbalizer)
+    "llm_lora",  # LoRA-finetuned Qwen3.5-4B
+    "llm_vote_k3",  # homogeneous voting committee, k=3
+    "llm_self_consistency_k5",  # self-consistency, k=5
+    "llm_mas_esc",  # MultiAgentESC 3-stage pipeline
+    "llm_heterogeneous_k3",  # heterogeneous-prompt voting, k=3
 ]
 
 VERIFIER_TYPES = [
-    None, "second_encoder", "ensemble",
+    None,
+    "second_encoder",
+    "ensemble",
     *CACHED_LLM_VERIFIER_TYPES,
 ]
 
@@ -101,11 +103,12 @@ def set_llm_cost_ratio(ratio: float) -> None:
 @dataclass
 class GraphConfig:
     """A single point in the search space."""
+
     classifier_model: str = "roberta-base"
     classifier_max_length: int = 128
     confidence_method: str = "max_prob"
     confidence_threshold: float = 0.7
-    verifier_type: Optional[str] = None   # None = no verifier (all accepted)
+    verifier_type: Optional[str] = None  # None = no verifier (all accepted)
     use_temperature_scaling: bool = True
 
     def to_dict(self) -> Dict[str, Any]:
@@ -189,8 +192,7 @@ class ConfigSpace:
             allowed_llm_set = set(allowed_llm_verifiers)
 
         self.verifier_types = [
-            v for v in VERIFIER_TYPES
-            if v not in CACHED_LLM_VERIFIER_TYPES or v in allowed_llm_set
+            v for v in VERIFIER_TYPES if v not in CACHED_LLM_VERIFIER_TYPES or v in allowed_llm_set
         ]
 
     # ------------------------------------------------------------------
@@ -238,9 +240,7 @@ class ConfigSpace:
 
     def _mutate_threshold(self, cfg: GraphConfig) -> GraphConfig:
         delta = random.gauss(0, 0.1)
-        cfg.confidence_threshold = float(
-            np.clip(cfg.confidence_threshold + delta, 0.3, 0.99)
-        )
+        cfg.confidence_threshold = float(np.clip(cfg.confidence_threshold + delta, 0.3, 0.99))
         return cfg
 
     def _mutate_method(self, cfg: GraphConfig) -> GraphConfig:

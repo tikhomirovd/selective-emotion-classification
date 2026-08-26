@@ -24,19 +24,19 @@ from selective_routing.calibration.temperature_scale import TemperatureScaler
 
 
 class UncertaintyMethod(str, Enum):
-    MAX_PROB = "max_prob"       # confidence = max softmax probability
-    ENTROPY = "entropy"         # confidence = 1 - normalised Shannon entropy
-    MARGIN = "margin"           # confidence = p1 - p2 (top-two margin)
+    MAX_PROB = "max_prob"  # confidence = max softmax probability
+    ENTROPY = "entropy"  # confidence = 1 - normalised Shannon entropy
+    MARGIN = "margin"  # confidence = p1 - p2 (top-two margin)
 
 
 @dataclass
 class ConfidenceOutput:
     label_idx: int
     label: str
-    confidence: float           # in [0, 1]
-    accept: bool                # True → fast path; False → escalate to verifier
+    confidence: float  # in [0, 1]
+    accept: bool  # True → fast path; False → escalate to verifier
     method: str
-    cost: float = 0.1           # cheap compared to a full LLM call
+    cost: float = 0.1  # cheap compared to a full LLM call
 
 
 class ConfidenceEstimator:
@@ -181,5 +181,4 @@ class ConfidenceEstimator:
         return coverages, risks
 
     def __repr__(self) -> str:
-        return (f"ConfidenceEstimator(threshold={self.threshold}, "
-                f"method={self.method.value})")
+        return f"ConfidenceEstimator(threshold={self.threshold}, method={self.method.value})"

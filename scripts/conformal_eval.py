@@ -134,14 +134,10 @@ def find_checkpoint(cfg: Dict, ckpt_root_override: Optional[str] = None) -> str:
             "experiments/single_model_roberta",
             ckpt_root_override.rstrip("/"),
         )
-    matches = sorted(
-        Path().glob(glob_pattern), key=lambda p: int(p.name.split("-")[-1])
-    )
+    matches = sorted(Path().glob(glob_pattern), key=lambda p: int(p.name.split("-")[-1]))
     if not matches:
         raise FileNotFoundError(f"No checkpoint matching {glob_pattern}")
     return str(matches[-1])
-
-
 
 
 def compute_logits(
@@ -182,9 +178,7 @@ def freeze_split(
         "n_total_in_split": int(n_total),
         "seed": int(seed),
         "indices": [int(i) for i in indices.tolist()],
-        "calib_class_counts": {
-            str(k): int(v) for k, v in sorted(Counter(labels.tolist()).items())
-        },
+        "calib_class_counts": {str(k): int(v) for k, v in sorted(Counter(labels.tolist()).items())},
     }
     out.write_text(json.dumps(payload, indent=2))
     log.info(f"  froze calibration split -> {out}")
@@ -219,9 +213,7 @@ def run_dataset(
     log.info("  loading calibration split...")
     if cfg.get("test_partition_from_calib"):
         # Single split (CEDR test) partitioned into (calib, eval)
-        wrapper_full = DatasetWrapper(
-            cfg["name"], split=cfg["test_split"], target_taxonomy="ekman"
-        )
+        wrapper_full = DatasetWrapper(cfg["name"], split=cfg["test_split"], target_taxonomy="ekman")
         logits_full, labels_full = compute_logits(wrapper_full, model, tokenizer)
         log.info(f"  full split size: {len(labels_full):,}")
 
@@ -235,9 +227,7 @@ def run_dataset(
         wrapper_calib_full = DatasetWrapper(
             cfg["name"], split=cfg["calib_split"], target_taxonomy="ekman"
         )
-        logits_calib_full, labels_calib_full = compute_logits(
-            wrapper_calib_full, model, tokenizer
-        )
+        logits_calib_full, labels_calib_full = compute_logits(wrapper_calib_full, model, tokenizer)
         log.info(
             f"  calib-source split size: {len(labels_calib_full):,} "
             f"({cfg['name']}/{cfg['calib_split']})"
@@ -246,14 +236,16 @@ def run_dataset(
         logits_calib = logits_calib_full[calib_idx]
         labels_calib = labels_calib_full[calib_idx]
         freeze_split(
-            ds_key, cfg, labels_calib, calib_idx, seed,
+            ds_key,
+            cfg,
+            labels_calib,
+            calib_idx,
+            seed,
             n_total=len(labels_calib_full),
         )
 
         log.info("  loading test split...")
-        wrapper_test = DatasetWrapper(
-            cfg["name"], split=cfg["test_split"], target_taxonomy="ekman"
-        )
+        wrapper_test = DatasetWrapper(cfg["name"], split=cfg["test_split"], target_taxonomy="ekman")
         logits_test, labels_test = compute_logits(wrapper_test, model, tokenizer)
         log.info(f"  test size: {len(labels_test):,}")
 
@@ -292,8 +284,11 @@ def run_dataset(
             predictor = predictor_cls(alpha=alpha).fit(probs_calib, labels_calib)
             sets = predictor.predict_sets(probs_test)
             res = evaluate_conformal(
-                sets, probs_test, labels_test,
-                alpha=alpha, label_names=cfg["labels"],
+                sets,
+                probs_test,
+                labels_test,
+                alpha=alpha,
+                label_names=cfg["labels"],
             )
             row = {
                 "method": method_name,
@@ -309,29 +304,29 @@ def run_dataset(
             rows.append(row)
             size_dists[f"{method_name}__alpha{alpha:.2f}"] = res.set_size_dist
             for cls_idx, cov in res.per_class_coverage.items():
-                per_class_rows.append({
+                per_class_rows.append(
+                    {
+                        "method": method_name,
+                        "alpha": alpha,
+                        "class_idx": int(cls_idx),
+                        "class_name": cfg["labels"][cls_idx],
+                        "coverage": round(cov, 4),
+                        "acceptance": round(res.per_class_acceptance.get(int(cls_idx), 0.0), 4),
+                    }
+                )
+
+            meta["methods"].append(
+                {
                     "method": method_name,
                     "alpha": alpha,
-                    "class_idx": int(cls_idx),
-                    "class_name": cfg["labels"][cls_idx],
-                    "coverage": round(cov, 4),
-                    "acceptance": round(
-                        res.per_class_acceptance.get(int(cls_idx), 0.0), 4
+                    "q_hat": (float(predictor.q_hat) if method_name == "marginal" else None),
+                    "per_class_q_hat": (
+                        None
+                        if method_name == "marginal"
+                        else [float(v) for v in predictor.per_class_q_hat]
                     ),
-                })
-
-            meta["methods"].append({
-                "method": method_name,
-                "alpha": alpha,
-                "q_hat": (
-                    float(predictor.q_hat) if method_name == "marginal"
-                    else None
-                ),
-                "per_class_q_hat": (
-                    None if method_name == "marginal"
-                    else [float(v) for v in predictor.per_class_q_hat]
-                ),
-            })
+                }
+            )
 
             log.info(
                 f"  α={alpha:.2f}  {method_name:>18s}  "
@@ -361,9 +356,7 @@ def run_dataset(
     (RESULTS_DIR / f"set_size_dist_{ds_key}.json").write_text(
         json.dumps(size_dists, indent=2, default=int)
     )
-    (RESULTS_DIR / f"calibration_meta_{ds_key}.json").write_text(
-        json.dumps(meta, indent=2)
-    )
+    (RESULTS_DIR / f"calibration_meta_{ds_key}.json").write_text(json.dumps(meta, indent=2))
 
     log.info(f"  wrote results to {RESULTS_DIR}/")
     return {"rows": rows, "per_class": per_class_rows, "meta": meta}
@@ -374,17 +367,23 @@ def run_dataset(
 # ---------------------------------------------------------------------------
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--datasets", nargs="+", default=["ge", "ed"],
-                   choices=list(DATASETS))
+    p.add_argument("--datasets", nargs="+", default=["ge", "ed"], choices=list(DATASETS))
     p.add_argument("--alphas", nargs="+", type=float, default=[0.05, 0.10, 0.20])
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--freeze-only", action="store_true",
-                   help="Just freeze the calibration index splits and exit.")
-    p.add_argument("--ckpt-root", type=str, default=None,
-                   help="Override checkpoint root. For RoBERTa, replaces the "
-                        "default 'experiments/single_model_roberta' prefix in "
-                        "the glob (use e.g. 'experiments/multiseed/seed44/single_model_roberta'). "
-                        "For CEDR/XLM-R, replaces ckpt_dir when 'xlmr' is in the path.")
+    p.add_argument(
+        "--freeze-only",
+        action="store_true",
+        help="Just freeze the calibration index splits and exit.",
+    )
+    p.add_argument(
+        "--ckpt-root",
+        type=str,
+        default=None,
+        help="Override checkpoint root. For RoBERTa, replaces the "
+        "default 'experiments/single_model_roberta' prefix in "
+        "the glob (use e.g. 'experiments/multiseed/seed44/single_model_roberta'). "
+        "For CEDR/XLM-R, replaces ckpt_dir when 'xlmr' is in the path.",
+    )
     args = p.parse_args()
 
     log.info(f"device = {DEVICE}")
@@ -393,9 +392,14 @@ def main():
         log.info(f"ckpt-root override = {args.ckpt_root}")
 
     for ds_key in args.datasets:
-        run_dataset(ds_key, DATASETS[ds_key], args.alphas, args.seed,
-                    freeze_only=args.freeze_only,
-                    ckpt_root_override=args.ckpt_root)
+        run_dataset(
+            ds_key,
+            DATASETS[ds_key],
+            args.alphas,
+            args.seed,
+            freeze_only=args.freeze_only,
+            ckpt_root_override=args.ckpt_root,
+        )
 
 
 if __name__ == "__main__":

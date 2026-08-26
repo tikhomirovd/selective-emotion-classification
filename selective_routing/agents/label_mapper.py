@@ -25,20 +25,37 @@ EKMAN_LABELS = ["anger", "disgust", "fear", "joy", "sadness", "surprise", "neutr
 # ---------------------------------------------------------------------------
 GOEMOTIONS_TO_EKMAN: Dict[str, str] = {
     # anger
-    "anger": "anger", "annoyance": "anger", "disapproval": "anger",
+    "anger": "anger",
+    "annoyance": "anger",
+    "disapproval": "anger",
     # disgust
     "disgust": "disgust",
     # fear
-    "fear": "fear", "nervousness": "fear",
+    "fear": "fear",
+    "nervousness": "fear",
     # joy
-    "joy": "joy", "amusement": "joy", "approval": "joy", "excitement": "joy",
-    "gratitude": "joy", "love": "joy", "optimism": "joy", "relief": "joy",
-    "pride": "joy", "admiration": "joy", "desire": "joy", "caring": "joy",
+    "joy": "joy",
+    "amusement": "joy",
+    "approval": "joy",
+    "excitement": "joy",
+    "gratitude": "joy",
+    "love": "joy",
+    "optimism": "joy",
+    "relief": "joy",
+    "pride": "joy",
+    "admiration": "joy",
+    "desire": "joy",
+    "caring": "joy",
     # sadness
-    "sadness": "sadness", "disappointment": "sadness", "embarrassment": "sadness",
-    "grief": "sadness", "remorse": "sadness",
+    "sadness": "sadness",
+    "disappointment": "sadness",
+    "embarrassment": "sadness",
+    "grief": "sadness",
+    "remorse": "sadness",
     # surprise
-    "surprise": "surprise", "realization": "surprise", "confusion": "surprise",
+    "surprise": "surprise",
+    "realization": "surprise",
+    "confusion": "surprise",
     "curiosity": "surprise",
     # neutral
     "neutral": "neutral",
@@ -50,22 +67,42 @@ GOEMOTIONS_TO_EKMAN: Dict[str, str] = {
 # ---------------------------------------------------------------------------
 EMPATHETIC_DIALOGUES_TO_EKMAN: Dict[str, str] = {
     # anger
-    "angry": "anger", "furious": "anger", "annoyed": "anger",
+    "angry": "anger",
+    "furious": "anger",
+    "annoyed": "anger",
     "disgusted": "disgust",
     # fear
-    "afraid": "fear", "terrified": "fear", "anxious": "fear", "apprehensive": "fear",
+    "afraid": "fear",
+    "terrified": "fear",
+    "anxious": "fear",
+    "apprehensive": "fear",
     # joy
-    "joyful": "joy", "excited": "joy", "proud": "joy", "grateful": "joy",
-    "hopeful": "joy", "trusting": "joy", "content": "joy", "anticipating": "joy",
-    "confident": "joy", "caring": "joy", "faithful": "joy",
+    "joyful": "joy",
+    "excited": "joy",
+    "proud": "joy",
+    "grateful": "joy",
+    "hopeful": "joy",
+    "trusting": "joy",
+    "content": "joy",
+    "anticipating": "joy",
+    "confident": "joy",
+    "caring": "joy",
+    "faithful": "joy",
     # sadness
-    "sad": "sadness", "devastated": "sadness", "guilty": "sadness",
-    "ashamed": "sadness", "lonely": "sadness", "jealous": "sadness",
-    "embarrassed": "sadness", "disappointed": "sadness",
+    "sad": "sadness",
+    "devastated": "sadness",
+    "guilty": "sadness",
+    "ashamed": "sadness",
+    "lonely": "sadness",
+    "jealous": "sadness",
+    "embarrassed": "sadness",
+    "disappointed": "sadness",
     # surprise
     "surprised": "surprise",
     # neutral / other
-    "sentimental": "neutral", "nostalgic": "neutral", "prepared": "neutral",
+    "sentimental": "neutral",
+    "nostalgic": "neutral",
+    "prepared": "neutral",
     "impressed": "surprise",
 }
 
@@ -140,11 +177,13 @@ class LabelMapper:
 
     def __init__(self, source: str, target: str = "ekman"):
         if source not in DATASET_REGISTRY:
-            raise ValueError(f"Unknown source dataset '{source}'. "
-                             f"Available: {list(DATASET_REGISTRY)}")
+            raise ValueError(
+                f"Unknown source dataset '{source}'. Available: {list(DATASET_REGISTRY)}"
+            )
         if target not in DATASET_REGISTRY:
-            raise ValueError(f"Unknown target dataset '{target}'. "
-                             f"Available: {list(DATASET_REGISTRY)}")
+            raise ValueError(
+                f"Unknown target dataset '{target}'. Available: {list(DATASET_REGISTRY)}"
+            )
         self.source_info = DATASET_REGISTRY[source]
         self.target_info = DATASET_REGISTRY[target]
         self._build_mapping()
@@ -169,9 +208,7 @@ class LabelMapper:
                 self._mapping[src_label] = ekman_to_target.get(ekman, "neutral")
 
         self._target_labels = self.target_info.label_set
-        self._target_idx: Dict[str, int] = {
-            lbl: i for i, lbl in enumerate(self._target_labels)
-        }
+        self._target_idx: Dict[str, int] = {lbl: i for i, lbl in enumerate(self._target_labels)}
 
     # ------------------------------------------------------------------
     def map(self, label: str) -> str:
@@ -195,6 +232,8 @@ class LabelMapper:
         return len(self._target_labels)
 
     def __repr__(self) -> str:
-        return (f"LabelMapper(source={self.source_info.name!r}, "
-                f"target={self.target_info.name!r}, "
-                f"num_classes={self.num_classes})")
+        return (
+            f"LabelMapper(source={self.source_info.name!r}, "
+            f"target={self.target_info.name!r}, "
+            f"num_classes={self.num_classes})"
+        )

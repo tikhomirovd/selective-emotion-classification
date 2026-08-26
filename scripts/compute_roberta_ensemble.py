@@ -92,9 +92,7 @@ def _k2_legacy(labels: np.ndarray, p43: np.ndarray, p44: np.ndarray) -> dict:
     f1_43 = f1_score(labels, p43, average="macro")
     f1_44 = f1_score(labels, p44, average="macro")
     consensus_f1 = (
-        f1_score(labels[agree], p43[agree], average="macro")
-        if agree.sum() > 0
-        else float("nan")
+        f1_score(labels[agree], p43[agree], average="macro") if agree.sum() > 0 else float("nan")
     )
     return {
         "n": int(len(labels)),
@@ -114,9 +112,7 @@ def _k2_legacy(labels: np.ndarray, p43: np.ndarray, p44: np.ndarray) -> dict:
     }
 
 
-def _k3_ensemble(
-    labels: np.ndarray, p42: np.ndarray, p43: np.ndarray, p44: np.ndarray
-) -> dict:
+def _k3_ensemble(labels: np.ndarray, p42: np.ndarray, p43: np.ndarray, p44: np.ndarray) -> dict:
     ensemble, ties = _majority_vote_k3(p42, p43, p44)
     f1_ens = f1_score(labels, ensemble, average="macro")
     f1_per = {
@@ -128,9 +124,7 @@ def _k3_ensemble(
     f1_mean = float(np.mean(f1_vals))
     f1_std = float(np.std(f1_vals, ddof=1))
     # Pairwise agreement rate (any two seeds match) -- a coarse diversity proxy.
-    pair_agree = np.mean(
-        ((p42 == p43) | (p42 == p44) | (p43 == p44)).astype(float)
-    )
+    pair_agree = np.mean(((p42 == p43) | (p42 == p44) | (p43 == p44)).astype(float))
     # All-three agreement (unanimous predictions).
     all_agree = np.mean(((p42 == p43) & (p43 == p44)).astype(float))
     # F1 on the unanimous subset (selective-accept variant: "ensemble accepts

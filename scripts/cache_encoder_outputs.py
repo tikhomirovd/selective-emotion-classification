@@ -62,9 +62,7 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     return e / e.sum(axis=1, keepdims=True)
 
 
-def forward_with_embeddings(
-    wrapper, indices, model, tokenizer, batch_size: int = 64
-):
+def forward_with_embeddings(wrapper, indices, model, tokenizer, batch_size: int = 64):
     """Forward pass returning (logits f32, cls_embeds f16, labels).
 
     `indices=None` means the whole wrapper; otherwise a subset in the given
@@ -123,22 +121,26 @@ def run_seed(seed: int, batch_size: int) -> None:
     ge_test = DatasetWrapper("goemotions", split="test", target_taxonomy="ekman")
 
     train_labels_all = np.array([s.label_idx for s in ge_train])
-    train_idx = stratified_subsample(
-        train_labels_all, TRAIN_SUBSAMPLE_N, TRAIN_SUBSAMPLE_SEED
+    train_idx = stratified_subsample(train_labels_all, TRAIN_SUBSAMPLE_N, TRAIN_SUBSAMPLE_SEED)
+    (out_dir / "train10k_indices.json").write_text(
+        json.dumps(
+            {
+                "n": int(len(train_idx)),
+                "subsample_seed": TRAIN_SUBSAMPLE_SEED,
+                "indices": [int(i) for i in train_idx.tolist()],
+            }
+        )
     )
-    (out_dir / "train10k_indices.json").write_text(json.dumps({
-        "n": int(len(train_idx)),
-        "subsample_seed": TRAIN_SUBSAMPLE_SEED,
-        "indices": [int(i) for i in train_idx.tolist()],
-    }))
 
     for name, wrapper, idx in (
         ("val", ge_val, None),
         ("test", ge_test, None),
         ("train10k", ge_train, train_idx),
     ):
-        log.info(f"[seed={seed}] forwarding {name} "
-                 f"(n={len(idx) if idx is not None else len(wrapper)})...")
+        log.info(
+            f"[seed={seed}] forwarding {name} "
+            f"(n={len(idx) if idx is not None else len(wrapper)})..."
+        )
         logits, embeds, labels = forward_with_embeddings(
             wrapper, idx, model, tokenizer, batch_size=batch_size
         )
@@ -185,8 +187,10 @@ def run_seed(seed: int, batch_size: int) -> None:
     assert (labels_old == labels_test).all(), f"seed {seed}: gold labels differ"
     pred_agree = float((preds_old == preds_new).mean())
     margin_close = float(np.isclose(conf_old, margin_new, atol=1e-3).mean())
-    log.info(f"[seed={seed}] sanity ({conf_method}): pred agreement={pred_agree:.6f}, "
-             f"confidence match (atol=1e-3)={margin_close:.6f}")
+    log.info(
+        f"[seed={seed}] sanity ({conf_method}): pred agreement={pred_agree:.6f}, "
+        f"confidence match (atol=1e-3)={margin_close:.6f}"
+    )
     if pred_agree < 0.999 or margin_close < 0.99:
         raise RuntimeError(
             f"seed {seed}: alignment check FAILED "

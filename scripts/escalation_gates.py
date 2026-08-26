@@ -77,7 +77,9 @@ def conf_features(probs: np.ndarray) -> np.ndarray:
     return np.column_stack([maxp, margin, ent_conf, onehot])
 
 
-def build_rankings(sd: SeedData, all_seed_preds: np.ndarray, gate_meta: Dict) -> Dict[str, np.ndarray]:
+def build_rankings(
+    sd: SeedData, all_seed_preds: np.ndarray, gate_meta: Dict
+) -> Dict[str, np.ndarray]:
     """Return gate -> array of example indices, highest forwarding priority first."""
     n = sd.n
     rankings: Dict[str, np.ndarray] = {}
@@ -86,17 +88,18 @@ def build_rankings(sd: SeedData, all_seed_preds: np.ndarray, gate_meta: Dict) ->
 
     # 3-seed ensemble disagreement level: 0 = unanimous, 1 = 2-1, 2 = all differ
     votes = all_seed_preds  # (3, N)
-    agree_max = np.array([
-        np.bincount(votes[:, i], minlength=len(EKMAN_LABELS)).max()
-        for i in range(n)
-    ])
+    agree_max = np.array(
+        [np.bincount(votes[:, i], minlength=len(EKMAN_LABELS)).max() for i in range(n)]
+    )
     level = votes.shape[0] - agree_max
     rankings["ensemble_disagree"] = np.lexsort((sd.margin, -level))
     gate_meta.setdefault("ensemble_disagree_natural_rate", round(float((level > 0).mean()), 4))
 
     xlevel = (sd.enc_pred != sd.deberta_pred).astype(int)
     rankings["xarch_disagree"] = np.lexsort((sd.margin, -xlevel))
-    gate_meta.setdefault(f"xarch_disagree_natural_rate_seed{sd.seed}", round(float(xlevel.mean()), 4))
+    gate_meta.setdefault(
+        f"xarch_disagree_natural_rate_seed{sd.seed}", round(float(xlevel.mean()), 4)
+    )
 
     # learned router
     Xv = conf_features(sd.probs_val)
@@ -172,13 +175,12 @@ def main() -> None:
 
     gate_meta: Dict = {"knn_k": KNN_K, "n_boot": N_BOOT}
     gate_meta["encoder_full_macro_f1_per_seed"] = {
-        str(s): round(float(f1_score(
-            seed_data[s].test_labels, seed_data[s].enc_pred, average="macro")), 4)
+        str(s): round(
+            float(f1_score(seed_data[s].test_labels, seed_data[s].enc_pred, average="macro")), 4
+        )
         for s in SEEDS
     }
-    rankings = {
-        s: build_rankings(seed_data[s], all_seed_preds, gate_meta) for s in SEEDS
-    }
+    rankings = {s: build_rankings(seed_data[s], all_seed_preds, gate_meta) for s in SEEDS}
     gates = list(rankings[42].keys())
 
     rows: List[Dict] = []
@@ -199,9 +201,7 @@ def main() -> None:
                 jac_paper = None
                 if budget == "paper":
                     paper_set = set(np.where(sd.paper_rejected)[0].tolist())
-                    jac_paper = round(
-                        len(fwd_set & paper_set) / len(fwd_set | paper_set), 4
-                    )
+                    jac_paper = round(len(fwd_set & paper_set) / len(fwd_set | paper_set), 4)
 
                 enc_c = sd.enc_correct[fwd_idx].astype(np.float32)
                 boot_idx = RNG.integers(0, n_fwd, size=(N_BOOT, n_fwd), dtype=np.int32)
@@ -221,25 +221,27 @@ def main() -> None:
                     hybrid = sd.enc_pred.copy()
                     hybrid[fwd_idx] = vp[fwd_idx]
                     hybrid_f1 = f1_score(sd.test_labels, hybrid, average="macro")
-                    rows.append({
-                        "gate": gate,
-                        "budget": b_label,
-                        "budget_frac": round(b_frac, 4),
-                        "seed": seed,
-                        "n_fwd": n_fwd,
-                        "jaccard_vs_margin": round(jac_margin, 4),
-                        "jaccard_vs_paper_mask": jac_paper,
-                        "verifier": vt,
-                        "enc_acc": round(float(enc_c.mean()), 4),
-                        "ver_acc": round(float(ver_c.mean()), 4),
-                        "delta": round(delta, 4),
-                        "ci95_lo": round(float(lo), 4),
-                        "ci95_hi": round(float(hi), 4),
-                        "mcnemar_b": b_disc,
-                        "mcnemar_c": c_disc,
-                        "p_exact": float(exact_mcnemar(b_disc, c_disc)),
-                        "hybrid_full_macro_f1": round(float(hybrid_f1), 4),
-                    })
+                    rows.append(
+                        {
+                            "gate": gate,
+                            "budget": b_label,
+                            "budget_frac": round(b_frac, 4),
+                            "seed": seed,
+                            "n_fwd": n_fwd,
+                            "jaccard_vs_margin": round(jac_margin, 4),
+                            "jaccard_vs_paper_mask": jac_paper,
+                            "verifier": vt,
+                            "enc_acc": round(float(enc_c.mean()), 4),
+                            "ver_acc": round(float(ver_c.mean()), 4),
+                            "delta": round(delta, 4),
+                            "ci95_lo": round(float(lo), 4),
+                            "ci95_hi": round(float(hi), 4),
+                            "mcnemar_b": b_disc,
+                            "mcnemar_c": c_disc,
+                            "p_exact": float(exact_mcnemar(b_disc, c_disc)),
+                            "hybrid_full_macro_f1": round(float(hybrid_f1), 4),
+                        }
+                    )
         print(f"seed {seed} done")
 
     # aggregate across seeds
@@ -249,25 +251,31 @@ def main() -> None:
         for budget in BUDGETS:
             b_label = "paper" if budget == "paper" else f"{budget:.2f}"
             for vt in all_ver_names:
-                cell = [r for r in rows
-                        if r["gate"] == gate and r["budget"] == b_label
-                        and r["verifier"] == vt]
+                cell = [
+                    r
+                    for r in rows
+                    if r["gate"] == gate and r["budget"] == b_label and r["verifier"] == vt
+                ]
                 deltas = [r["delta"] for r in cell]
                 pvals = [max(r["p_exact"], 1e-300) for r in cell]
-                agg.append({
-                    "gate": gate,
-                    "budget": b_label,
-                    "verifier": vt,
-                    "mean_enc_acc": round(float(np.mean([r["enc_acc"] for r in cell])), 4),
-                    "mean_ver_acc": round(float(np.mean([r["ver_acc"] for r in cell])), 4),
-                    "mean_delta": round(float(np.mean(deltas)), 4),
-                    "std_delta": round(float(np.std(deltas, ddof=1)), 4),
-                    "mean_jaccard_vs_margin": round(
-                        float(np.mean([r["jaccard_vs_margin"] for r in cell])), 4),
-                    "stouffer_p": float(stouffer_combine(pvals)),
-                    "mean_hybrid_full_f1": round(
-                        float(np.mean([r["hybrid_full_macro_f1"] for r in cell])), 4),
-                })
+                agg.append(
+                    {
+                        "gate": gate,
+                        "budget": b_label,
+                        "verifier": vt,
+                        "mean_enc_acc": round(float(np.mean([r["enc_acc"] for r in cell])), 4),
+                        "mean_ver_acc": round(float(np.mean([r["ver_acc"] for r in cell])), 4),
+                        "mean_delta": round(float(np.mean(deltas)), 4),
+                        "std_delta": round(float(np.std(deltas, ddof=1)), 4),
+                        "mean_jaccard_vs_margin": round(
+                            float(np.mean([r["jaccard_vs_margin"] for r in cell])), 4
+                        ),
+                        "stouffer_p": float(stouffer_combine(pvals)),
+                        "mean_hybrid_full_f1": round(
+                            float(np.mean([r["hybrid_full_macro_f1"] for r in cell])), 4
+                        ),
+                    }
+                )
 
     # headline summary at the paper budget
     summary: List[Dict] = []
@@ -276,26 +284,39 @@ def main() -> None:
         best = max(cell, key=lambda a: a["mean_delta"])
         lora = next(a for a in cell if a["verifier"] == "llm_lora")
         zs = next(a for a in cell if a["verifier"] == "llm_zs")
-        summary.append({
-            "gate": gate,
-            "mean_jaccard_vs_margin": cell[0]["mean_jaccard_vs_margin"],
-            "mean_enc_acc_on_slice": cell[0]["mean_enc_acc"],
-            "lora_delta": lora["mean_delta"], "lora_p": round(lora["stouffer_p"], 4),
-            "lora_hybrid_full_f1": lora["mean_hybrid_full_f1"],
-            "zs_delta": zs["mean_delta"], "zs_p": round(zs["stouffer_p"], 4),
-            "best_verifier": best["verifier"],
-            "best_delta": best["mean_delta"],
-            "best_p": round(best["stouffer_p"], 4),
-        })
+        summary.append(
+            {
+                "gate": gate,
+                "mean_jaccard_vs_margin": cell[0]["mean_jaccard_vs_margin"],
+                "mean_enc_acc_on_slice": cell[0]["mean_enc_acc"],
+                "lora_delta": lora["mean_delta"],
+                "lora_p": round(lora["stouffer_p"], 4),
+                "lora_hybrid_full_f1": lora["mean_hybrid_full_f1"],
+                "zs_delta": zs["mean_delta"],
+                "zs_p": round(zs["stouffer_p"], 4),
+                "best_verifier": best["verifier"],
+                "best_delta": best["mean_delta"],
+                "best_p": round(best["stouffer_p"], 4),
+            }
+        )
 
-    OUT_JSON.write_text(json.dumps({
-        "per_cell_rows": rows,
-        "aggregated": agg,
-        "summary_at_paper_budget": summary,
-        "gate_meta": gate_meta,
-        "config": {"seeds": list(SEEDS), "budgets": [str(b) for b in BUDGETS],
-                   "n_boot": N_BOOT, "knn_k": KNN_K},
-    }, indent=2))
+    OUT_JSON.write_text(
+        json.dumps(
+            {
+                "per_cell_rows": rows,
+                "aggregated": agg,
+                "summary_at_paper_budget": summary,
+                "gate_meta": gate_meta,
+                "config": {
+                    "seeds": list(SEEDS),
+                    "budgets": [str(b) for b in BUDGETS],
+                    "n_boot": N_BOOT,
+                    "knn_k": KNN_K,
+                },
+            },
+            indent=2,
+        )
+    )
     with OUT_CSV.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
@@ -304,10 +325,12 @@ def main() -> None:
 
     print("\n=== Summary at paper budget (mean over 3 seeds) ===")
     for s in summary:
-        print(f"  {s['gate']:18s} J={s['mean_jaccard_vs_margin']:.2f} "
-              f"enc={s['mean_enc_acc_on_slice']:.3f} "
-              f"lora d={s['lora_delta']:+.4f} (p={s['lora_p']}) "
-              f"best={s['best_verifier']} d={s['best_delta']:+.4f} (p={s['best_p']})")
+        print(
+            f"  {s['gate']:18s} J={s['mean_jaccard_vs_margin']:.2f} "
+            f"enc={s['mean_enc_acc_on_slice']:.3f} "
+            f"lora d={s['lora_delta']:+.4f} (p={s['lora_p']}) "
+            f"best={s['best_verifier']} d={s['best_delta']:+.4f} (p={s['best_p']})"
+        )
 
 
 if __name__ == "__main__":

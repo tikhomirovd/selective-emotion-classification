@@ -104,13 +104,14 @@ VERIFIER_CACHE_SPEC: Dict[str, Dict[str, Dict]] = {
 @dataclass
 class CachedVerifier:
     """A loaded verifier's per-sample predictions, ready to plug into search."""
+
     verifier_type: str
     dataset: str
-    pred_idx: np.ndarray            # (N,) integer prediction per test sample
-    gold_idx: np.ndarray            # (N,) integer gold per test sample
+    pred_idx: np.ndarray  # (N,) integer prediction per test sample
+    gold_idx: np.ndarray  # (N,) integer gold per test sample
     label_names: List[str]
-    calls_per_sample: float         # average LLM calls per verifier invocation
-    macro_f1_standalone: float      # F1 if this verifier was the only classifier
+    calls_per_sample: float  # average LLM calls per verifier invocation
+    macro_f1_standalone: float  # F1 if this verifier was the only classifier
 
     @property
     def n(self) -> int:

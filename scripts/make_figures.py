@@ -43,7 +43,6 @@ Usage:
     uv run python scripts/make_figures.py --only size_ladder --only agreement_bins
 """
 
-
 from __future__ import annotations
 
 import argparse
@@ -65,15 +64,15 @@ FIG_DIR = REPO / "paper" / "figures"
 
 # Verifier-slot rendering palette
 VERIFIER_STYLE: Dict[str, Dict] = {
-    "none":                    {"color": "#1f77b4", "marker": "o", "label": "no verifier (encoder-only)"},
-    "second_encoder":          {"color": "#2ca02c", "marker": "s", "label": "second encoder"},
-    "ensemble":                {"color": "#17becf", "marker": "D", "label": "ensemble of encoders"},
-    "llm_zs":                  {"color": "#d62728", "marker": "^", "label": "Qwen3.5-4B zero-shot"},
-    "llm_lora":                {"color": "#9467bd", "marker": "v", "label": "Qwen3.5-4B LoRA"},
-    "llm_vote_k3":             {"color": "#e377c2", "marker": "P", "label": "vote $k{=}3$"},
+    "none": {"color": "#1f77b4", "marker": "o", "label": "no verifier (encoder-only)"},
+    "second_encoder": {"color": "#2ca02c", "marker": "s", "label": "second encoder"},
+    "ensemble": {"color": "#17becf", "marker": "D", "label": "ensemble of encoders"},
+    "llm_zs": {"color": "#d62728", "marker": "^", "label": "Qwen3.5-4B zero-shot"},
+    "llm_lora": {"color": "#9467bd", "marker": "v", "label": "Qwen3.5-4B LoRA"},
+    "llm_vote_k3": {"color": "#e377c2", "marker": "P", "label": "vote $k{=}3$"},
     "llm_self_consistency_k5": {"color": "#ff7f0e", "marker": "X", "label": "self-cons. $k{=}5$"},
-    "llm_mas_esc":             {"color": "#8c564b", "marker": "*", "label": "MultiAgentESC"},
-    "llm_heterogeneous_k3":    {"color": "#7f7f7f", "marker": "h", "label": "hetero vote $k{=}3$"},
+    "llm_mas_esc": {"color": "#8c564b", "marker": "*", "label": "MultiAgentESC"},
+    "llm_heterogeneous_k3": {"color": "#7f7f7f", "marker": "h", "label": "hetero vote $k{=}3$"},
 }
 
 # Best 4B verifier on the forwarded slice (Table 2): the reference the size
@@ -101,35 +100,48 @@ def render_pareto_verifiers(agg_path: Path, out: Path) -> None:
         label = style["label"] if style["label"] not in seen_labels else None
         seen_labels.add(style["label"])
         ax.scatter(
-            row["avg_cost"], row["macro_f1_all"],
-            color=style["color"], marker=style["marker"],
-            s=55, alpha=0.85, edgecolors="black", linewidths=0.4,
+            row["avg_cost"],
+            row["macro_f1_all"],
+            color=style["color"],
+            marker=style["marker"],
+            s=55,
+            alpha=0.85,
+            edgecolors="black",
+            linewidths=0.4,
             label=label,
         )
 
     ax.set_xlabel("Average cost per sample (encoder-forward units)")
     ax.set_ylabel("Macro-F1 (GoEmotions test)")
-    ax.set_title("Pareto front: LLM verifiers do not survive selection",
-                 fontsize=10)
+    ax.set_title("Pareto front: LLM verifiers do not survive selection", fontsize=10)
     ax.grid(True, alpha=0.3)
     # Place legend in the upper-right empty quadrant; rejected-verifiers
     # annotation goes below the main cluster to avoid collisions.
-    ax.legend(fontsize=7, loc="upper right", frameon=True, ncol=1,
-              title="Pareto-selected slot", title_fontsize=7)
+    ax.legend(
+        fontsize=7,
+        loc="upper right",
+        frameon=True,
+        ncol=1,
+        title="Pareto-selected slot",
+        title_fontsize=7,
+    )
 
     rejected_styles = [
-        v for v in VERIFIER_STYLE
-        if v not in present_verifiers and v != "encoder_only"
+        v for v in VERIFIER_STYLE if v not in present_verifiers and v != "encoder_only"
     ]
     rejected_labels = [VERIFIER_STYLE[v]["label"] for v in rejected_styles]
     if rejected_labels:
         # Build a wrapped two-line annotation under the title.
         lbl = ", ".join(rejected_labels)
         ax.text(
-            0.5, -0.30,
+            0.5,
+            -0.30,
             "Pareto-rejected across all seeds: " + lbl,
             transform=ax.transAxes,
-            ha="center", va="top", fontsize=7, color="#444444",
+            ha="center",
+            va="top",
+            fontsize=7,
+            color="#444444",
             wrap=True,
         )
 
@@ -152,9 +164,7 @@ def render_rejected_slice(agg_path: Path, out: Path) -> None:
 
     # Separate the encoder-on-rejected reference (drawn as axvline) from the
     # actual verifier candidates.
-    encoder_ref = next(
-        (r for r in rej if r["verifier_type"] == "__encoder_on_rejected__"), None
-    )
+    encoder_ref = next((r for r in rej if r["verifier_type"] == "__encoder_on_rejected__"), None)
     verifiers = [r for r in rej if r["verifier_type"] != "__encoder_on_rejected__"]
 
     names = [r["verifier_type"] for r in verifiers]
@@ -169,28 +179,28 @@ def render_rejected_slice(agg_path: Path, out: Path) -> None:
 
     fig, ax = plt.subplots(figsize=(6.0, 3.8))
     y = np.arange(len(names))
-    ax.barh(y - 0.18, f1_full, height=0.36, color="#a0a0a0",
-            label="standalone macro-F1 (full test)")
+    ax.barh(
+        y - 0.18, f1_full, height=0.36, color="#a0a0a0", label="standalone macro-F1 (full test)"
+    )
     # Highlight the second_encoder bar with its green palette colour so the
     # reviewer can see at a glance that the only verifier reaching encoder
     # parity on the rejected slice is itself another encoder.
     rej_colors = [
-        VERIFIER_STYLE.get(n, {"color": "#d62728"})["color"]
-        if n == "second_encoder" else "#d62728"
+        VERIFIER_STYLE.get(n, {"color": "#d62728"})["color"] if n == "second_encoder" else "#d62728"
         for n in names
     ]
-    ax.barh(y + 0.18, acc_rej, height=0.36, color=rej_colors,
-            label="accuracy on rejected slice")
+    ax.barh(y + 0.18, acc_rej, height=0.36, color=rej_colors, label="accuracy on rejected slice")
     ax.set_yticks(y)
-    ax.set_yticklabels(
-        [VERIFIER_STYLE.get(n, {"label": n})["label"] for n in names], fontsize=8
-    )
+    ax.set_yticklabels([VERIFIER_STYLE.get(n, {"label": n})["label"] for n in names], fontsize=8)
     ax.set_xlabel("Score (mean across seeds)")
     ax.set_xlim(0.0, 0.7)
 
     enc_acc = encoder_ref["mean_verifier_acc_on_rejected"] if encoder_ref else 0.583
     ax.axvline(
-        enc_acc, color="k", linestyle=":", linewidth=1.2,
+        enc_acc,
+        color="k",
+        linestyle=":",
+        linewidth=1.2,
         label=f"encoder accuracy on rejected slice ({enc_acc:.3f})",
     )
     ax.legend(fontsize=7, loc="lower right", frameon=True)
@@ -265,20 +275,29 @@ def render_agreement_bins(csv_path: Path, out: Path) -> None:
         vals = [float(r[key]) for r in rows if r["bucket_plurality"] == bucket]
         return float(np.mean(vals)), float(np.std(vals, ddof=1) if len(vals) > 1 else 0.0)
 
-    shares = [np.mean([float(r["share_of_rejected"]) for r in rows
-                       if r["bucket_plurality"] == b]) for b in bins]
+    shares = [
+        np.mean([float(r["share_of_rejected"]) for r in rows if r["bucket_plurality"] == b])
+        for b in bins
+    ]
 
     fig, ax = plt.subplots(figsize=(5.4, 3.0))
     x = np.arange(len(bins))
     width = 0.26
     for i, (key, label, color) in enumerate(series):
         means, errs = zip(*[cell(b, key) for b in bins])
-        ax.bar(x + (i - 1) * width, means, width, yerr=errs, capsize=2,
-               color=color, label=label, error_kw={"elinewidth": 0.8})
+        ax.bar(
+            x + (i - 1) * width,
+            means,
+            width,
+            yerr=errs,
+            capsize=2,
+            color=color,
+            label=label,
+            error_kw={"elinewidth": 0.8},
+        )
 
     ax.set_xticks(x)
-    ax.set_xticklabels([f"{lbl}\n({share:.0%} of slice)"
-                        for lbl, share in zip(bin_labels, shares)])
+    ax.set_xticklabels([f"{lbl}\n({share:.0%} of slice)" for lbl, share in zip(bin_labels, shares)])
     ax.set_xlabel("Annotator plurality agreement on the forwarded example")
     ax.set_ylabel("Accuracy")
     ax.set_ylim(0.0, 0.95)
@@ -315,8 +334,13 @@ def render_size_ladder(ladder_path: Path, out: Path) -> None:
 
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
     ax.axhline(0.0, color="k", linewidth=1.0)
-    ax.axhline(LORA_4B_DELTA, color="#9467bd", linestyle="--", linewidth=1.2,
-               label=f"Qwen3.5-4B LoRA (${LORA_4B_DELTA:+.3f}$, tie)")
+    ax.axhline(
+        LORA_4B_DELTA,
+        color="#9467bd",
+        linestyle="--",
+        linewidth=1.2,
+        label=f"Qwen3.5-4B LoRA (${LORA_4B_DELTA:+.3f}$, tie)",
+    )
 
     xs = [r["params_total_b"] for r in sized]
     ys = [r["mean_delta"] for r in sized]
@@ -329,11 +353,20 @@ def render_size_ladder(ladder_path: Path, out: Path) -> None:
         hi = r["mean_ci95_hi"] - r["mean_delta"]
         label = st["label"] if st["label"] not in seen else None
         seen.add(st["label"])
-        ax.errorbar(r["params_total_b"], r["mean_delta"],
-                    yerr=[[lo], [hi]], fmt=st["marker"], color=st["color"],
-                    markersize=7, capsize=3, elinewidth=0.9,
-                    markeredgecolor="black", markeredgewidth=0.4,
-                    label=label, zorder=3)
+        ax.errorbar(
+            r["params_total_b"],
+            r["mean_delta"],
+            yerr=[[lo], [hi]],
+            fmt=st["marker"],
+            color=st["color"],
+            markersize=7,
+            capsize=3,
+            elinewidth=0.9,
+            markeredgecolor="black",
+            markeredgewidth=0.4,
+            label=label,
+            zorder=3,
+        )
 
     # Closed-weight flagship: size undisclosed, so it is placed to the right of
     # the largest open rung and drawn detached from the scaling curve.
@@ -342,28 +375,44 @@ def render_size_ladder(ladder_path: Path, out: Path) -> None:
         for r in closed:
             lo = r["mean_delta"] - r["mean_ci95_lo"]
             hi = r["mean_ci95_hi"] - r["mean_delta"]
-            ax.errorbar(x_closed, r["mean_delta"], yerr=[[lo], [hi]],
-                        fmt="*", color="#d62728", markersize=13, capsize=3,
-                        elinewidth=0.9, markeredgecolor="black",
-                        markeredgewidth=0.4, zorder=3,
-                        label="closed, size undisclosed")
-            ax.annotate(r["label"], (x_closed, r["mean_delta"]),
-                        textcoords="offset points", xytext=(0, -14),
-                        ha="center", fontsize=7)
+            ax.errorbar(
+                x_closed,
+                r["mean_delta"],
+                yerr=[[lo], [hi]],
+                fmt="*",
+                color="#d62728",
+                markersize=13,
+                capsize=3,
+                elinewidth=0.9,
+                markeredgecolor="black",
+                markeredgewidth=0.4,
+                zorder=3,
+                label="closed, size undisclosed",
+            )
+            ax.annotate(
+                r["label"],
+                (x_closed, r["mean_delta"]),
+                textcoords="offset points",
+                xytext=(0, -14),
+                ha="center",
+                fontsize=7,
+            )
 
     for r in sized:
-        ax.annotate(r["label"].replace("Qwen3.5-", ""),
-                    (r["params_total_b"], r["mean_delta"]),
-                    textcoords="offset points", xytext=(0, 9),
-                    ha="center", fontsize=7)
+        ax.annotate(
+            r["label"].replace("Qwen3.5-", ""),
+            (r["params_total_b"], r["mean_delta"]),
+            textcoords="offset points",
+            xytext=(0, 9),
+            ha="center",
+            fontsize=7,
+        )
 
     ax.set_xscale("log")
     # Tick at the actual model sizes; the default log decades read as "4x10^0".
     ticks = list(xs) + ([x_closed] if closed else [])
     ax.set_xticks(ticks)
-    ax.set_xticklabels(
-        [f"{int(v)}B" for v in xs] + (["Max"] if closed else []), fontsize=8
-    )
+    ax.set_xticklabels([f"{int(v)}B" for v in xs] + (["Max"] if closed else []), fontsize=8)
     ax.minorticks_off()
     ax.set_xlabel("Verifier size (total parameters; log scale)")
     ax.set_ylabel(r"$\Delta$ accuracy on the forwarded slice")
@@ -401,15 +450,22 @@ def render_ladder_crosstask(results_dir: Path, out: Path) -> None:
         if not path.exists():
             print(f"skip cross-task {key}: {path} not found")
             continue
-        rows = [
-            r for r in json.loads(path.read_text())["per_rung"] if r.get("params_total_b")
-        ]
+        rows = [r for r in json.loads(path.read_text())["per_rung"] if r.get("params_total_b")]
         if len(rows) < 2:
             continue
         xs = [r["params_total_b"] for r in rows]
         ys = [r["macro_f1"] for r in rows]
-        ax.plot(xs, ys, marker=marker, color=color, label=label, markersize=6,
-                linewidth=1.4, markeredgecolor="black", markeredgewidth=0.4)
+        ax.plot(
+            xs,
+            ys,
+            marker=marker,
+            color=color,
+            label=label,
+            markersize=6,
+            linewidth=1.4,
+            markeredgecolor="black",
+            markeredgewidth=0.4,
+        )
         plotted += 1
     if not plotted:
         print("skip: no cross-task ladder results")
@@ -458,10 +514,14 @@ def render_aurc_curve(out: Path) -> None:
 
     # Dense threshold sweep
     sorted_confs = np.sort(confs)
-    thresholds = np.unique(np.concatenate([
-        np.linspace(sorted_confs.min(), sorted_confs.max(), 200),
-        [theta_op],
-    ]))
+    thresholds = np.unique(
+        np.concatenate(
+            [
+                np.linspace(sorted_confs.min(), sorted_confs.max(), 200),
+                [theta_op],
+            ]
+        )
+    )
     acc_rates, err_rates = [], []
     for theta in thresholds:
         mask = confs >= theta
@@ -490,15 +550,33 @@ def render_aurc_curve(out: Path) -> None:
         risk5_acc = risk5_err = None
 
     fig, ax = plt.subplots(figsize=(4.8, 3.2))
-    ax.plot(acc_rates, err_rates, color="#1f77b4", linewidth=1.6,
-            label=f"RoBERTa-base, {method} confidence")
-    ax.axhline(0.05, color="gray", linestyle="--", linewidth=0.8,
-               label="5% accepted-risk budget")
-    ax.scatter([op_acc], [op_err], marker="*", color="#d62728", s=140,
-               zorder=5, label=fr"Deployed gate ($\theta{{=}}{theta_op:.2f}$)")
+    ax.plot(
+        acc_rates,
+        err_rates,
+        color="#1f77b4",
+        linewidth=1.6,
+        label=f"RoBERTa-base, {method} confidence",
+    )
+    ax.axhline(0.05, color="gray", linestyle="--", linewidth=0.8, label="5% accepted-risk budget")
+    ax.scatter(
+        [op_acc],
+        [op_err],
+        marker="*",
+        color="#d62728",
+        s=140,
+        zorder=5,
+        label=rf"Deployed gate ($\theta{{=}}{theta_op:.2f}$)",
+    )
     if risk5_acc is not None:
-        ax.scatter([risk5_acc], [risk5_err], marker="o", color="#2ca02c", s=70,
-                   zorder=5, label=fr"Test-side 5%-risk point ($\mathrm{{Cov}}_{{5\%}}{{=}}{risk5_acc:.2f}$)")
+        ax.scatter(
+            [risk5_acc],
+            [risk5_err],
+            marker="o",
+            color="#2ca02c",
+            s=70,
+            zorder=5,
+            label=rf"Test-side 5%-risk point ($\mathrm{{Cov}}_{{5\%}}{{=}}{risk5_acc:.2f}$)",
+        )
 
     # Overlay the DeBERTa robustness curve. Resolved through run_artifact so a
     # clean clone draws the same figure as a machine with a local experiments/ tree.
@@ -522,8 +600,14 @@ def render_aurc_curve(out: Path) -> None:
         d_acc = np.asarray(d_acc)
         d_err = np.asarray(d_err)
         o = np.argsort(d_acc)
-        ax.plot(d_acc[o], d_err[o], color="#9467bd", linewidth=1.6, linestyle="-",
-                label=f"DeBERTa-v3-base (seed {d_seed})")
+        ax.plot(
+            d_acc[o],
+            d_err[o],
+            color="#9467bd",
+            linewidth=1.6,
+            linestyle="-",
+            label=f"DeBERTa-v3-base (seed {d_seed})",
+        )
         break  # one DeBERTa overlay is enough
 
     ax.set_xlabel("Acceptance rate")
@@ -536,42 +620,54 @@ def render_aurc_curve(out: Path) -> None:
     fig.tight_layout()
     fig.savefig(out, format="pdf", bbox_inches="tight")
     plt.close(fig)
-    print(f"wrote {out} ({len(thresholds)} thresholds; deployed op acc={op_acc:.3f} err={op_err:.3f}; "
-          f"test-side 5%-risk acc={risk5_acc})")
+    print(
+        f"wrote {out} ({len(thresholds)} thresholds; deployed op acc={op_acc:.3f} err={op_err:.3f}; "
+        f"test-side 5%-risk acc={risk5_acc})"
+    )
 
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 FIGURES = {
-    "pareto_verifiers": lambda a: render_pareto_verifiers(a.agg, a.out_dir / "pareto_verifiers.pdf"),
+    "pareto_verifiers": lambda a: render_pareto_verifiers(
+        a.agg, a.out_dir / "pareto_verifiers.pdf"
+    ),
     "risk_coverage_curve": lambda a: render_aurc_curve(a.out_dir / "risk_coverage_curve.pdf"),
-    "agreement_bins": lambda a: render_agreement_bins(a.slice_csv, a.out_dir / "agreement_bins.pdf"),
+    "agreement_bins": lambda a: render_agreement_bins(
+        a.slice_csv, a.out_dir / "agreement_bins.pdf"
+    ),
     "size_ladder": lambda a: render_size_ladder(a.size_ladder_json, a.out_dir / "size_ladder.pdf"),
-    "ladder_crosstask": lambda a: render_ladder_crosstask(RESULTS_DIR, a.out_dir / "ladder_crosstask.pdf"),
+    "ladder_crosstask": lambda a: render_ladder_crosstask(
+        RESULTS_DIR, a.out_dir / "ladder_crosstask.pdf"
+    ),
     "rejected_slice": lambda a: render_rejected_slice(a.agg, a.out_dir / "rejected_slice.pdf"),
     "cost_ratio": lambda a: render_cost_ratio(a.cost_ratio_json, a.out_dir / "cost_ratio.pdf"),
 }
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--agg", type=Path,
-                   default=RESULTS_DIR / "llm_verifier_search_aggregate.json")
-    p.add_argument("--cost-ratio-json", type=Path,
-                   default=RESULTS_DIR / "llm_verifier_cost_ratio_sweep.json")
-    p.add_argument("--slice-csv", type=Path,
-                   default=RESULTS_DIR / "slice_characterization.csv")
-    p.add_argument("--size-ladder-json", type=Path,
-                   default=RESULTS_DIR / "size_ladder.json")
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("--agg", type=Path, default=RESULTS_DIR / "llm_verifier_search_aggregate.json")
+    p.add_argument(
+        "--cost-ratio-json", type=Path, default=RESULTS_DIR / "llm_verifier_cost_ratio_sweep.json"
+    )
+    p.add_argument("--slice-csv", type=Path, default=RESULTS_DIR / "slice_characterization.csv")
+    p.add_argument("--size-ladder-json", type=Path, default=RESULTS_DIR / "size_ladder.json")
     p.add_argument("--out-dir", type=Path, default=FIG_DIR)
-    p.add_argument("--only", action="append", choices=sorted(FIGURES), default=None,
-                   help="render just these figures; repeatable (default: all)")
+    p.add_argument(
+        "--only",
+        action="append",
+        choices=sorted(FIGURES),
+        default=None,
+        help="render just these figures; repeatable (default: all)",
+    )
     args = p.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    for name in (args.only or list(FIGURES)):
+    for name in args.only or list(FIGURES):
         FIGURES[name](args)
 
 

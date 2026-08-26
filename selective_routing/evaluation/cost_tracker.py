@@ -16,7 +16,7 @@ import numpy as np
 @dataclass
 class CallRecord:
     sample_idx: int
-    path: List[str]          # e.g. ["A", "B"] or ["A", "B", "C"]
+    path: List[str]  # e.g. ["A", "B"] or ["A", "B", "C"]
     total_cost: float
     used_verifier: bool
 
@@ -29,8 +29,8 @@ class CostSummary:
     p95_cost: float
     verifier_call_rate: float
     total_cost: float
-    fast_path_rate: float       # fraction handled by fast path only (A+B)
-    cost_breakdown: Dict[str, float]   # cost attributed to each path type
+    fast_path_rate: float  # fraction handled by fast path only (A+B)
+    cost_breakdown: Dict[str, float]  # cost attributed to each path type
 
     def report(self) -> str:
         lines = [
@@ -66,12 +66,14 @@ class CostTracker:
 
     def record(self, sample_idx: int, result) -> None:
         """Record a GraphResult."""
-        self._records.append(CallRecord(
-            sample_idx=sample_idx,
-            path=list(result.path),
-            total_cost=result.total_cost,
-            used_verifier=result.used_verifier,
-        ))
+        self._records.append(
+            CallRecord(
+                sample_idx=sample_idx,
+                path=list(result.path),
+                total_cost=result.total_cost,
+                used_verifier=result.used_verifier,
+            )
+        )
 
     def record_batch(self, results: List) -> None:
         for i, r in enumerate(results):

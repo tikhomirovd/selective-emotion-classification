@@ -35,11 +35,7 @@ BATCH = 64
 
 def eval_one(ckpt: Path) -> float:
     tok = AutoTokenizer.from_pretrained("roberta-base")
-    model = (
-        AutoModelForSequenceClassification.from_pretrained(str(ckpt))
-        .to(DEVICE)
-        .eval()
-    )
+    model = AutoModelForSequenceClassification.from_pretrained(str(ckpt)).to(DEVICE).eval()
     wrapper = DatasetWrapper("empathetic_dialogues", split="test", target_taxonomy="ekman")
     ds = TokenizedDataset(wrapper, tok, MAX_LEN)
     loader = DataLoader(ds, batch_size=BATCH, shuffle=False)
@@ -79,8 +75,7 @@ def main() -> None:
         "split": "test",
         "target_taxonomy": "ekman",
         "note": (
-            "GE-trained RoBERTa-base applied zero-shot to ED test. "
-            "Full coverage (no abstention)."
+            "GE-trained RoBERTa-base applied zero-shot to ED test. Full coverage (no abstention)."
         ),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

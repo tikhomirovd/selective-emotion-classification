@@ -66,14 +66,9 @@ def agreement_block(preds: Dict[str, Dict]) -> Dict:
     gold = preds[slugs[0]]["gold"]
     n = len(gold)
 
-    vs_gold = {
-        s: round(sum(p == g for p, g in zip(preds[s]["preds"], gold)) / n, 4)
-        for s in slugs
-    }
+    vs_gold = {s: round(sum(p == g for p, g in zip(preds[s]["preds"], gold)) / n, 4) for s in slugs}
     pairwise = {
-        f"{a}|{b}": round(
-            sum(x == y for x, y in zip(preds[a]["preds"], preds[b]["preds"])) / n, 4
-        )
+        f"{a}|{b}": round(sum(x == y for x, y in zip(preds[a]["preds"], preds[b]["preds"])) / n, 4)
         for a, b in combinations(slugs, 2)
     }
 
@@ -173,9 +168,7 @@ def lenient_block(preds: Dict[str, Dict]) -> Optional[Dict]:
         "note": "Leniency helps every rung by the same margin, so the single-label "
         "convention does not explain the ladder's flatness.",
         "per_rung": rows,
-        "multi_label_share": round(
-            sum(1 for s in ek_sets if len(s) > 1) / len(ek_sets), 4
-        ),
+        "multi_label_share": round(sum(1 for s in ek_sets if len(s) > 1) / len(ek_sets), 4),
     }
 
 
@@ -222,9 +215,7 @@ def taxonomy_probe_block() -> Optional[Dict]:
         "design": "Same frozen 2000-example subsample of the GE test split scored "
         "under both prompts; the v6 arm is a subset of the full-split caches, so "
         "only the taxonomy arm cost anything.",
-        "taxonomy_groups": {
-            k: v for k, v in sorted(_groups().items()) if v
-        },
+        "taxonomy_groups": {k: v for k, v in sorted(_groups().items()) if v},
         "per_rung": rows,
     }
 
@@ -254,9 +245,7 @@ def main() -> None:
             "scored_labels": present,
         }
         if task == "goemotions":
-            block["confusion_top_rung"] = confusion_block(
-                preds, "qwen3.7-max", labels
-            )
+            block["confusion_top_rung"] = confusion_block(preds, "qwen3.7-max", labels)
             block["lenient_multilabel"] = lenient_block(preds)
         out[task] = block
         ag = block["agreement"]

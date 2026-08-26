@@ -30,14 +30,15 @@ if TYPE_CHECKING:
 @dataclass
 class EvalResult:
     """Aggregated evaluation result for one system on one dataset."""
+
     system_name: str
     dataset_name: str
 
     # Classification quality
     macro_f1: float
     accuracy: float
-    macro_f1_accepted: Optional[float] = None     # fast-path subset
-    macro_f1_verifier: Optional[float] = None     # verifier subset
+    macro_f1_accepted: Optional[float] = None  # fast-path subset
+    macro_f1_verifier: Optional[float] = None  # verifier subset
 
     # Selective prediction
     coverage_at_5pct_risk: Optional[float] = None
@@ -58,6 +59,7 @@ class EvalResult:
 
     def to_row(self) -> Dict[str, str]:
         """Format as a dict of strings for DataFrame / LaTeX table."""
+
         def fmt(v, decimals=4):
             return f"{v:.{decimals}f}" if v is not None else "—"
 
@@ -116,20 +118,17 @@ def compute_eval_result(
         ver_mask = used_verifier.astype(bool)
         if fast_mask.sum() > 0:
             macro_f1_accepted = float(
-                f1_score(labels[fast_mask], preds[fast_mask],
-                         average="macro", zero_division=0)
+                f1_score(labels[fast_mask], preds[fast_mask], average="macro", zero_division=0)
             )
         if ver_mask.sum() > 0:
             macro_f1_verifier = float(
-                f1_score(labels[ver_mask], preds[ver_mask],
-                         average="macro", zero_division=0)
+                f1_score(labels[ver_mask], preds[ver_mask], average="macro", zero_division=0)
             )
     elif confidences is not None and confidence_threshold is not None:
         fast_mask = confidences >= confidence_threshold
         if fast_mask.sum() > 0:
             macro_f1_accepted = float(
-                f1_score(labels[fast_mask], preds[fast_mask],
-                         average="macro", zero_division=0)
+                f1_score(labels[fast_mask], preds[fast_mask], average="macro", zero_division=0)
             )
 
     # Coverage-risk

@@ -54,9 +54,10 @@ class Individual:
 @dataclass
 class SearchResult:
     """Returned by EvolutionarySearch.run()."""
-    pareto_front: List[Individual]            # non-dominated configs
-    all_individuals: List[Individual]         # every evaluated individual
-    best_scalar: Individual                   # best by weighted scalar
+
+    pareto_front: List[Individual]  # non-dominated configs
+    all_individuals: List[Individual]  # every evaluated individual
+    best_scalar: Individual  # best by weighted scalar
     history: List[Dict[str, Any]] = field(default_factory=list)
 
 
@@ -115,8 +116,7 @@ class EvolutionarySearch:
         population = self._evaluate_population(population, all_individuals)
 
         for gen in range(self.n_generations):
-            logger.info(f"Generation {gen + 1}/{self.n_generations} | "
-                        f"pop_size={len(population)}")
+            logger.info(f"Generation {gen + 1}/{self.n_generations} | pop_size={len(population)}")
 
             # Selection
             parents = self._select(population)
@@ -132,8 +132,7 @@ class EvolutionarySearch:
             population = self._truncate(combined)
 
             # Log generation summary
-            best = max(population, key=lambda ind: ind.fitness.scalar
-                       if ind.fitness else -1e9)
+            best = max(population, key=lambda ind: ind.fitness.scalar if ind.fitness else -1e9)
             gen_log = {
                 "generation": gen + 1,
                 "best_scalar": best.fitness.scalar if best.fitness else None,
@@ -142,9 +141,11 @@ class EvolutionarySearch:
                 "best_config": best.config.to_dict(),
             }
             history.append(gen_log)
-            logger.info(f"  Best scalar={gen_log['best_scalar']:.4f} | "
-                        f"F1={gen_log['best_f1']:.4f} | "
-                        f"cost={gen_log['best_cost']:.2f}")
+            logger.info(
+                f"  Best scalar={gen_log['best_scalar']:.4f} | "
+                f"F1={gen_log['best_f1']:.4f} | "
+                f"cost={gen_log['best_cost']:.2f}"
+            )
 
             if self.log_dir:
                 self._save_log(history)
@@ -183,14 +184,18 @@ class EvolutionarySearch:
                 try:
                     ind.fitness = self.eval_fn(ind.config)
                 except Exception as e:
-                    logger.warning(f"Evaluation failed for config "
-                                   f"{ind.config.to_dict()}: {e}")
+                    logger.warning(f"Evaluation failed for config {ind.config.to_dict()}: {e}")
                     # Assign worst possible fitness
                     from selective_routing.search.fitness import FitnessResult
+
                     ind.fitness = FitnessResult(
-                        macro_f1_all=0.0, macro_f1_accepted=0.0,
-                        coverage_at_5pct_risk=0.0, coverage_at_10pct_risk=0.0,
-                        avg_cost=999.0, verifier_call_rate=1.0, scalar=-999.0,
+                        macro_f1_all=0.0,
+                        macro_f1_accepted=0.0,
+                        coverage_at_5pct_risk=0.0,
+                        coverage_at_10pct_risk=0.0,
+                        avg_cost=999.0,
+                        verifier_call_rate=1.0,
+                        scalar=-999.0,
                     )
                 ind.eval_time = time.time() - t0
                 all_individuals.append(ind)

@@ -41,11 +41,17 @@ EKMAN_SYSTEM_PROMPT = (
 
 # Emoji are part of the verbalizer, not decoration: they were present in the
 # runs that produced the committed caches.
-EKMAN_CATEGORIES_LINE = " | ".join([
-    "anger \U0001F620", "disgust \U0001F922", "fear \U0001F628",
-    "joy \U0001F60A", "sadness \U0001F622", "surprise \U0001F632",
-    "neutral \U0001F610",
-])
+EKMAN_CATEGORIES_LINE = " | ".join(
+    [
+        "anger \U0001f620",
+        "disgust \U0001f922",
+        "fear \U0001f628",
+        "joy \U0001f60a",
+        "sadness \U0001f622",
+        "surprise \U0001f632",
+        "neutral \U0001f610",
+    ]
+)
 
 
 def build_ekman_prompt(text: str) -> str:
@@ -91,10 +97,18 @@ AG_CATEGORIES_LINE = " | ".join(AG_LABELS)
 # Checked in order after exact and first-token match. "tech" comes after the
 # longer sci/tech spellings so it cannot shadow them.
 _AG_SUBSTRING_HINTS = [
-    ("sci_tech", "sci_tech"), ("sci/tech", "sci_tech"), ("sci-tech", "sci_tech"),
-    ("science", "sci_tech"), ("technolog", "sci_tech"), ("tech", "sci_tech"),
-    ("sport", "sports"), ("business", "business"), ("financ", "business"),
-    ("econom", "business"), ("world", "world"), ("politic", "world"),
+    ("sci_tech", "sci_tech"),
+    ("sci/tech", "sci_tech"),
+    ("sci-tech", "sci_tech"),
+    ("science", "sci_tech"),
+    ("technolog", "sci_tech"),
+    ("tech", "sci_tech"),
+    ("sport", "sports"),
+    ("business", "business"),
+    ("financ", "business"),
+    ("econom", "business"),
+    ("world", "world"),
+    ("politic", "world"),
     ("internation", "world"),
 ]
 

@@ -81,8 +81,6 @@ ENCODER_FULL_F1 = {42: 0.6137, 43: 0.6219, 44: 0.6187}
 LORA_4B_SLICE_DELTA = -0.002
 
 
-
-
 # --------------------------------------------------------------------------
 # API key / transport
 # --------------------------------------------------------------------------
@@ -142,9 +140,7 @@ class FatalAPIError(RuntimeError):
     """Non-retryable: out of credits, bad key, bad request."""
 
 
-def build_payload(
-    spec: RungSpec, text: str, task: TaskSpec, variant: str = "v6"
-) -> Dict:
+def build_payload(spec: RungSpec, text: str, task: TaskSpec, variant: str = "v6") -> Dict:
     """OpenAI-compatible chat body with reasoning disabled and provider pinned."""
     return {
         "model": spec.wire_model,
@@ -284,9 +280,7 @@ def classify_one(
                     "finish_reason": body.get("done_reason") or "",
                 }
             else:
-                out = extract_openai(
-                    openai_chat(spec, api_key, base_url, text, task, variant)
-                )
+                out = extract_openai(openai_chat(spec, api_key, base_url, text, task, variant))
                 guard.add(out["cost"])
 
             if not out["raw"].strip() and out["reasoning"].strip():
@@ -324,10 +318,7 @@ def taxonomy_probe_indices(n_total: int) -> List[int]:
     if TAXONOMY_PROBE_SPLIT.exists():
         return json.loads(TAXONOMY_PROBE_SPLIT.read_text())["indices"]
     rng = np.random.default_rng(TAXONOMY_PROBE_SEED)
-    idx = sorted(
-        int(i)
-        for i in rng.choice(n_total, size=TAXONOMY_PROBE_N, replace=False)
-    )
+    idx = sorted(int(i) for i in rng.choice(n_total, size=TAXONOMY_PROBE_N, replace=False))
     SPLITS_DIR.mkdir(parents=True, exist_ok=True)
     TAXONOMY_PROBE_SPLIT.write_text(
         json.dumps(
@@ -416,13 +407,18 @@ def run_rung(
     write_lock = threading.Lock()
 
     if todo:
-        with jsonl_path.open("a") as fh, ThreadPoolExecutor(
-            max_workers=concurrency
-        ) as ex:
+        with jsonl_path.open("a") as fh, ThreadPoolExecutor(max_workers=concurrency) as ex:
             futures = {
                 ex.submit(
-                    classify_one, spec, api_key, base_url, guard, i, texts[i],
-                    task, variant,
+                    classify_one,
+                    spec,
+                    api_key,
+                    base_url,
+                    guard,
+                    i,
+                    texts[i],
+                    task,
+                    variant,
                 ): i
                 for i in todo
             }
@@ -461,8 +457,7 @@ def run_rung(
     parse_failures = sum(
         1
         for r in recs
-        if r["pred"] == task.fallback_label
-        and task.fallback_label not in r["raw"].strip().lower()
+        if r["pred"] == task.fallback_label and task.fallback_label not in r["raw"].strip().lower()
     )
     # CEDR gold covers only 5 of the 7 Ekman classes, so macro-F1 must average
     # over the classes actually present or two empty classes drag it to zero.
@@ -491,9 +486,7 @@ def run_rung(
         "accuracy": round(float(acc), 6),
         "per_class_f1": {lbl: round(float(v), 4) for lbl, v in zip(scored, per_class)},
         "parse_failure_rate": round(parse_failures / n, 4),
-        "avg_time_per_sample_s": round(
-            float(np.mean([r["elapsed_s"] for r in recs])), 4
-        ),
+        "avg_time_per_sample_s": round(float(np.mean([r["elapsed_s"] for r in recs])), 4),
         "wall_s_per_sample": round(total_wall / max(len(todo), 1), 4),
         "total_time_s": round(total_wall, 1),
         "latency_comparable": spec.backend != "openai",
@@ -502,9 +495,7 @@ def run_rung(
             "model_id": spec.model_id,
             "backend": spec.backend,
             "provider_requested": spec.provider_order,
-            "provider_served": sorted(
-                {r.get("provider", "") for r in recs if r.get("provider")}
-            ),
+            "provider_served": sorted({r.get("provider", "") for r in recs if r.get("provider")}),
             "run_date": date.today().isoformat(),
             "reasoning_disabled": reasoning_total == 0,
             "reasoning_tokens_total": reasoning_total,
@@ -514,9 +505,7 @@ def run_rung(
                 float(np.mean([r.get("completion_tokens", 0) for r in recs])), 2
             ),
             "cost_usd": round(sum(r.get("cost", 0.0) for r in recs), 6),
-            "truncated_responses": sum(
-                1 for r in recs if r.get("finish_reason") == "length"
-            ),
+            "truncated_responses": sum(1 for r in recs if r.get("finish_reason") == "length"),
             "sample_generation_ids": [r.get("gen_id", "") for r in recs[:5]],
             "decoding": {
                 "temperature": TEMPERATURE,
@@ -565,9 +554,7 @@ def load_rung_predictions(spec: RungSpec) -> Tuple[np.ndarray, Dict]:
         gold_idx = np.asarray(cv.gold_idx, dtype=int)
         stats = {
             "standalone_macro_f1": round(float(cv.macro_f1_standalone), 6),
-            "standalone_accuracy": round(
-                float((pred_idx == gold_idx).mean()), 6
-            ),
+            "standalone_accuracy": round(float((pred_idx == gold_idx).mean()), 6),
             "parse_failure_rate": None,
             "avg_time_per_sample_s": None,
             "api_meta": None,
@@ -647,18 +634,12 @@ def analyze(slugs: List[str]) -> None:
             ranking = np.argsort(sd.margin, kind="stable")
             hybrids = {}
             for budget in ("0.20", "paper"):
-                frac = (
-                    float(sd.paper_rejected.mean())
-                    if budget == "paper"
-                    else float(budget)
-                )
+                frac = float(sd.paper_rejected.mean()) if budget == "paper" else float(budget)
                 n_fwd = int(round(frac * N_TEST))
                 fwd_idx = ranking[:n_fwd]
                 hybrid = sd.enc_pred.copy()
                 hybrid[fwd_idx] = ver_pred[fwd_idx]
-                hybrids[budget] = round(
-                    float(f1_score(sd.test_labels, hybrid, average="macro")), 4
-                )
+                hybrids[budget] = round(float(f1_score(sd.test_labels, hybrid, average="macro")), 4)
 
             row = {
                 "slug": slug,
@@ -708,12 +689,8 @@ def analyze(slugs: List[str]) -> None:
                 "arch": spec.arch,
                 "open_weights": spec.open_weights,
                 **stats,
-                "mean_ver_acc_on_slice": round(
-                    float(np.mean([r["ver_acc"] for r in rows])), 4
-                ),
-                "mean_enc_acc_on_slice": round(
-                    float(np.mean([r["enc_acc"] for r in rows])), 4
-                ),
+                "mean_ver_acc_on_slice": round(float(np.mean([r["ver_acc"] for r in rows])), 4),
+                "mean_enc_acc_on_slice": round(float(np.mean([r["enc_acc"] for r in rows])), 4),
                 "mean_delta": round(mean_delta, 4),
                 "std_delta": round(float(np.std(deltas, ddof=1)), 4),
                 "mean_ci95_lo": round(float(np.mean([r["ci95_lo"] for r in rows])), 4),
@@ -750,9 +727,7 @@ def analyze(slugs: List[str]) -> None:
     all_rungs.sort(key=lambda r: (order.get(r["slug"], 99), r["slug"]))
     all_rows.sort(key=lambda r: (order.get(r["slug"], 99), r["slug"], r["seed"]))
 
-    total_cost = sum(
-        (r.get("api_meta") or {}).get("cost_usd", 0.0) or 0.0 for r in all_rungs
-    )
+    total_cost = sum((r.get("api_meta") or {}).get("cost_usd", 0.0) or 0.0 for r in all_rungs)
     out = {
         "per_rung": all_rungs,
         "per_seed_rows": all_rows,
@@ -799,7 +774,6 @@ def analyze(slugs: List[str]) -> None:
     print(f"\nwrote {OUT_JSON}\nwrote {OUT_CSV}")
 
 
-
 def standalone_report(task_name: str, variant: str) -> None:
     """Standalone metrics per rung for one task, plus the 4B regression anchor."""
     task = TASKS[task_name]
@@ -816,27 +790,19 @@ def standalone_report(task_name: str, variant: str) -> None:
         d = json.loads(path.read_text())
         preds, gold = d["predictions"], d["gold_labels"]
         scored = [lbl for lbl in task.labels if lbl in set(gold)]
-        dist = {
-            lbl: round(sum(p == lbl for p in preds) / len(preds), 4) for lbl in task.labels
-        }
-        gdist = {
-            lbl: round(sum(g == lbl for g in gold) / len(gold), 4) for lbl in task.labels
-        }
+        dist = {lbl: round(sum(p == lbl for p in preds) / len(preds), 4) for lbl in task.labels}
+        gdist = {lbl: round(sum(g == lbl for g in gold) / len(gold), 4) for lbl in task.labels}
         rows.append(
             {
                 "slug": slug,
                 "label": spec.label,
                 "params_total_b": spec.params_total_b,
                 "n": len(preds),
-                "macro_f1": round(
-                    float(f1_score(gold, preds, labels=scored, average="macro")), 6
-                ),
+                "macro_f1": round(float(f1_score(gold, preds, labels=scored, average="macro")), 6),
                 "accuracy": round(float(accuracy_score(gold, preds)), 6),
                 "per_class_f1": {
                     lbl: round(float(v), 4)
-                    for lbl, v in zip(
-                        scored, f1_score(gold, preds, labels=scored, average=None)
-                    )
+                    for lbl, v in zip(scored, f1_score(gold, preds, labels=scored, average=None))
                 },
                 "pred_distribution": dist,
                 "gold_distribution": gdist,
@@ -893,15 +859,11 @@ def main() -> None:
     pr.add_argument("--max-spend-usd", type=float, default=None)
     pr.add_argument("--dry-run", action="store_true")
 
-    pa = sub.add_parser(
-        "analyze", help="GoEmotions slice stats + hybrid F1 for cached rungs"
-    )
+    pa = sub.add_parser("analyze", help="GoEmotions slice stats + hybrid F1 for cached rungs")
     pa.add_argument("--model", action="append", default=[], choices=sorted(LADDER))
     pa.add_argument("--all", action="store_true")
 
-    ps = sub.add_parser(
-        "standalone", help="standalone metrics for one task (no gate needed)"
-    )
+    ps = sub.add_parser("standalone", help="standalone metrics for one task (no gate needed)")
     ps.add_argument("--task", required=True, choices=sorted(TASKS))
     ps.add_argument("--prompt-variant", default="v6", choices=("v6", "taxonomy"))
 
@@ -927,8 +889,7 @@ def main() -> None:
         available = [
             s
             for s in slugs
-            if LADDER[s].verifier_key is not None
-            or LADDER[s].resolved_cache_path().exists()
+            if LADDER[s].verifier_key is not None or LADDER[s].resolved_cache_path().exists()
         ]
         skipped = sorted(set(slugs) - set(available))
         if skipped:

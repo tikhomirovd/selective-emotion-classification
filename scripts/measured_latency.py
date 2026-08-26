@@ -74,42 +74,47 @@ def collect_llm_timings() -> List[Dict]:
         if raw_total is not None:
             total_s, _ = _normalise_seconds(float(raw_total) / max(n, 1))
             wall_s = total_s
-        rows.append({
-            "system": vt,
-            "latency_s_per_sample": round(avg_s, 4),
-            "wall_s_per_sample": round(wall_s, 4) if wall_s is not None else None,
-            "calls_per_sample": entry["calls_per_sample"],
-            "n_samples": n,
-            "source": relpath(path),
-            "unit_rule": rule,
-            "raw_avg_time_field": raw_avg,
-        })
+        rows.append(
+            {
+                "system": vt,
+                "latency_s_per_sample": round(avg_s, 4),
+                "wall_s_per_sample": round(wall_s, 4) if wall_s is not None else None,
+                "calls_per_sample": entry["calls_per_sample"],
+                "n_samples": n,
+                "source": relpath(path),
+                "unit_rule": rule,
+                "raw_avg_time_field": raw_avg,
+            }
+        )
     # Second LLM family (Gemma), if its cache is present
     gemma = ladder_cache("gemma3_4b_ge_v6_n5427_s42.json")
     if gemma.exists():
         data = json.loads(gemma.read_text())
-        rows.append({
-            "system": "llm_zs_gemma3_4b",
-            "latency_s_per_sample": data["avg_time_per_sample_s"],
-            "wall_s_per_sample": data.get("wall_s_per_sample"),
-            "calls_per_sample": 1.0,
-            "n_samples": data["config"]["n_samples"],
-            "source": relpath(gemma),
-            "unit_rule": "taken_as_seconds",
-            "raw_avg_time_field": data["avg_time_per_sample_s"],
-        })
+        rows.append(
+            {
+                "system": "llm_zs_gemma3_4b",
+                "latency_s_per_sample": data["avg_time_per_sample_s"],
+                "wall_s_per_sample": data.get("wall_s_per_sample"),
+                "calls_per_sample": 1.0,
+                "n_samples": data["config"]["n_samples"],
+                "source": relpath(gemma),
+                "unit_rule": "taken_as_seconds",
+                "raw_avg_time_field": data["avg_time_per_sample_s"],
+            }
+        )
     return rows
 
 
 def time_encoder() -> Dict:
     ckpt_dir = REPO / "experiments/multiseed/seed42/single_model_roberta"
-    ckpt = sorted(ckpt_dir.glob("checkpoint-*"),
-                  key=lambda p: int(p.name.split("-")[-1]))[-1]
+    ckpt = sorted(ckpt_dir.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))[-1]
     tokenizer = AutoTokenizer.from_pretrained("roberta-base")
     model = (
         AutoModelForSequenceClassification.from_pretrained(
             str(ckpt), num_labels=7, ignore_mismatched_sizes=True
-        ).to(DEVICE).eval()
+        )
+        .to(DEVICE)
+        .eval()
     )
     wrapper = DatasetWrapper("goemotions", split="test", target_taxonomy="ekman")
     texts = [wrapper[i].text for i in range(N_TIMING)]
@@ -121,22 +126,28 @@ def time_encoder() -> Dict:
     # warm-up
     with torch.no_grad():
         for t in texts[:20]:
-            enc = tokenizer(t, max_length=MAX_LEN, padding="max_length",
-                            truncation=True, return_tensors="pt")
-            model(input_ids=enc["input_ids"].to(DEVICE),
-                  attention_mask=enc["attention_mask"].to(DEVICE))
+            enc = tokenizer(
+                t, max_length=MAX_LEN, padding="max_length", truncation=True, return_tensors="pt"
+            )
+            model(
+                input_ids=enc["input_ids"].to(DEVICE),
+                attention_mask=enc["attention_mask"].to(DEVICE),
+            )
         sync()
 
     # bs=1
     per_call = []
     with torch.no_grad():
         for t in texts:
-            enc = tokenizer(t, max_length=MAX_LEN, padding="max_length",
-                            truncation=True, return_tensors="pt")
+            enc = tokenizer(
+                t, max_length=MAX_LEN, padding="max_length", truncation=True, return_tensors="pt"
+            )
             sync()
             t0 = time.perf_counter()
-            model(input_ids=enc["input_ids"].to(DEVICE),
-                  attention_mask=enc["attention_mask"].to(DEVICE))
+            model(
+                input_ids=enc["input_ids"].to(DEVICE),
+                attention_mask=enc["attention_mask"].to(DEVICE),
+            )
             sync()
             per_call.append(time.perf_counter() - t0)
 
@@ -146,11 +157,18 @@ def time_encoder() -> Dict:
     t0 = time.perf_counter()
     with torch.no_grad():
         for i in range(0, N_TIMING, bs):
-            chunk = texts[i:i + bs]
-            enc = tokenizer(chunk, max_length=MAX_LEN, padding="max_length",
-                            truncation=True, return_tensors="pt")
-            model(input_ids=enc["input_ids"].to(DEVICE),
-                  attention_mask=enc["attention_mask"].to(DEVICE))
+            chunk = texts[i : i + bs]
+            enc = tokenizer(
+                chunk,
+                max_length=MAX_LEN,
+                padding="max_length",
+                truncation=True,
+                return_tensors="pt",
+            )
+            model(
+                input_ids=enc["input_ids"].to(DEVICE),
+                attention_mask=enc["attention_mask"].to(DEVICE),
+            )
     sync()
     batched_total = time.perf_counter() - t0
 
@@ -171,37 +189,48 @@ def main() -> None:
     llm_rows = collect_llm_timings()
 
     ref = enc["bs1_median_s"]
-    table: List[Dict] = [{
-        "system": "encoder_roberta_base (bs=1)",
-        "latency_s_per_sample": enc["bs1_median_s"],
-        "wall_s_per_sample": enc["bs32_amortized_s_per_sample"],
-        "calls_per_sample": 1.0,
-        "ratio_to_encoder_bs1": 1.0,
-        "source": "measured now",
-    }]
+    table: List[Dict] = [
+        {
+            "system": "encoder_roberta_base (bs=1)",
+            "latency_s_per_sample": enc["bs1_median_s"],
+            "wall_s_per_sample": enc["bs32_amortized_s_per_sample"],
+            "calls_per_sample": 1.0,
+            "ratio_to_encoder_bs1": 1.0,
+            "source": "measured now",
+        }
+    ]
     for r in llm_rows:
-        table.append({
-            "system": r["system"],
-            "latency_s_per_sample": r["latency_s_per_sample"],
-            "wall_s_per_sample": r["wall_s_per_sample"],
-            "calls_per_sample": r["calls_per_sample"],
-            "ratio_to_encoder_bs1": round(r["latency_s_per_sample"] / ref, 1),
-            "source": r["source"],
-        })
+        table.append(
+            {
+                "system": r["system"],
+                "latency_s_per_sample": r["latency_s_per_sample"],
+                "wall_s_per_sample": r["wall_s_per_sample"],
+                "calls_per_sample": r["calls_per_sample"],
+                "ratio_to_encoder_bs1": round(r["latency_s_per_sample"] / ref, 1),
+                "source": r["source"],
+            }
+        )
 
-    OUT_JSON.write_text(json.dumps({
-        "encoder_timing": enc,
-        "llm_timings_raw": llm_rows,
-        "table": table,
-    }, indent=2))
+    OUT_JSON.write_text(
+        json.dumps(
+            {
+                "encoder_timing": enc,
+                "llm_timings_raw": llm_rows,
+                "table": table,
+            },
+            indent=2,
+        )
+    )
     with OUT_CSV.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(table[0].keys()))
         w.writeheader()
         w.writerows(table)
     print(f"\nwrote {OUT_JSON}\nwrote {OUT_CSV}\n")
     for row in table:
-        print(f"  {row['system']:32s} {row['latency_s_per_sample']!s:>10} s/ex "
-              f"ratio={row['ratio_to_encoder_bs1']}")
+        print(
+            f"  {row['system']:32s} {row['latency_s_per_sample']!s:>10} s/ex "
+            f"ratio={row['ratio_to_encoder_bs1']}"
+        )
 
 
 if __name__ == "__main__":

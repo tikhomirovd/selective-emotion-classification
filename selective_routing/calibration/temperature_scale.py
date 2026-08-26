@@ -58,8 +58,9 @@ class TemperatureScaler(nn.Module):
         def nll(t: float) -> float:
             scaled = logits_np / max(t, 1e-8)
             # log-sum-exp trick for numerical stability
-            log_sum = np.log(np.sum(np.exp(scaled - scaled.max(axis=1, keepdims=True)),
-                                    axis=1)) + scaled.max(axis=1)
+            log_sum = np.log(
+                np.sum(np.exp(scaled - scaled.max(axis=1, keepdims=True)), axis=1)
+            ) + scaled.max(axis=1)
             correct_log_probs = scaled[np.arange(len(labels_np)), labels_np] - log_sum
             return -correct_log_probs.mean()
 

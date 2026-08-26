@@ -153,6 +153,7 @@ class ClassConditionalConformal:
 # Evaluation helpers
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class ConformalEvalResult:
     """
@@ -164,15 +165,16 @@ class ConformalEvalResult:
     Empty sets count as abstentions but are also flagged separately for
     diagnosis (they signal that no class met the threshold).
     """
+
     alpha: float
-    empirical_coverage: float      # P(y in S(X))
-    empirical_risk: float          # 1 - empirical_coverage
+    empirical_coverage: float  # P(y in S(X))
+    empirical_risk: float  # 1 - empirical_coverage
     avg_set_size: float
     set_size_dist: Dict[int, float]  # size -> fraction of test examples
-    p_singleton: float             # fraction of singleton sets
-    p_empty: float                 # fraction of empty sets
-    f1_accepted: float             # macro-F1 over singletons (argmax of set)
-    acceptance_rate: float         # fraction with |S(X)| == 1
+    p_singleton: float  # fraction of singleton sets
+    p_empty: float  # fraction of empty sets
+    f1_accepted: float  # macro-F1 over singletons (argmax of set)
+    acceptance_rate: float  # fraction with |S(X)| == 1
     per_class_coverage: Dict[int, float]
     per_class_acceptance: Dict[int, float]
 

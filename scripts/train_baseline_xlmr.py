@@ -78,7 +78,12 @@ class _SubsetWrapper:
 
 
 def _parse_log_level(name: str) -> int:
-    m = {"DEBUG": logging.DEBUG, "INFO": logging.INFO, "WARNING": logging.WARNING, "ERROR": logging.ERROR}
+    m = {
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "ERROR": logging.ERROR,
+    }
     u = name.upper().strip()
     if u not in m:
         raise ArgumentTypeError("use DEBUG, INFO, WARNING, or ERROR")
@@ -110,15 +115,12 @@ def setup_e24_train_logging(log_file: Path | None, level: int = logging.INFO) ->
 
 def _try_git_sha() -> str | None:
     try:
-        return (
-            subprocess.check_output(
-                ["git", "rev-parse", "HEAD"],
-                cwd=Path(__file__).resolve().parent.parent,
-                text=True,
-                stderr=subprocess.DEVNULL,
-            )
-            .strip()
-        )
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parent.parent,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
 
@@ -175,14 +177,21 @@ def _build_train_val(
         train_idx = np.array(sorted(train_idx_list), dtype=np.int64)
         log.info(
             "CEDR stratified split (val_frac=%.2f, seed=%d): train=%d val=%d",
-            cedr_val_frac, seed, len(train_idx), len(val_idx),
+            cedr_val_frac,
+            seed,
+            len(train_idx),
+            len(val_idx),
         )
         train_w = _SubsetWrapper(full, train_idx.tolist())
         val_w = _SubsetWrapper(full, val_idx.tolist())
-        return train_w, val_w, {
-            "cedr_train_indices": train_idx.tolist(),
-            "cedr_val_indices": val_idx.tolist(),
-        }
+        return (
+            train_w,
+            val_w,
+            {
+                "cedr_train_indices": train_idx.tolist(),
+                "cedr_val_indices": val_idx.tolist(),
+            },
+        )
 
     raise ValueError(f"Unsupported --train-dataset: {name!r}")
 
@@ -205,26 +214,34 @@ def _compute_metrics(eval_pred):
 def main() -> None:
     p = argparse.ArgumentParser(description="E24 — train XLM-R on GE / CEDR / continued")
     p.add_argument(
-        "--model", default="xlm-roberta-base",
+        "--model",
+        default="xlm-roberta-base",
         help="HF model name when --init-from is not given (default: xlm-roberta-base).",
     )
     p.add_argument(
-        "--init-from", type=Path, default=None,
+        "--init-from",
+        type=Path,
+        default=None,
         help="Optional path to a local checkpoint dir for continued training. "
-             "When set, model weights are loaded from this path; tokenizer is "
-             "still loaded from --tokenizer (default: --model).",
+        "When set, model weights are loaded from this path; tokenizer is "
+        "still loaded from --tokenizer (default: --model).",
     )
     p.add_argument(
-        "--tokenizer", default=None,
+        "--tokenizer",
+        default=None,
         help="Tokenizer to use (HF name or local path). Defaults to --model "
-             "(or xlm-roberta-base when --init-from is set without --tokenizer).",
+        "(or xlm-roberta-base when --init-from is set without --tokenizer).",
     )
     p.add_argument(
-        "--train-dataset", choices=["goemotions", "cedr"], required=True,
+        "--train-dataset",
+        choices=["goemotions", "cedr"],
+        required=True,
         help="Which dataset to train on. Use repeated runs with --init-from for A→B.",
     )
     p.add_argument(
-        "--cedr-val-frac", type=float, default=0.1,
+        "--cedr-val-frac",
+        type=float,
+        default=0.1,
         help="Fraction of CEDR train to hold out as validation (stratified, seed=--seed).",
     )
     p.add_argument("--output-dir", type=Path, required=True)
@@ -251,8 +268,16 @@ def main() -> None:
     log.info(
         "E24 train start | dataset=%s | model_src=%s | tokenizer_src=%s | "
         "epochs=%s | batch=%d | lr=%g | max_len=%d | device=%s | seed=%d | output=%s",
-        args.train_dataset, model_src, tokenizer_src, args.epochs, args.batch_size,
-        args.lr, args.max_length, device, args.seed, args.output_dir,
+        args.train_dataset,
+        model_src,
+        tokenizer_src,
+        args.epochs,
+        args.batch_size,
+        args.lr,
+        args.max_length,
+        device,
+        args.seed,
+        args.output_dir,
     )
 
     # ── 1. Data ───────────────────────────────────────────────────────────
@@ -265,7 +290,9 @@ def main() -> None:
     if list(train_w.label_names) != list(EKMAN_LABELS):
         log.warning(
             "DatasetWrapper label order differs from EKMAN_LABELS — sanity-check mapping. "
-            "wrapper=%s ekman=%s", train_w.label_names, EKMAN_LABELS,
+            "wrapper=%s ekman=%s",
+            train_w.label_names,
+            EKMAN_LABELS,
         )
 
     # ── 2. Tokenizer + model ─────────────────────────────────────────────

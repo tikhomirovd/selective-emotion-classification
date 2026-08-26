@@ -93,9 +93,7 @@ class Router:
         Returns:
             (coverage, threshold) at the operating point
         """
-        thresholds, coverages, risks = self.coverage_risk_curve(
-            confidences, errors, n_points
-        )
+        thresholds, coverages, risks = self.coverage_risk_curve(confidences, errors, n_points)
         # Among thresholds with risk ≤ target_risk, take the one with max coverage
         feasible = risks <= target_risk
         if not feasible.any():
@@ -119,9 +117,7 @@ class Router:
         Returns:
             (risk, threshold) at the operating point
         """
-        thresholds, coverages, risks = self.coverage_risk_curve(
-            confidences, errors, n_points
-        )
+        thresholds, coverages, risks = self.coverage_risk_curve(confidences, errors, n_points)
         # Find the threshold closest to target_coverage
         idx = int(np.argmin(np.abs(coverages - target_coverage)))
         return float(risks[idx]), float(thresholds[idx])
@@ -143,8 +139,10 @@ class Router:
         accepted_idx = list(np.where(mask)[0])
         rejected_idx = list(np.where(~mask)[0])
         return (
-            [texts[i] for i in accepted_idx], accepted_idx,
-            [texts[i] for i in rejected_idx], rejected_idx,
+            [texts[i] for i in accepted_idx],
+            accepted_idx,
+            [texts[i] for i in rejected_idx],
+            rejected_idx,
         )
 
     def __repr__(self) -> str:

@@ -67,7 +67,9 @@ def _load_runs(suffix_pattern: str = "_llm_all") -> List[Dict]:
             d["_path"] = p
             if "seed" not in d:
                 # Infer from "seed42_llm_all" -> 42
-                digits = "".join(ch for ch in stem.replace("seed", "").split("_")[0] if ch.isdigit())
+                digits = "".join(
+                    ch for ch in stem.replace("seed", "").split("_")[0] if ch.isdigit()
+                )
                 d["seed"] = int(digits) if digits else 0
             runs.append(d)
     return sorted(runs, key=lambda d: d["seed"])
@@ -127,9 +129,7 @@ def _verifier_slice_stats(
         }
     if second_encoder is not None:
         se_preds = second_encoder["pred_idx"]
-        if len(se_preds) == len(labels) and np.array_equal(
-            second_encoder["gold_idx"], labels
-        ):
+        if len(se_preds) == len(labels) and np.array_equal(second_encoder["gold_idx"], labels):
             se_preds_rej = se_preds[rejected]
             acc = float((se_preds_rej == labels[rejected]).mean())
             f1_rej = float(
@@ -140,9 +140,7 @@ def _verifier_slice_stats(
                 "rejected_n": n_rej,
                 "verifier_acc_on_rejected": round(acc, 4),
                 "verifier_macro_f1_on_rejected": round(f1_rej, 4),
-                "verifier_macro_f1_standalone": round(
-                    second_encoder["macro_f1_standalone"], 4
-                ),
+                "verifier_macro_f1_standalone": round(second_encoder["macro_f1_standalone"], 4),
             }
     # Also compute the encoder's own accuracy on the rejected slice, so the
     # "verifier helps?" comparison is anchored. The dumped preds already have
@@ -165,10 +163,15 @@ def _verifier_slice_stats(
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--suffix-pattern", type=str, default="_llm_all",
-                   help="Glob pattern after 'seed*' for selecting runs (default: _llm_all).")
-    p.add_argument("--out-suffix", type=str, default="",
-                   help="Suffix appended to output filenames.")
+    p.add_argument(
+        "--suffix-pattern",
+        type=str,
+        default="_llm_all",
+        help="Glob pattern after 'seed*' for selecting runs (default: _llm_all).",
+    )
+    p.add_argument(
+        "--out-suffix", type=str, default="", help="Suffix appended to output filenames."
+    )
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     args = p.parse_args()
 
@@ -187,21 +190,23 @@ def main():
         for ind in r.get("pareto_front", []):
             cfg = ind["config"]
             fit = ind["val_fitness"]
-            pareto_rows.append({
-                "seed": seed,
-                "classifier_model": cfg["classifier_model"],
-                "confidence_method": cfg["confidence_method"],
-                "confidence_threshold": round(cfg["confidence_threshold"], 4),
-                "verifier_type": cfg["verifier_type"] or "none",
-                "use_temperature_scaling": cfg["use_temperature_scaling"],
-                "macro_f1_all": round(fit["macro_f1_all"], 4),
-                "macro_f1_accepted": round(fit["macro_f1_accepted"], 4),
-                "coverage_at_5pct_risk": round(fit["coverage_at_5pct_risk"], 4),
-                "coverage_at_10pct_risk": round(fit["coverage_at_10pct_risk"], 4),
-                "avg_cost": round(fit["avg_cost"], 4),
-                "verifier_call_rate": round(fit["verifier_call_rate"], 4),
-                "scalar": round(fit["scalar"], 4),
-            })
+            pareto_rows.append(
+                {
+                    "seed": seed,
+                    "classifier_model": cfg["classifier_model"],
+                    "confidence_method": cfg["confidence_method"],
+                    "confidence_threshold": round(cfg["confidence_threshold"], 4),
+                    "verifier_type": cfg["verifier_type"] or "none",
+                    "use_temperature_scaling": cfg["use_temperature_scaling"],
+                    "macro_f1_all": round(fit["macro_f1_all"], 4),
+                    "macro_f1_accepted": round(fit["macro_f1_accepted"], 4),
+                    "coverage_at_5pct_risk": round(fit["coverage_at_5pct_risk"], 4),
+                    "coverage_at_10pct_risk": round(fit["coverage_at_10pct_risk"], 4),
+                    "avg_cost": round(fit["avg_cost"], 4),
+                    "verifier_call_rate": round(fit["verifier_call_rate"], 4),
+                    "scalar": round(fit["scalar"], 4),
+                }
+            )
 
     pareto_csv = args.out_dir / f"llm_verifier_search_pareto{args.out_suffix}.csv"
     if pareto_rows:
@@ -218,16 +223,22 @@ def main():
     summary_rows = []
     for vt, rows in by_vt.items():
         n_seeds = len({r["seed"] for r in rows})
-        summary_rows.append({
-            "verifier_type": vt,
-            "n_pareto_appearances": len(rows),
-            "n_seeds_present": n_seeds,
-            "pareto_share": round(len(rows) / max(1, len(pareto_rows)), 4),
-            "mean_macro_f1_all": round(float(np.mean([r["macro_f1_all"] for r in rows])), 4),
-            "mean_macro_f1_accepted": round(float(np.mean([r["macro_f1_accepted"] for r in rows])), 4),
-            "mean_avg_cost": round(float(np.mean([r["avg_cost"] for r in rows])), 4),
-            "mean_verifier_call_rate": round(float(np.mean([r["verifier_call_rate"] for r in rows])), 4),
-        })
+        summary_rows.append(
+            {
+                "verifier_type": vt,
+                "n_pareto_appearances": len(rows),
+                "n_seeds_present": n_seeds,
+                "pareto_share": round(len(rows) / max(1, len(pareto_rows)), 4),
+                "mean_macro_f1_all": round(float(np.mean([r["macro_f1_all"] for r in rows])), 4),
+                "mean_macro_f1_accepted": round(
+                    float(np.mean([r["macro_f1_accepted"] for r in rows])), 4
+                ),
+                "mean_avg_cost": round(float(np.mean([r["avg_cost"] for r in rows])), 4),
+                "mean_verifier_call_rate": round(
+                    float(np.mean([r["verifier_call_rate"] for r in rows])), 4
+                ),
+            }
+        )
     summary_rows.sort(key=lambda r: r["mean_macro_f1_all"], reverse=True)
 
     summary_csv = args.out_dir / f"llm_verifier_search_summary{args.out_suffix}.csv"
@@ -242,9 +253,7 @@ def main():
     for r in runs:
         seed = r["seed"]
         se = _load_second_encoder_preds(seed)
-        stats = _verifier_slice_stats(
-            Path(r["_path"]).parent, cached_verifiers, second_encoder=se
-        )
+        stats = _verifier_slice_stats(Path(r["_path"]).parent, cached_verifiers, second_encoder=se)
         for vt, st in stats.items():
             rejected_rows.append({"seed": seed, **st})
 
@@ -256,13 +265,19 @@ def main():
     for vt, rows in by_vt_rej.items():
         # The encoder-on-rejected reference row has no standalone F1.
         standalone = rows[0]["verifier_macro_f1_standalone"]
-        rej_summary_rows.append({
-            "verifier_type": vt,
-            "n_seeds": len(rows),
-            "mean_verifier_acc_on_rejected": round(float(np.mean([r["verifier_acc_on_rejected"] for r in rows])), 4),
-            "mean_verifier_macro_f1_on_rejected": round(float(np.mean([r["verifier_macro_f1_on_rejected"] for r in rows])), 4),
-            "verifier_macro_f1_standalone": standalone,
-        })
+        rej_summary_rows.append(
+            {
+                "verifier_type": vt,
+                "n_seeds": len(rows),
+                "mean_verifier_acc_on_rejected": round(
+                    float(np.mean([r["verifier_acc_on_rejected"] for r in rows])), 4
+                ),
+                "mean_verifier_macro_f1_on_rejected": round(
+                    float(np.mean([r["verifier_macro_f1_on_rejected"] for r in rows])), 4
+                ),
+                "verifier_macro_f1_standalone": standalone,
+            }
+        )
     rej_summary_rows.sort(key=lambda r: r["mean_verifier_macro_f1_on_rejected"], reverse=True)
 
     rejected_csv = args.out_dir / f"llm_verifier_search_rejected{args.out_suffix}.csv"
@@ -273,20 +288,30 @@ def main():
             w.writerows(rej_summary_rows)
 
     aggregate_json = args.out_dir / f"llm_verifier_search_aggregate{args.out_suffix}.json"
-    aggregate_json.write_text(json.dumps({
-        "n_runs": len(runs),
-        "seeds": sorted({r["seed"] for r in runs}),
-        "per_pareto_row": pareto_rows,
-        "per_verifier_summary": summary_rows,
-        "per_verifier_rejected_slice": rej_summary_rows,
-    }, indent=2))
+    aggregate_json.write_text(
+        json.dumps(
+            {
+                "n_runs": len(runs),
+                "seeds": sorted({r["seed"] for r in runs}),
+                "per_pareto_row": pareto_rows,
+                "per_verifier_summary": summary_rows,
+                "per_verifier_rejected_slice": rej_summary_rows,
+            },
+            indent=2,
+        )
+    )
 
-    print(json.dumps({
-        "n_runs": len(runs),
-        "n_pareto_rows": len(pareto_rows),
-        "verifier_summary": summary_rows,
-        "rejected_slice_summary": rej_summary_rows,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "n_runs": len(runs),
+                "n_pareto_rows": len(pareto_rows),
+                "verifier_summary": summary_rows,
+                "rejected_slice_summary": rej_summary_rows,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

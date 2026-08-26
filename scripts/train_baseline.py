@@ -87,8 +87,12 @@ def main() -> None:
 
     calib_raw = calibration_summary(probs_raw, labels_val, prefix="uncal")
     calib_cal = calibration_summary(probs_cal, labels_val, prefix="cal")
-    log.info(f"  Before scaling — ECE: {calib_raw['uncal_ece']:.4f}  Brier: {calib_raw['uncal_brier']:.4f}")
-    log.info(f"  After  scaling — ECE: {calib_cal['cal_ece']:.4f}  Brier: {calib_cal['cal_brier']:.4f}")
+    log.info(
+        f"  Before scaling — ECE: {calib_raw['uncal_ece']:.4f}  Brier: {calib_raw['uncal_brier']:.4f}"
+    )
+    log.info(
+        f"  After  scaling — ECE: {calib_cal['cal_ece']:.4f}  Brier: {calib_cal['cal_brier']:.4f}"
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     plot_reliability_diagram(probs_raw, labels_val, ax=axes[0], title="Before temperature scaling")

@@ -60,13 +60,23 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / "conformal_summary.csv"
     with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=[
-            "dataset", "method", "alpha", "n_seeds",
-            "cov_mean", "cov_std",
-            "acc_mean", "acc_std",
-            "f1_acc_mean", "f1_acc_std",
-            "avg_set_size_mean", "avg_set_size_std",
-        ])
+        w = csv.DictWriter(
+            f,
+            fieldnames=[
+                "dataset",
+                "method",
+                "alpha",
+                "n_seeds",
+                "cov_mean",
+                "cov_std",
+                "acc_mean",
+                "acc_std",
+                "f1_acc_mean",
+                "f1_acc_std",
+                "avg_set_size_mean",
+                "avg_set_size_std",
+            ],
+        )
         w.writeheader()
         for (ds, method, alpha), runs in sorted(rows_by_key.items()):
             covs = [float(r["empirical_coverage"]) for r in runs]
@@ -74,17 +84,22 @@ def main() -> None:
             f1s = [float(r["f1_accepted"]) for r in runs]
             sizes = [float(r["avg_set_size"]) for r in runs]
             n = len(runs)
-            w.writerow({
-                "dataset": ds, "method": method, "alpha": alpha, "n_seeds": n,
-                "cov_mean": round(float(np.mean(covs)), 4),
-                "cov_std": round(float(np.std(covs, ddof=1)) if n > 1 else 0.0, 4),
-                "acc_mean": round(float(np.mean(accs)), 4),
-                "acc_std": round(float(np.std(accs, ddof=1)) if n > 1 else 0.0, 4),
-                "f1_acc_mean": round(float(np.mean(f1s)), 4),
-                "f1_acc_std": round(float(np.std(f1s, ddof=1)) if n > 1 else 0.0, 4),
-                "avg_set_size_mean": round(float(np.mean(sizes)), 3),
-                "avg_set_size_std": round(float(np.std(sizes, ddof=1)) if n > 1 else 0.0, 3),
-            })
+            w.writerow(
+                {
+                    "dataset": ds,
+                    "method": method,
+                    "alpha": alpha,
+                    "n_seeds": n,
+                    "cov_mean": round(float(np.mean(covs)), 4),
+                    "cov_std": round(float(np.std(covs, ddof=1)) if n > 1 else 0.0, 4),
+                    "acc_mean": round(float(np.mean(accs)), 4),
+                    "acc_std": round(float(np.std(accs, ddof=1)) if n > 1 else 0.0, 4),
+                    "f1_acc_mean": round(float(np.mean(f1s)), 4),
+                    "f1_acc_std": round(float(np.std(f1s, ddof=1)) if n > 1 else 0.0, 4),
+                    "avg_set_size_mean": round(float(np.mean(sizes)), 3),
+                    "avg_set_size_std": round(float(np.std(sizes, ddof=1)) if n > 1 else 0.0, 3),
+                }
+            )
     print(f"wrote {out}")
     # Echo summary to stdout for inspection
     print(out.read_text())

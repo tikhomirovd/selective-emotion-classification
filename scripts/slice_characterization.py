@@ -170,9 +170,9 @@ def main() -> None:
                 "mean_gold_support": round(float(gold_support[m].mean()), 4),
                 "any_very_unclear_rate": round(float(any_unclear[m].mean()), 4),
                 "minority_class_share": round(
-                    float(np.isin(gold_m,
-                                  [EKMAN_LABELS.index(c) for c in MINORITY_EKMAN])
-                          .mean()), 4),
+                    float(np.isin(gold_m, [EKMAN_LABELS.index(c) for c in MINORITY_EKMAN]).mean()),
+                    4,
+                ),
                 "mean_knn_novelty": round(float(knn_score[mask].mean()), 4),
             }
 
@@ -180,13 +180,15 @@ def main() -> None:
         acc_stats = slice_stats(accepted)
         u_plur = mannwhitneyu(plurality[rejected & valid], plurality[accepted & valid])
         u_knn = mannwhitneyu(knn_score[rejected], knn_score[accepted])
-        per_seed.append({
-            "seed": seed,
-            "rejected": rej_stats,
-            "accepted": acc_stats,
-            "mannwhitney_p_plurality": float(u_plur.pvalue),
-            "mannwhitney_p_knn": float(u_knn.pvalue),
-        })
+        per_seed.append(
+            {
+                "seed": seed,
+                "rejected": rej_stats,
+                "accepted": acc_stats,
+                "mannwhitney_p_plurality": float(u_plur.pvalue),
+                "mannwhitney_p_knn": float(u_knn.pvalue),
+            }
+        )
 
         # agreement buckets on the REJECTED slice: encoder vs verifiers
         enc_correct = (preds == labels).astype(int)
@@ -196,23 +198,28 @@ def main() -> None:
             m = rejected & valid & np.array([cond(p) for p in plurality])
             if m.sum() == 0:
                 continue
-            bucket_rows.append({
-                "seed": seed,
-                "bucket_plurality": bname,
-                "n": int(m.sum()),
-                "share_of_rejected": round(float(m.sum() / rejected.sum()), 4),
-                "enc_acc": round(float(enc_correct[m].mean()), 4),
-                "lora_acc": round(float(lora_correct[m].mean()), 4),
-                "zs_acc": round(float(zs_correct[m].mean()), 4),
-                "mean_gold_support": round(float(gold_support[m].mean()), 4),
-            })
+            bucket_rows.append(
+                {
+                    "seed": seed,
+                    "bucket_plurality": bname,
+                    "n": int(m.sum()),
+                    "share_of_rejected": round(float(m.sum() / rejected.sum()), 4),
+                    "enc_acc": round(float(enc_correct[m].mean()), 4),
+                    "lora_acc": round(float(lora_correct[m].mean()), 4),
+                    "zs_acc": round(float(zs_correct[m].mean()), 4),
+                    "mean_gold_support": round(float(gold_support[m].mean()), 4),
+                }
+            )
 
     out = {
         "join_coverage": {"joined": joined, "n_test": n},
         "per_seed_slice_comparison": per_seed,
         "agreement_buckets_on_rejected": bucket_rows,
-        "config": {"knn_k": KNN_K, "minority_classes": sorted(MINORITY_EKMAN),
-                   "raw_config": "google-research-datasets/go_emotions:raw"},
+        "config": {
+            "knn_k": KNN_K,
+            "minority_classes": sorted(MINORITY_EKMAN),
+            "raw_config": "google-research-datasets/go_emotions:raw",
+        },
     }
     OUT_JSON.write_text(json.dumps(out, indent=2))
     with OUT_CSV.open("w", newline="") as f:
@@ -223,14 +230,22 @@ def main() -> None:
 
     s = per_seed[0]
     print("\nseed 42: rejected vs accepted")
-    for k in ("mean_plurality_frac", "full_agreement_rate", "mean_gold_support",
-              "any_very_unclear_rate", "minority_class_share", "mean_knn_novelty"):
+    for k in (
+        "mean_plurality_frac",
+        "full_agreement_rate",
+        "mean_gold_support",
+        "any_very_unclear_rate",
+        "minority_class_share",
+        "mean_knn_novelty",
+    ):
         print(f"  {k:24s} {s['rejected'][k]:.4f} vs {s['accepted'][k]:.4f}")
     print("\nagreement buckets (seed 42, rejected slice):")
     for r in bucket_rows:
         if r["seed"] == 42:
-            print(f"  plurality {r['bucket_plurality']:>9s} n={r['n']:4d} "
-                  f"enc={r['enc_acc']:.3f} lora={r['lora_acc']:.3f} zs={r['zs_acc']:.3f}")
+            print(
+                f"  plurality {r['bucket_plurality']:>9s} n={r['n']:4d} "
+                f"enc={r['enc_acc']:.3f} lora={r['lora_acc']:.3f} zs={r['zs_acc']:.3f}"
+            )
 
 
 if __name__ == "__main__":

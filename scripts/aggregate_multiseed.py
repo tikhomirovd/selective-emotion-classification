@@ -48,8 +48,12 @@ DEFAULT_OUT = REPO / "data" / "results"
 
 
 def _bootstrap_diff_ci(
-    a_correct: np.ndarray, b_correct: np.ndarray,
-    *, n_resamples: int = 1000, seed: int = 42, alpha: float = 0.05,
+    a_correct: np.ndarray,
+    b_correct: np.ndarray,
+    *,
+    n_resamples: int = 1000,
+    seed: int = 42,
+    alpha: float = 0.05,
 ) -> tuple[float, float, float]:
     n = a_correct.shape[0]
     if n == 0:
@@ -114,10 +118,18 @@ def _load_runs(roots: List[str] | None = None) -> List[Dict]:
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
-    p.add_argument("--root", action="append", default=None,
-                   help="Override the default scan roots. May be passed multiple times.")
-    p.add_argument("--suffix", type=str, default="",
-                   help="Suffix appended to output filenames, e.g. '_deberta'.")
+    p.add_argument(
+        "--root",
+        action="append",
+        default=None,
+        help="Override the default scan roots. May be passed multiple times.",
+    )
+    p.add_argument(
+        "--suffix",
+        type=str,
+        default="",
+        help="Suffix appended to output filenames, e.g. '_deberta'.",
+    )
     args = p.parse_args()
 
     runs = _load_runs(roots=args.root)
@@ -130,20 +142,23 @@ def main():
     per_seed_rows = []
     for r in runs:
         tf = r["test_fitness"]
-        per_seed_rows.append({
-            "seed": r.get("seed", "?"),
-            "path": relpath(Path(r["_path"])),
-            "config_method": r["config"].get("confidence_method"),
-            "config_theta": round(r["config"].get("confidence_threshold", 0.0), 4),
-            "T": round(r.get("temperature", float("nan")), 4)
-                  if r.get("temperature") is not None else None,
-            "macro_f1_all": round(tf["macro_f1_all"], 4),
-            "macro_f1_accepted": round(tf["macro_f1_accepted"], 4),
-            "coverage_at_5pct_risk": round(tf["coverage_at_5pct_risk"], 4),
-            "coverage_at_10pct_risk": round(tf.get("coverage_at_10pct_risk", float("nan")), 4),
-            "avg_cost": round(tf["avg_cost"], 3),
-            "verifier_call_rate": round(tf.get("verifier_call_rate", float("nan")), 4),
-        })
+        per_seed_rows.append(
+            {
+                "seed": r.get("seed", "?"),
+                "path": relpath(Path(r["_path"])),
+                "config_method": r["config"].get("confidence_method"),
+                "config_theta": round(r["config"].get("confidence_threshold", 0.0), 4),
+                "T": round(r.get("temperature", float("nan")), 4)
+                if r.get("temperature") is not None
+                else None,
+                "macro_f1_all": round(tf["macro_f1_all"], 4),
+                "macro_f1_accepted": round(tf["macro_f1_accepted"], 4),
+                "coverage_at_5pct_risk": round(tf["coverage_at_5pct_risk"], 4),
+                "coverage_at_10pct_risk": round(tf.get("coverage_at_10pct_risk", float("nan")), 4),
+                "avg_cost": round(tf["avg_cost"], 3),
+                "verifier_call_rate": round(tf.get("verifier_call_rate", float("nan")), 4),
+            }
+        )
 
     per_seed_csv = args.out_dir / f"selective_routing_per_seed{args.suffix}.csv"
     with per_seed_csv.open("w", newline="") as f:
@@ -165,15 +180,24 @@ def main():
 
     summary_rows = []
     for metric in [
-        "macro_f1_all", "macro_f1_accepted",
-        "coverage_at_5pct_risk", "coverage_at_10pct_risk",
-        "avg_cost", "verifier_call_rate",
+        "macro_f1_all",
+        "macro_f1_accepted",
+        "coverage_at_5pct_risk",
+        "coverage_at_10pct_risk",
+        "avg_cost",
+        "verifier_call_rate",
     ]:
         mean_, std_, min_, max_ = stat(metric)
-        summary_rows.append({
-            "metric": metric, "n_seeds": len(per_seed_rows),
-            "mean": mean_, "std": std_, "min": min_, "max": max_,
-        })
+        summary_rows.append(
+            {
+                "metric": metric,
+                "n_seeds": len(per_seed_rows),
+                "mean": mean_,
+                "std": std_,
+                "min": min_,
+                "max": max_,
+            }
+        )
 
     summary_csv = args.out_dir / f"selective_routing_summary{args.suffix}.csv"
     with summary_csv.open("w", newline="") as f:
@@ -204,19 +228,22 @@ def main():
             # The interesting comparison for the paper is "what fraction of
             # the accepted predictions are correct" vs "overall correctness".
             mean_diff, lo, hi = _bootstrap_diff_ci(
-                acc_correct_only, np.zeros_like(acc_correct_only) + baseline_correct.mean(),
+                acc_correct_only,
+                np.zeros_like(acc_correct_only) + baseline_correct.mean(),
                 seed=int(r.get("seed", 42)),
             )
-            paired_rows.append({
-                "seed": r.get("seed", "?"),
-                "n_accepted": int(accepted.sum()),
-                "n_total": int(len(labels)),
-                "acc_on_accepted": round(float(acc_correct_only.mean()), 4),
-                "acc_overall": round(float(baseline_correct.mean()), 4),
-                "acc_diff_accepted_vs_all": round(mean_diff, 4),
-                "ci95_lo": round(lo, 4),
-                "ci95_hi": round(hi, 4),
-            })
+            paired_rows.append(
+                {
+                    "seed": r.get("seed", "?"),
+                    "n_accepted": int(accepted.sum()),
+                    "n_total": int(len(labels)),
+                    "acc_on_accepted": round(float(acc_correct_only.mean()), 4),
+                    "acc_overall": round(float(baseline_correct.mean()), 4),
+                    "acc_diff_accepted_vs_all": round(mean_diff, 4),
+                    "ci95_lo": round(lo, 4),
+                    "ci95_hi": round(hi, 4),
+                }
+            )
 
     paired_csv = args.out_dir / f"selective_routing_paired_vs_baseline{args.suffix}.csv"
     if paired_rows:
@@ -226,21 +253,31 @@ def main():
             w.writerows(paired_rows)
 
     aggregate_json = args.out_dir / f"selective_routing_aggregate{args.suffix}.json"
-    aggregate_json.write_text(json.dumps({
-        "per_seed": per_seed_rows,
-        "summary": summary_rows,
-        "paired_acceptance": paired_rows,
-    }, indent=2))
+    aggregate_json.write_text(
+        json.dumps(
+            {
+                "per_seed": per_seed_rows,
+                "summary": summary_rows,
+                "paired_acceptance": paired_rows,
+            },
+            indent=2,
+        )
+    )
 
-    print(json.dumps({
-        "automaslite_multiseed": {
-            "n_seeds": len(per_seed_rows),
-            "per_seed_csv": str(per_seed_csv),
-            "summary_csv": str(summary_csv),
-            "paired_csv": str(paired_csv),
-            "summary": summary_rows,
-        }
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "automaslite_multiseed": {
+                    "n_seeds": len(per_seed_rows),
+                    "per_seed_csv": str(per_seed_csv),
+                    "summary_csv": str(summary_csv),
+                    "paired_csv": str(paired_csv),
+                    "summary": summary_rows,
+                }
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

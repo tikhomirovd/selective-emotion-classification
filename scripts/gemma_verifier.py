@@ -56,10 +56,11 @@ RNG = np.random.default_rng(BOOTSTRAP_SEED)
 
 MODEL = "gemma3:4b"
 CACHE_NAME = "gemma3_4b_ge_v6_n5427_s42.json"
-CACHE_PATH = ladder_cache(CACHE_NAME)          # read: experiments/ then data/cache/
+CACHE_PATH = ladder_cache(CACHE_NAME)  # read: experiments/ then data/cache/
 WRITE_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / CACHE_NAME
 JSONL_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / "gemma3_4b_ge_v6_raw.jsonl"
 OUT_JSON = REPO / "data/results/gemma_zs.json"
+
 
 def ollama_chat(
     model: str,
@@ -77,18 +78,18 @@ def ollama_chat(
     """
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
     url = f"{host}/api/chat"
-    payload = json.dumps({
-        "model": model,
-        "stream": False,
-        "options": {"temperature": temperature, "num_predict": num_predict},
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-    }).encode()
-    req = urllib.request.Request(
-        url, data=payload, headers={"Content-Type": "application/json"}
-    )
+    payload = json.dumps(
+        {
+            "model": model,
+            "stream": False,
+            "options": {"temperature": temperature, "num_predict": num_predict},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+    ).encode()
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = json.loads(r.read())
     return (data.get("message", {}) or {}).get("content", "") or ""
@@ -140,16 +141,18 @@ def run_inference(limit: int | None, concurrency: int) -> None:
             if n_done % 200 == 0:
                 rate = n_done / (time.time() - t_start)
                 eta_min = (len(todo) - n_done) / max(rate, 1e-9) / 60
-                print(f"  {n_done}/{len(todo)} new "
-                      f"({rate:.1f} ex/s, ETA {eta_min:.0f} min)", flush=True)
+                print(
+                    f"  {n_done}/{len(todo)} new ({rate:.1f} ex/s, ETA {eta_min:.0f} min)",
+                    flush=True,
+                )
 
     total_wall = time.time() - t_start
     preds = [done[i]["pred"] for i in range(n)]
     elapsed = [done[i]["elapsed_s"] for i in range(n)]
     parse_failures = sum(
-        1 for i in range(n)
-        if done[i]["pred"] == "neutral"
-        and "neutral" not in done[i]["raw"].strip().lower()
+        1
+        for i in range(n)
+        if done[i]["pred"] == "neutral" and "neutral" not in done[i]["raw"].strip().lower()
     )
 
     gold_n = golds[:n]
@@ -181,19 +184,21 @@ def run_inference(limit: int | None, concurrency: int) -> None:
     WRITE_PATH.parent.mkdir(parents=True, exist_ok=True)
     WRITE_PATH.write_text(json.dumps(payload, ensure_ascii=False))
     print(f"wrote {WRITE_PATH}")
-    print(f"macro_f1={macro_f1:.4f} acc={acc:.4f} "
-          f"parse_failure_rate={parse_failures / n:.4f}")
+    print(f"macro_f1={macro_f1:.4f} acc={acc:.4f} parse_failure_rate={parse_failures / n:.4f}")
 
 
 def analyze() -> None:
     data = json.loads(CACHE_PATH.read_text())
     name_to_idx = {lbl: i for i, lbl in enumerate(EKMAN_LABELS)}
-    ver_pred = np.array([name_to_idx.get(p, name_to_idx["neutral"])
-                         for p in data["predictions"]], dtype=int)
+    ver_pred = np.array(
+        [name_to_idx.get(p, name_to_idx["neutral"]) for p in data["predictions"]], dtype=int
+    )
     n = len(ver_pred)
     if n != 5427:
-        print(f"WARNING: cache has n={n} (not the full test split); "
-              "rejected-slice stats use the first n examples only")
+        print(
+            f"WARNING: cache has n={n} (not the full test split); "
+            "rejected-slice stats use the first n examples only"
+        )
 
     per_seed_rows: List[Dict] = []
     deltas, pvals = [], []
@@ -208,16 +213,20 @@ def analyze() -> None:
         c = int(((enc_correct == 0) & (ver_correct == 1)).sum())
         p_mc = exact_mcnemar(b, c)
         delta, lo, hi = paired_bootstrap_ci(enc_correct, ver_correct, rng=RNG)
-        per_seed_rows.append({
-            "seed": seed,
-            "n_rejected": int(rej_mask.sum()),
-            "enc_acc": round(float(enc_correct.mean()), 4),
-            "ver_acc": round(float(ver_correct.mean()), 4),
-            "delta_ver_minus_enc": round(delta, 4),
-            "ci95_lo": round(lo, 4), "ci95_hi": round(hi, 4),
-            "mcnemar_b": b, "mcnemar_c": c,
-            "mcnemar_p_exact": round(p_mc, 6),
-        })
+        per_seed_rows.append(
+            {
+                "seed": seed,
+                "n_rejected": int(rej_mask.sum()),
+                "enc_acc": round(float(enc_correct.mean()), 4),
+                "ver_acc": round(float(ver_correct.mean()), 4),
+                "delta_ver_minus_enc": round(delta, 4),
+                "ci95_lo": round(lo, 4),
+                "ci95_hi": round(hi, 4),
+                "mcnemar_b": b,
+                "mcnemar_c": c,
+                "mcnemar_p_exact": round(p_mc, 6),
+            }
+        )
         deltas.append(delta)
         pvals.append(p_mc)
 

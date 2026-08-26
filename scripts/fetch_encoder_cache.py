@@ -61,8 +61,7 @@ def verify(manifest: dict) -> list[str]:
             problems.append(f"missing: {entry['path']}")
         elif p.stat().st_size != entry["bytes"]:
             problems.append(
-                f"wrong size: {entry['path']} "
-                f"({p.stat().st_size} bytes, expected {entry['bytes']})"
+                f"wrong size: {entry['path']} ({p.stat().st_size} bytes, expected {entry['bytes']})"
             )
         elif sha256(p) != entry["sha256"]:
             problems.append(f"checksum mismatch: {entry['path']}")

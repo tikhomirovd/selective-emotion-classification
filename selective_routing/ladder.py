@@ -91,15 +91,24 @@ def build_taxonomy_prompt(text: str) -> str:
     model cannot guess and a fine-tuned one learns from data.
     """
     groups = _ekman_groups()
-    emoji = dict(zip(EKMAN_LABELS, ["\U0001F620", "\U0001F922", "\U0001F628",
-                                    "\U0001F60A", "\U0001F622", "\U0001F632",
-                                    "\U0001F610"]))
+    emoji = dict(
+        zip(
+            EKMAN_LABELS,
+            [
+                "\U0001f620",
+                "\U0001f922",
+                "\U0001f628",
+                "\U0001f60a",
+                "\U0001f622",
+                "\U0001f632",
+                "\U0001f610",
+            ],
+        )
+    )
     parts = []
     for lbl in EKMAN_LABELS:
         extra = groups.get(lbl) or []
-        parts.append(
-            f"{lbl} {emoji[lbl]}" + (f" (also: {', '.join(extra)})" if extra else "")
-        )
+        parts.append(f"{lbl} {emoji[lbl]}" + (f" (also: {', '.join(extra)})" if extra else ""))
     return "Categories: " + " | ".join(parts) + f"\n\nText: {text}\nEmotion:"
 
 
@@ -196,9 +205,7 @@ class RungSpec:
         """The name actually sent to the backend."""
         return self.run_model_id or self.model_id
 
-    def resolved_cache_path(
-        self, task: str = "goemotions", variant: str = "v6"
-    ) -> Path:
+    def resolved_cache_path(self, task: str = "goemotions", variant: str = "v6") -> Path:
         if self.cache_path is not None and task == "goemotions" and variant == "v6":
             return self.cache_path
         # GoEmotions/v6 keeps its original naming so the ladder already computed
@@ -348,7 +355,6 @@ CAVEATS = [
 ]
 
 
-
 # --------------------------------------------------------------------------
 # Pre-existing 4B caches that are the regression anchors for each task. They
 # were produced by the original scripts, not by this one.
@@ -357,4 +363,3 @@ LEGACY_4B_CACHE = {
     "ed": CACHE_ROOT / "ladder/legacy_4b/ed_v6_s42.json",
     "agnews": agnews_artifact("llm_zs_agnews_qwen35-4b_n2000_s42.json"),
 }
-

@@ -24,8 +24,7 @@ from selective_routing.paths import REPO_ROOT as REPO
 from selective_routing.paths import run_artifact
 
 SEED_PATHS = {
-    s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json")
-    for s in (42, 43, 44)
+    s: run_artifact(f"multiseed/seed{s}_llm_all/test_per_sample.json") for s in (42, 43, 44)
 }
 
 LABEL_NAMES = EKMAN_LABELS
@@ -90,15 +89,16 @@ def analyze_seed(seed: int) -> dict[str, object]:
         for j in range(n_classes):
             if i != j and conf_matrix[i, j] > 0:
                 total_errors = int(conf_matrix[i].sum()) - int(conf_matrix[i, i])
-                confusions.append({
-                    "true": LABEL_NAMES[i],
-                    "predicted": LABEL_NAMES[j],
-                    "count": int(conf_matrix[i, j]),
-                    "pct_of_class_errors": round(
-                        conf_matrix[i, j] / max(1, total_errors) * 100,
-                        1
-                    ),
-                })
+                confusions.append(
+                    {
+                        "true": LABEL_NAMES[i],
+                        "predicted": LABEL_NAMES[j],
+                        "count": int(conf_matrix[i, j]),
+                        "pct_of_class_errors": round(
+                            conf_matrix[i, j] / max(1, total_errors) * 100, 1
+                        ),
+                    }
+                )
     confusions.sort(key=lambda x: x["count"], reverse=True)  # type: ignore[arg-type]
 
     mean_conf: dict[str, float] = {}
@@ -141,9 +141,7 @@ def analyze_verifiers_per_class(seed: int) -> dict[str, dict[str, float]]:
         for i, name in enumerate(LABEL_NAMES):
             mask = (labels == i) & rejected
             if mask.sum() > 0:
-                per_class[name] = round(
-                    float((ver_pred[mask] == labels[mask]).mean()), 4
-                )
+                per_class[name] = round(float((ver_pred[mask] == labels[mask]).mean()), 4)
             else:
                 per_class[name] = float("nan")
         result[vt] = per_class
@@ -152,7 +150,8 @@ def analyze_verifiers_per_class(seed: int) -> dict[str, dict[str, float]]:
 
 
 def analyze_corrections_per_class(
-    seed: int, verifier_types: tuple[str, ...] = ("llm_lora", "llm_zs"),
+    seed: int,
+    verifier_types: tuple[str, ...] = ("llm_lora", "llm_zs"),
 ) -> dict[str, dict[str, dict[str, int]]]:
     """How each verifier changes the encoder's answer, per gold class.
 
@@ -206,7 +205,9 @@ def main() -> None:
         all_seeds.append(result)
 
     print("\n--- CLASS DISTRIBUTION (averaged over 3 seeds) ---")
-    print(f"{'Class':<12} {'Full %':>8} {'Rej %':>8} {'Rej rate':>10} {'Enc acc(full)':>14} {'Enc acc(rej)':>13} {'Mean conf':>10}")
+    print(
+        f"{'Class':<12} {'Full %':>8} {'Rej %':>8} {'Rej rate':>10} {'Enc acc(full)':>14} {'Enc acc(rej)':>13} {'Mean conf':>10}"
+    )
     for name in LABEL_NAMES:
         full_pcts = [
             s["full_distribution"][name] / s["n_total"] * 100  # type: ignore[index]
@@ -237,7 +238,9 @@ def main() -> None:
     assert isinstance(confusions, list)
     print(f"{'True':<12} {'Predicted':<12} {'Count':>6} {'% of class errors':>18}")
     for c in confusions[:15]:
-        print(f"{c['true']:<12} {c['predicted']:<12} {c['count']:>6} {c['pct_of_class_errors']:>17.1f}%")
+        print(
+            f"{c['true']:<12} {c['predicted']:<12} {c['count']:>6} {c['pct_of_class_errors']:>17.1f}%"
+        )
 
     print("\n--- VERIFIER PER-CLASS ACCURACY ON REJECTED SLICE (seed 42) ---")
     ver_data = analyze_verifiers_per_class(42)
@@ -259,8 +262,9 @@ def main() -> None:
         print(f"{'Gold class':<12} {'n':>6} {'corrected':>10} {'corrupted':>10} {'net':>6}")
         for name in LABEL_NAMES + ["TOTAL"]:
             c = corrections[42][vt][name]
-            print(f"{name:<12} {c['n']:>6} {c['corrected']:>10} "
-                  f"{c['corrupted']:>10} {c['net']:>+6}")
+            print(
+                f"{name:<12} {c['n']:>6} {c['corrected']:>10} {c['corrupted']:>10} {c['net']:>+6}"
+            )
 
     out_path = REPO / "data" / "results" / "per_class_analysis.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)

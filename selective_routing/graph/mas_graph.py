@@ -29,10 +29,11 @@ VerifierType = Union[EnsembleVerifier, LLMVerifier, SecondEncoderVerifier]
 @dataclass
 class GraphState:
     """Mutable state passed between agent nodes during a single execution."""
+
     text: str
     fast_output: Optional[ClassifierOutput] = None
     confidence_output: Optional[ConfidenceOutput] = None
-    verifier_output: Any = None       # VerifierOutput or None
+    verifier_output: Any = None  # VerifierOutput or None
     total_cost: float = 0.0
     path_taken: List[str] = field(default_factory=list)  # e.g. ["A", "B", "C"]
 
@@ -40,6 +41,7 @@ class GraphState:
 @dataclass
 class GraphResult:
     """Final result returned after the full graph execution."""
+
     pred_label_idx: int
     pred_label: str
     confidence: float
@@ -170,10 +172,11 @@ class MASGraph:
             label_names=label_names,
         )
 
-        return cls(classifier=clf, estimator=est, verifier=verifier,
-                   label_names=label_names)
+        return cls(classifier=clf, estimator=est, verifier=verifier, label_names=label_names)
 
     def __repr__(self) -> str:
-        return (f"MASGraph(A={self.classifier.model_name_or_path!r}, "
-                f"θ={self.estimator.threshold}, "
-                f"C={'None' if self.verifier is None else type(self.verifier).__name__})")
+        return (
+            f"MASGraph(A={self.classifier.model_name_or_path!r}, "
+            f"θ={self.estimator.threshold}, "
+            f"C={'None' if self.verifier is None else type(self.verifier).__name__})"
+        )

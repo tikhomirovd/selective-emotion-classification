@@ -159,10 +159,24 @@ def plot_reliability_diagram(
     ax.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Perfect calibration")
     # Gap (miscalibration)
     valid = ~np.isnan(accs)
-    ax.bar(mids[valid], accs[valid], width=1.0 / n_bins, alpha=0.4,
-           label="Actual", color="steelblue", align="center")
-    ax.bar(mids[valid], mids[valid], width=1.0 / n_bins, alpha=0.2,
-           label="Gap", color="red", align="center")
+    ax.bar(
+        mids[valid],
+        accs[valid],
+        width=1.0 / n_bins,
+        alpha=0.4,
+        label="Actual",
+        color="steelblue",
+        align="center",
+    )
+    ax.bar(
+        mids[valid],
+        mids[valid],
+        width=1.0 / n_bins,
+        alpha=0.2,
+        label="Gap",
+        color="red",
+        align="center",
+    )
 
     ax.set_xlabel("Confidence")
     ax.set_ylabel("Accuracy")

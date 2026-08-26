@@ -33,7 +33,7 @@ class VerifierOutput:
     pred_label: str
     label_names: List[str]
     verifier_type: str
-    cost: float                 # normalised (>1.0 since this is the expensive path)
+    cost: float  # normalised (>1.0 since this is the expensive path)
 
 
 # ---------------------------------------------------------------------------
@@ -138,14 +138,14 @@ class LLMVerifier:
             except ImportError:
                 raise ImportError("pip install openai to use LLMVerifier")
             import os
+
             os.environ.setdefault("NO_PROXY", "localhost,127.0.0.1")
             self._client = OpenAI(api_key=self.api_key, base_url=self.api_base)
         return self._client
 
     def _build_prompt(self, text: str) -> str:
         examples_str = "\n".join(
-            f'Text: {ex["text"]}\nEmotion: {ex["label"]}'
-            for ex in self.few_shot_examples
+            f"Text: {ex['text']}\nEmotion: {ex['label']}" for ex in self.few_shot_examples
         )
         return FEW_SHOT_TEMPLATE.format(
             categories=", ".join(self.label_names),
@@ -156,6 +156,7 @@ class LLMVerifier:
     def _parse_response(self, response_text: str) -> str:
         """Match response to the nearest valid label."""
         import re
+
         # Strip thinking blocks <think>...</think> (Qwen3/3.5 thinking mode)
         text = re.sub(r"<think>.*?</think>", "", response_text, flags=re.DOTALL)
         cleaned = text.strip().lower()

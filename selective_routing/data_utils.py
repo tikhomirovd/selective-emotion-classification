@@ -32,8 +32,8 @@ from selective_routing.agents.label_mapper import DATASET_REGISTRY, LabelMapper
 @dataclass
 class EmotionSample:
     text: str
-    label: str          # original dataset label string
-    label_idx: int      # index in the *source* label set
+    label: str  # original dataset label string
+    label_idx: int  # index in the *source* label set
     dataset: str
     context: Optional[List[str]] = None  # previous utterances (for dialogues)
 
@@ -41,6 +41,7 @@ class EmotionSample:
 # ---------------------------------------------------------------------------
 # Dataset loaders
 # ---------------------------------------------------------------------------
+
 
 def _load_goemotions() -> DatasetDict:
     """
@@ -83,15 +84,18 @@ def _load_cedr(data_dir: str) -> DatasetDict:
         )
     train_df = pd.read_csv(train_path)
     test_df = pd.read_csv(test_path)
-    return DatasetDict({
-        "train": Dataset.from_pandas(train_df),
-        "test": Dataset.from_pandas(test_df),
-    })
+    return DatasetDict(
+        {
+            "train": Dataset.from_pandas(train_df),
+            "test": Dataset.from_pandas(test_df),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # Unified wrapper
 # ---------------------------------------------------------------------------
+
 
 class DatasetWrapper:
     """
@@ -117,8 +121,9 @@ class DatasetWrapper:
         cedr_data_dir: str = "data/cedr",
     ):
         if dataset_name not in DATASET_REGISTRY:
-            raise ValueError(f"Unknown dataset '{dataset_name}'. "
-                             f"Supported: {list(DATASET_REGISTRY)}")
+            raise ValueError(
+                f"Unknown dataset '{dataset_name}'. Supported: {list(DATASET_REGISTRY)}"
+            )
         self.dataset_name = dataset_name
         self.split = split
         self.target_taxonomy = target_taxonomy
@@ -144,8 +149,10 @@ class DatasetWrapper:
             split_key = "valid"
         if split_key not in ds:
             available = list(ds.keys())
-            raise ValueError(f"Split '{self.split}' not found in dataset "
-                             f"'{self.dataset_name}'. Available: {available}")
+            raise ValueError(
+                f"Split '{self.split}' not found in dataset "
+                f"'{self.dataset_name}'. Available: {available}"
+            )
         return ds[split_key]
 
     # ------------------------------------------------------------------
@@ -161,24 +168,28 @@ class DatasetWrapper:
                 # Take the first (simplified set is single-label)
                 label_idx = labels[0]
                 label = label_names[label_idx]
-                samples.append(EmotionSample(
-                    text=row["text"],
-                    label=label,
-                    label_idx=self.mapper.map_to_idx(label),
-                    dataset=self.dataset_name,
-                ))
+                samples.append(
+                    EmotionSample(
+                        text=row["text"],
+                        label=label,
+                        label_idx=self.mapper.map_to_idx(label),
+                        dataset=self.dataset_name,
+                    )
+                )
 
         elif self.dataset_name == "empathetic_dialogues":
             # bdotloh/empathetic-dialogues-contexts: columns = situation, emotion
             for row in raw:
                 label = row["emotion"].lower().strip()
                 text = row["situation"]
-                samples.append(EmotionSample(
-                    text=text,
-                    label=label,
-                    label_idx=self.mapper.map_to_idx(label),
-                    dataset=self.dataset_name,
-                ))
+                samples.append(
+                    EmotionSample(
+                        text=text,
+                        label=label,
+                        label_idx=self.mapper.map_to_idx(label),
+                        dataset=self.dataset_name,
+                    )
+                )
 
         elif self.dataset_name == "cedr":
             # sagteam/cedr_v1: labels is a list of ClassLabel ints
@@ -196,12 +207,14 @@ class DatasetWrapper:
                 else:
                     # Local CSV fallback: plain string column "label"
                     label = str(row.get("label", row.get("labels", ""))).lower().strip()
-                samples.append(EmotionSample(
-                    text=str(row["text"]),
-                    label=label,
-                    label_idx=self.mapper.map_to_idx(label),
-                    dataset=self.dataset_name,
-                ))
+                samples.append(
+                    EmotionSample(
+                        text=str(row["text"]),
+                        label=label,
+                        label_idx=self.mapper.map_to_idx(label),
+                        dataset=self.dataset_name,
+                    )
+                )
 
         return samples
 
@@ -225,12 +238,14 @@ class DatasetWrapper:
 
     def class_distribution(self) -> Dict[str, int]:
         from collections import Counter
+
         return dict(Counter(s.label for s in self._samples))
 
 
 # ---------------------------------------------------------------------------
 # HuggingFace-compatible torch Dataset
 # ---------------------------------------------------------------------------
+
 
 class TokenizedDataset(TorchDataset):
     """

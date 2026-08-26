@@ -18,12 +18,12 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 @dataclass
 class ClassifierOutput:
-    logits: np.ndarray          # shape (C,)
-    probs: np.ndarray           # shape (C,) — softmax
+    logits: np.ndarray  # shape (C,)
+    probs: np.ndarray  # shape (C,) — softmax
     pred_label_idx: int
     pred_label: str
     label_names: List[str]
-    cost: float = 1.0           # normalised cost (1.0 = one encoder pass)
+    cost: float = 1.0  # normalised cost (1.0 = one encoder pass)
 
 
 class FastClassifier:
@@ -99,7 +99,7 @@ class FastClassifier:
         outputs: List[ClassifierOutput] = []
 
         for i in range(0, len(texts), self.batch_size):
-            batch_texts = texts[i: i + self.batch_size]
+            batch_texts = texts[i : i + self.batch_size]
             enc = self.tokenizer(
                 batch_texts,
                 max_length=self.max_length,
@@ -118,13 +118,15 @@ class FastClassifier:
                 exp_l = np.exp(shifted)
                 probs = exp_l / exp_l.sum()
                 idx = int(probs.argmax())
-                outputs.append(ClassifierOutput(
-                    logits=logits,
-                    probs=probs,
-                    pred_label_idx=idx,
-                    pred_label=self.label_names[idx],
-                    label_names=self.label_names,
-                ))
+                outputs.append(
+                    ClassifierOutput(
+                        logits=logits,
+                        probs=probs,
+                        pred_label_idx=idx,
+                        pred_label=self.label_names[idx],
+                        label_names=self.label_names,
+                    )
+                )
 
         return outputs
 
@@ -135,5 +137,7 @@ class FastClassifier:
 
     # ------------------------------------------------------------------
     def __repr__(self) -> str:
-        return (f"FastClassifier(model={self.model_name_or_path!r}, "
-                f"num_labels={self.num_labels}, device={self.device})")
+        return (
+            f"FastClassifier(model={self.model_name_or_path!r}, "
+            f"num_labels={self.num_labels}, device={self.device})"
+        )

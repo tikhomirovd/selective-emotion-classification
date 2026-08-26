@@ -57,10 +57,10 @@ class BaselineResult:
     macro_f1: float
     accuracy: float
     per_class_f1: Dict[str, float]
-    calibration: Dict[str, float]   # ECE, MCE, Brier
-    probs: np.ndarray               # (N, C) — for calibration plots
-    preds: np.ndarray               # (N,)
-    labels: np.ndarray              # (N,)
+    calibration: Dict[str, float]  # ECE, MCE, Brier
+    probs: np.ndarray  # (N, C) — for calibration plots
+    preds: np.ndarray  # (N,)
+    labels: np.ndarray  # (N,)
     mode: str
 
 
@@ -97,8 +97,10 @@ class SingleModelBaseline:
         self.max_length = max_length
 
         if device is None:
-            device = "cuda" if torch.cuda.is_available() else (
-                "mps" if torch.backends.mps.is_available() else "cpu"
+            device = (
+                "cuda"
+                if torch.cuda.is_available()
+                else ("mps" if torch.backends.mps.is_available() else "cpu")
             )
         self.device = device
         self.scaler: Optional[TemperatureScaler] = None
@@ -193,14 +195,20 @@ class SingleModelBaseline:
         calib = calibration_summary(probs, labels)
 
         return BaselineResult(
-            macro_f1=macro_f1, accuracy=accuracy,
-            per_class_f1=per_class_f1, calibration=calib,
-            probs=probs, preds=preds, labels=labels, mode="encoder",
+            macro_f1=macro_f1,
+            accuracy=accuracy,
+            per_class_f1=per_class_f1,
+            calibration=calib,
+            probs=probs,
+            preds=preds,
+            labels=labels,
+            mode="encoder",
         )
 
     # ------------------------------------------------------------------
     def _evaluate_llm(self, wrapper: DatasetWrapper) -> BaselineResult:
         from selective_routing.agents.verifier import LLMVerifier
+
         verifier = LLMVerifier(
             label_names=self.label_names,
             model=self.model_name,
@@ -227,16 +235,22 @@ class SingleModelBaseline:
         calib = calibration_summary(probs, labels)
 
         return BaselineResult(
-            macro_f1=macro_f1, accuracy=accuracy,
-            per_class_f1=per_class_f1, calibration=calib,
-            probs=probs, preds=preds, labels=labels, mode="llm",
+            macro_f1=macro_f1,
+            accuracy=accuracy,
+            per_class_f1=per_class_f1,
+            calibration=calib,
+            probs=probs,
+            preds=preds,
+            labels=labels,
+            mode="llm",
         )
 
     # ------------------------------------------------------------------
     def _get_logits(self, wrapper: DatasetWrapper) -> tuple[np.ndarray, np.ndarray]:
         """Run encoder inference and return (logits, labels)."""
-        tokenizer = getattr(self, "_tokenizer", None) or \
-            AutoTokenizer.from_pretrained(self.model_name)
+        tokenizer = getattr(self, "_tokenizer", None) or AutoTokenizer.from_pretrained(
+            self.model_name
+        )
         model = getattr(self, "_model", None)
         if model is None:
             raise RuntimeError("Call .train() or load a checkpoint first.")

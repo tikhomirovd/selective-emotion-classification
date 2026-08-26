@@ -26,12 +26,13 @@ from selective_routing.search.config_space import GraphConfig
 @dataclass
 class FitnessResult:
     """Fitness values for a single graph configuration."""
-    macro_f1_all: float          # macro-F1 on all samples
-    macro_f1_accepted: float     # macro-F1 on accepted samples only
-    coverage_at_5pct_risk: float # fraction accepted when error ≤ 5%
+
+    macro_f1_all: float  # macro-F1 on all samples
+    macro_f1_accepted: float  # macro-F1 on accepted samples only
+    coverage_at_5pct_risk: float  # fraction accepted when error ≤ 5%
     coverage_at_10pct_risk: float
-    avg_cost: float              # average cost per sample
-    verifier_call_rate: float    # fraction of samples routed to verifier
+    avg_cost: float  # average cost per sample
+    verifier_call_rate: float  # fraction of samples routed to verifier
     # Scalar for easy comparison (higher = better overall)
     scalar: float = 0.0
 
@@ -47,7 +48,7 @@ class FitnessResult:
 
 
 def evaluate_graph(
-    graph_results,          # list of GraphResult from MASGraph.run_batch
+    graph_results,  # list of GraphResult from MASGraph.run_batch
     true_labels: np.ndarray,
     config: GraphConfig,
     router: Optional[Router] = None,
@@ -79,8 +80,9 @@ def evaluate_graph(
     fast_accepted = confs > config.confidence_threshold
     if fast_accepted.sum() > 0:
         macro_f1_accepted = float(
-            f1_score(true_labels[fast_accepted], preds[fast_accepted],
-                     average="macro", zero_division=0)
+            f1_score(
+                true_labels[fast_accepted], preds[fast_accepted], average="macro", zero_division=0
+            )
         )
     else:
         macro_f1_accepted = 0.0
@@ -100,7 +102,7 @@ def evaluate_graph(
     scalar = (
         0.5 * macro_f1_accepted
         + 0.3 * coverages_5
-        - 0.2 * (avg_cost / 10.0)   # normalise cost to [0, 1]
+        - 0.2 * (avg_cost / 10.0)  # normalise cost to [0, 1]
     )
 
     return FitnessResult(
@@ -137,6 +139,7 @@ def _coverage_at_risk(
 # ---------------------------------------------------------------------------
 # Pareto non-domination sorting  (for NSGA-II style selection)
 # ---------------------------------------------------------------------------
+
 
 def non_dominated_sort(fitness_list: List[FitnessResult]) -> List[List[int]]:
     """

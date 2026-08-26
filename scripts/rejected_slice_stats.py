@@ -58,6 +58,7 @@ RNG = np.random.default_rng(BOOTSTRAP_SEED)
 OUT_CSV = REPO / "data/results/rejected_slice_stats.csv"
 OUT_JSON = REPO / "data/results/rejected_slice_stats.json"
 
+
 def main() -> None:
     verifiers = load_all_cached_verifiers("goemotions")
     print(f"loaded verifiers: {sorted(verifiers)}")
@@ -84,19 +85,21 @@ def main() -> None:
             c = int(((enc_correct == 0) & (ver_correct == 1)).sum())
             p_mc = exact_mcnemar(b, c)
             delta, lo, hi = paired_bootstrap_ci(enc_correct, ver_correct, rng=RNG)
-            per_seed.append({
-                "verifier": vt,
-                "seed": seed,
-                "n_rejected": int(rej_mask.sum()),
-                "enc_acc": round(float(enc_correct.mean()), 4),
-                "ver_acc": round(float(ver_correct.mean()), 4),
-                "delta_ver_minus_enc": round(delta, 4),
-                "ci95_lo": round(lo, 4),
-                "ci95_hi": round(hi, 4),
-                "mcnemar_b_enc_only_correct": b,
-                "mcnemar_c_ver_only_correct": c,
-                "mcnemar_p_exact": round(p_mc, 4),
-            })
+            per_seed.append(
+                {
+                    "verifier": vt,
+                    "seed": seed,
+                    "n_rejected": int(rej_mask.sum()),
+                    "enc_acc": round(float(enc_correct.mean()), 4),
+                    "ver_acc": round(float(ver_correct.mean()), 4),
+                    "delta_ver_minus_enc": round(delta, 4),
+                    "ci95_lo": round(lo, 4),
+                    "ci95_hi": round(hi, 4),
+                    "mcnemar_b_enc_only_correct": b,
+                    "mcnemar_c_ver_only_correct": c,
+                    "mcnemar_p_exact": round(p_mc, 4),
+                }
+            )
             deltas.append(delta)
             pvals.append(p_mc)
 
@@ -117,22 +120,33 @@ def main() -> None:
 
     # Write JSON
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps({
-        "per_seed_rows": all_rows,
-        "aggregated_per_verifier": agg,
-        "config": {
-            "n_bootstrap": N_BOOT,
-            "alpha": ALPHA,
-            "seeds": [42, 43, 44],
-        },
-    }, indent=2))
+    OUT_JSON.write_text(
+        json.dumps(
+            {
+                "per_seed_rows": all_rows,
+                "aggregated_per_verifier": agg,
+                "config": {
+                    "n_bootstrap": N_BOOT,
+                    "alpha": ALPHA,
+                    "seeds": [42, 43, 44],
+                },
+            },
+            indent=2,
+        )
+    )
 
     # Write CSV (per-seed rows + aggregated rows side by side)
     fieldnames = [
-        "verifier", "seed", "n_rejected",
-        "enc_acc", "ver_acc",
-        "delta_ver_minus_enc", "ci95_lo", "ci95_hi",
-        "mcnemar_b_enc_only_correct", "mcnemar_c_ver_only_correct",
+        "verifier",
+        "seed",
+        "n_rejected",
+        "enc_acc",
+        "ver_acc",
+        "delta_ver_minus_enc",
+        "ci95_lo",
+        "ci95_hi",
+        "mcnemar_b_enc_only_correct",
+        "mcnemar_c_ver_only_correct",
         "mcnemar_p_exact",
     ]
     with OUT_CSV.open("w", newline="") as f:
@@ -146,9 +160,11 @@ def main() -> None:
     print("\n=== Aggregated per verifier (mean delta over 3 seeds; Stouffer p) ===")
     for vt, a in sorted(agg.items()):
         sig = "*" if a["significant_at_alpha_0.05"] else " "
-        print(f"  {vt:28s}  delta={a['mean_delta_ver_minus_enc']:+.4f}"
-              f" ±{a['std_delta_ver_minus_enc']:.4f}  "
-              f"Stouffer p={a['stouffer_combined_p_two_sided']:.4f} {sig}")
+        print(
+            f"  {vt:28s}  delta={a['mean_delta_ver_minus_enc']:+.4f}"
+            f" ±{a['std_delta_ver_minus_enc']:.4f}  "
+            f"Stouffer p={a['stouffer_combined_p_two_sided']:.4f} {sig}"
+        )
 
 
 if __name__ == "__main__":

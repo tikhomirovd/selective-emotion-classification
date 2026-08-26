@@ -127,9 +127,7 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     return e / e.sum(axis=1, keepdims=True)
 
 
-def get_logits(
-    wrapper: DatasetWrapper, model: torch.nn.Module, tokenizer, batch_size: int = 64
-):
+def get_logits(wrapper: DatasetWrapper, model: torch.nn.Module, tokenizer, batch_size: int = 64):
     ds = TokenizedDataset(wrapper, tokenizer, MAX_LEN)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
     all_logits, all_labels = [], []
@@ -182,10 +180,7 @@ def make_eval_fn(
         # Fold verifier predictions into rejected samples (if any).
         preds = encoder_preds.copy()
         verifier_was_invoked = False
-        if (
-            config.verifier_type in cached_verifiers
-            and rejected_mask.any()
-        ):
+        if config.verifier_type in cached_verifiers and rejected_mask.any():
             ver = cached_verifiers[config.verifier_type]
             # Cached predictions are aligned to the same test-set indices.
             preds[rejected_mask] = ver.pred_idx[: len(preds)][rejected_mask]
@@ -194,9 +189,9 @@ def make_eval_fn(
         errors = (preds != labels).astype(float)
 
         f1_accepted = (
-            float(f1_score(labels[fast_mask], preds[fast_mask],
-                           average="macro", zero_division=0))
-            if fast_mask.sum() > 0 else 0.0
+            float(f1_score(labels[fast_mask], preds[fast_mask], average="macro", zero_division=0))
+            if fast_mask.sum() > 0
+            else 0.0
         )
         f1_all = float(f1_score(labels, preds, average="macro", zero_division=0))
 
@@ -282,18 +277,19 @@ def make_conformal_eval_fn(
             # already agrees there. We keep argmax for safety.
             pass
 
-        if (
-            config.verifier_type in cached_verifiers
-            and rejected_mask.any()
-        ):
+        if config.verifier_type in cached_verifiers and rejected_mask.any():
             ver = cached_verifiers[config.verifier_type]
             preds[rejected_mask] = ver.pred_idx[: len(preds)][rejected_mask]
 
         f1_all = float(f1_score(labels, preds, average="macro", zero_division=0))
         f1_accepted = (
-            float(f1_score(labels[accepted_mask], preds[accepted_mask],
-                           average="macro", zero_division=0))
-            if accepted_mask.sum() > 0 else 0.0
+            float(
+                f1_score(
+                    labels[accepted_mask], preds[accepted_mask], average="macro", zero_division=0
+                )
+            )
+            if accepted_mask.sum() > 0
+            else 0.0
         )
 
         # Conformal coverage on accepted: fraction of singleton sets whose
@@ -301,7 +297,8 @@ def make_conformal_eval_fn(
         # the conformal guarantee to bound.
         emp_cov = (
             float((preds[accepted_mask] == labels[accepted_mask]).mean())
-            if accepted_mask.sum() > 0 else 0.0
+            if accepted_mask.sum() > 0
+            else 0.0
         )
         cov_gap = emp_cov - (1.0 - alpha)
         # Map to the "coverage_at_5pct_risk" slot for backward compatibility:
@@ -361,9 +358,13 @@ def run_search(
     log.info(f"[seed={seed}] loading checkpoint {ckpts[-1]}")
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(
-        str(ckpts[-1]), num_labels=len(EKMAN_LABELS), ignore_mismatched_sizes=True
-    ).to(DEVICE).eval()
+    model = (
+        AutoModelForSequenceClassification.from_pretrained(
+            str(ckpts[-1]), num_labels=len(EKMAN_LABELS), ignore_mismatched_sizes=True
+        )
+        .to(DEVICE)
+        .eval()
+    )
 
     log.info(f"[seed={seed}] computing logits (val + test)")
     ge_val = DatasetWrapper("goemotions", split="validation", target_taxonomy="ekman")
@@ -394,12 +395,9 @@ def run_search(
         cached_verifiers_test = load_all_cached_verifiers("goemotions")
         # Restrict to the requested types
         cached_verifiers_test = {
-            k: v for k, v in cached_verifiers_test.items()
-            if k in allowed_llm_verifiers
+            k: v for k, v in cached_verifiers_test.items() if k in allowed_llm_verifiers
         }
-        log.info(
-            f"[seed={seed}] loaded cached LLM verifiers: {list(cached_verifiers_test.keys())}"
-        )
+        log.info(f"[seed={seed}] loaded cached LLM verifiers: {list(cached_verifiers_test.keys())}")
 
     # For search-time fitness on the validation split, we don't have cached
     # verifier predictions on val (the diploma_agents runs only produced
@@ -412,14 +410,20 @@ def run_search(
     if conformal_alpha is not None:
         log.info(f"[seed={seed}] using conformal objective (alpha={conformal_alpha})")
         eval_fn = make_conformal_eval_fn(
-            probs_test_raw, probs_test_cal, labels_test,
-            probs_val_raw, probs_val_cal, labels_val,
+            probs_test_raw,
+            probs_test_cal,
+            labels_test,
+            probs_val_raw,
+            probs_val_cal,
+            labels_val,
             alpha=conformal_alpha,
             cached_verifiers=cached_verifiers_test,
         )
     elif allowed_llm_verifiers:
         eval_fn = make_eval_fn(
-            probs_test_raw, probs_test_cal, labels_test,
+            probs_test_raw,
+            probs_test_cal,
+            labels_test,
             cached_verifiers=cached_verifiers_test,
         )
     else:
@@ -430,42 +434,66 @@ def run_search(
         classifier_models=[model_name],
     )
     seed_configs = [
-        GraphConfig(classifier_model=model_name, confidence_threshold=0.7,
-                    confidence_method="max_prob", verifier_type=None,
-                    use_temperature_scaling=True),
-        GraphConfig(classifier_model=model_name, confidence_threshold=0.8,
-                    confidence_method="entropy", verifier_type=None,
-                    use_temperature_scaling=True),
-        GraphConfig(classifier_model=model_name, confidence_threshold=0.9,
-                    confidence_method="margin", verifier_type=None,
-                    use_temperature_scaling=True),
+        GraphConfig(
+            classifier_model=model_name,
+            confidence_threshold=0.7,
+            confidence_method="max_prob",
+            verifier_type=None,
+            use_temperature_scaling=True,
+        ),
+        GraphConfig(
+            classifier_model=model_name,
+            confidence_threshold=0.8,
+            confidence_method="entropy",
+            verifier_type=None,
+            use_temperature_scaling=True,
+        ),
+        GraphConfig(
+            classifier_model=model_name,
+            confidence_threshold=0.9,
+            confidence_method="margin",
+            verifier_type=None,
+            use_temperature_scaling=True,
+        ),
     ]
     search = EvolutionarySearch(
-        config_space=space, eval_fn=eval_fn,
-        population_size=20, n_generations=15,
-        mutation_rate=0.8, crossover_rate=0.3,
+        config_space=space,
+        eval_fn=eval_fn,
+        population_size=20,
+        n_generations=15,
+        mutation_rate=0.8,
+        crossover_rate=0.3,
         seed_configs=seed_configs,
         log_dir=str(out_dir / "search_logs"),
-        use_pareto=True, random_seed=seed,
+        use_pareto=True,
+        random_seed=seed,
     )
     log.info(f"[seed={seed}] starting search ({search.pop_size * search.n_generations} evals)")
     t0 = time.time()
     result = search.run()
-    log.info(f"[seed={seed}] search done in {time.time()-t0:.1f}s; "
-             f"pareto={len(result.pareto_front)}, "
-             f"best_scalar={result.best_scalar.fitness.scalar:.4f}")
+    log.info(
+        f"[seed={seed}] search done in {time.time() - t0:.1f}s; "
+        f"pareto={len(result.pareto_front)}, "
+        f"best_scalar={result.best_scalar.fitness.scalar:.4f}"
+    )
 
     best_cfg = result.best_scalar.config
     if conformal_alpha is not None:
         test_eval_fn = make_conformal_eval_fn(
-            probs_test_raw, probs_test_cal, labels_test,
-            probs_val_raw, probs_val_cal, labels_val,
+            probs_test_raw,
+            probs_test_cal,
+            labels_test,
+            probs_val_raw,
+            probs_val_cal,
+            labels_val,
             alpha=conformal_alpha,
             cached_verifiers=cached_verifiers_test,
         )
     else:
         test_eval_fn = make_eval_fn(
-            probs_test_raw, probs_test_cal, labels_test,
+            probs_test_raw,
+            probs_test_cal,
+            labels_test,
             cached_verifiers=cached_verifiers_test,
         )
     fit_test = test_eval_fn(best_cfg)
@@ -475,18 +503,20 @@ def run_search(
     # to the reviewer's Major-#2/#3 concerns.
     pareto_dump = []
     for ind in result.pareto_front:
-        pareto_dump.append({
-            "config": ind.config.to_dict(),
-            "val_fitness": {
-                "macro_f1_all": ind.fitness.macro_f1_all,
-                "macro_f1_accepted": ind.fitness.macro_f1_accepted,
-                "coverage_at_5pct_risk": ind.fitness.coverage_at_5pct_risk,
-                "coverage_at_10pct_risk": ind.fitness.coverage_at_10pct_risk,
-                "avg_cost": ind.fitness.avg_cost,
-                "verifier_call_rate": ind.fitness.verifier_call_rate,
-                "scalar": ind.fitness.scalar,
-            },
-        })
+        pareto_dump.append(
+            {
+                "config": ind.config.to_dict(),
+                "val_fitness": {
+                    "macro_f1_all": ind.fitness.macro_f1_all,
+                    "macro_f1_accepted": ind.fitness.macro_f1_accepted,
+                    "coverage_at_5pct_risk": ind.fitness.coverage_at_5pct_risk,
+                    "coverage_at_10pct_risk": ind.fitness.coverage_at_10pct_risk,
+                    "avg_cost": ind.fitness.avg_cost,
+                    "verifier_call_rate": ind.fitness.verifier_call_rate,
+                    "scalar": ind.fitness.scalar,
+                },
+            }
+        )
 
     payload = {
         "seed": seed,
@@ -510,9 +540,7 @@ def run_search(
         },
         "pareto_front": pareto_dump,
     }
-    (out_dir / "best_config.json").write_text(
-        json.dumps(payload, indent=2)
-    )
+    (out_dir / "best_config.json").write_text(json.dumps(payload, indent=2))
     # Also dump per-sample predictions on the test set so aggregate_multiseed
     # can do paired bootstrap CIs vs RoBERTa baseline. If the best config
     # uses a cached LLM verifier, the dumped preds are post-verifier (i.e.
@@ -520,7 +548,7 @@ def run_search(
     probs_test_chosen = probs_test_cal if best_cfg.use_temperature_scaling else probs_test_raw
     confs = _conf_scores(probs_test_chosen, best_cfg.confidence_method)
     preds_all = probs_test_chosen.argmax(axis=1).copy()
-    accepted = (confs >= best_cfg.confidence_threshold)
+    accepted = confs >= best_cfg.confidence_threshold
     if best_cfg.verifier_type in cached_verifiers_test and (~accepted).any():
         ver = cached_verifiers_test[best_cfg.verifier_type]
         preds_all[~accepted] = ver.pred_idx[: len(preds_all)][~accepted]
@@ -532,10 +560,12 @@ def run_search(
         "verifier_type": best_cfg.verifier_type,
     }
     (out_dir / "test_per_sample.json").write_text(json.dumps(per_sample))
-    log.info(f"[seed={seed}] test F1_all={fit_test.macro_f1_all:.4f}  "
-             f"F1_acc={fit_test.macro_f1_accepted:.4f}  "
-             f"cov5={fit_test.coverage_at_5pct_risk:.4f}  "
-             f"cost={fit_test.avg_cost:.2f}")
+    log.info(
+        f"[seed={seed}] test F1_all={fit_test.macro_f1_all:.4f}  "
+        f"F1_acc={fit_test.macro_f1_accepted:.4f}  "
+        f"cov5={fit_test.coverage_at_5pct_risk:.4f}  "
+        f"cost={fit_test.avg_cost:.2f}"
+    )
     log.info(f"[seed={seed}] wrote {out_dir / 'best_config.json'}")
 
 
@@ -545,16 +575,33 @@ def run_search(
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--seed", type=int, required=True)
-    p.add_argument("--root", type=Path, default=ROOT,
-                   help="Root directory for multiseed artifacts (default: experiments/multiseed)")
-    p.add_argument("--model-name", type=str, default=DEFAULT_MODEL_NAME,
-                   help="HuggingFace model name for the encoder (default: roberta-base)")
-    p.add_argument("--skip-train", action="store_true",
-                   help="Skip baseline training (use existing checkpoint).")
-    p.add_argument("--eval-only", action="store_true",
-                   help="Skip training and just re-run search on existing checkpoint.")
     p.add_argument(
-        "--allow-llm-verifier", action="append", default=None, metavar="TYPE",
+        "--root",
+        type=Path,
+        default=ROOT,
+        help="Root directory for multiseed artifacts (default: experiments/multiseed)",
+    )
+    p.add_argument(
+        "--model-name",
+        type=str,
+        default=DEFAULT_MODEL_NAME,
+        help="HuggingFace model name for the encoder (default: roberta-base)",
+    )
+    p.add_argument(
+        "--skip-train",
+        action="store_true",
+        help="Skip baseline training (use existing checkpoint).",
+    )
+    p.add_argument(
+        "--eval-only",
+        action="store_true",
+        help="Skip training and just re-run search on existing checkpoint.",
+    )
+    p.add_argument(
+        "--allow-llm-verifier",
+        action="append",
+        default=None,
+        metavar="TYPE",
         help=(
             "Enable a cached LLM verifier slot in the NSGA-II search. Repeatable. "
             f"Choices: {CACHED_VERIFIER_TYPES}. Implies search uses test-split "
@@ -563,7 +610,10 @@ def main():
         ),
     )
     p.add_argument(
-        "--llm-cost-ratio", type=float, default=None, metavar="R",
+        "--llm-cost-ratio",
+        type=float,
+        default=None,
+        metavar="R",
         help=(
             "Override the cost of one LLM call (in encoder-forward units). "
             "Default 10.0. Use to run the A3 cost-ratio sensitivity sweep "
@@ -571,18 +621,24 @@ def main():
         ),
     )
     p.add_argument(
-        "--out-suffix", type=str, default="",
+        "--out-suffix",
+        type=str,
+        default="",
         help=(
             "Suffix appended to the output directory under {root}/seed{seed}. "
             "Use to keep multiple runs side-by-side (e.g. _llm_all, _cost50)."
         ),
     )
     p.add_argument(
-        "--overwrite", action="store_true",
+        "--overwrite",
+        action="store_true",
         help="Overwrite an existing best_config.json in the out dir.",
     )
     p.add_argument(
-        "--conformal-alpha", type=float, default=None, metavar="ALPHA",
+        "--conformal-alpha",
+        type=float,
+        default=None,
+        metavar="ALPHA",
         help=(
             "Switch the search objective from confidence-gate to split-conformal "
             "singleton-set acceptance at the given miscoverage level. Recommended: "
@@ -593,15 +649,17 @@ def main():
 
     seed_dir = args.root / f"seed{args.seed}"
     ckpt_dir = seed_dir / _ckpt_subdir(args.model_name)
-    out_dir = seed_dir if not args.out_suffix else seed_dir.with_name(
-        f"seed{args.seed}{args.out_suffix}"
+    out_dir = (
+        seed_dir if not args.out_suffix else seed_dir.with_name(f"seed{args.seed}{args.out_suffix}")
     )
 
     if not (args.skip_train or args.eval_only):
         train_baseline(args.seed, ckpt_dir, model_name=args.model_name)
 
     run_search(
-        args.seed, ckpt_dir, out_dir,
+        args.seed,
+        ckpt_dir,
+        out_dir,
         model_name=args.model_name,
         allowed_llm_verifiers=args.allow_llm_verifier,
         llm_cost_ratio=args.llm_cost_ratio,

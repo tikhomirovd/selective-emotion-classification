@@ -61,8 +61,8 @@ from selective_routing.prompts import (
 from selective_routing.prompts import AG_SYSTEM_PROMPT as SYSTEM_PROMPT
 from selective_routing.stats import exact_mcnemar
 
-SEED = 42                      # split seed: frozen indices and the LLM cache
-TRAIN_SEEDS = (42, 43, 44)     # encoder fine-tuning seeds, as on GoEmotions
+SEED = 42  # split seed: frozen indices and the LLM cache
+TRAIN_SEEDS = (42, 43, 44)  # encoder fine-tuning seeds, as on GoEmotions
 N_TRAIN, N_VAL, N_TEST = 20_000, 2_000, 2_000
 MAX_LEN = 128
 MODEL_LLM = "qwen3.5:4b"
@@ -71,7 +71,9 @@ MODEL_LLM = "qwen3.5:4b"
 # under data/cache/agnews/ so the analysis stage works from a clean clone.
 WORK = EXPERIMENTS_ROOT / "rebuttal_agnews"
 SPLIT_PATH = REPO / "data/splits/agnews_seed42.json"
-LLM_CACHE_NAME = f"llm_zs_agnews_{MODEL_LLM.replace(':', '-').replace('.', '')}_n{N_TEST}_s{SEED}.json"
+LLM_CACHE_NAME = (
+    f"llm_zs_agnews_{MODEL_LLM.replace(':', '-').replace('.', '')}_n{N_TEST}_s{SEED}.json"
+)
 LLM_CACHE = agnews_artifact(LLM_CACHE_NAME)
 LLM_JSONL = WORK / "llm_zs_agnews_raw.jsonl"
 OUT_JSON = REPO / "data/results/agnews_transfer.json"
@@ -89,6 +91,7 @@ def encoder_dir(seed: int) -> Path:
     if seed == SEED and legacy.exists():
         return legacy.parent
     return agnews_artifact(f"enc_seed{seed}")
+
 
 def softmax(logits: np.ndarray) -> np.ndarray:
     shifted = logits - logits.max(axis=1, keepdims=True)
@@ -126,8 +129,10 @@ def load_split() -> Dict[str, List[int]]:
         "test": [int(i) for i in test_idx],
     }
     SPLIT_PATH.write_text(json.dumps(payload))
-    print(f"froze split -> {SPLIT_PATH} "
-          f"(train={len(train_idx)}, val={len(val_idx)}, test={len(test_idx)})")
+    print(
+        f"froze split -> {SPLIT_PATH} "
+        f"(train={len(train_idx)}, val={len(val_idx)}, test={len(test_idx)})"
+    )
     return payload
 
 
@@ -138,8 +143,7 @@ class ListWrapper:
         from selective_routing.data_utils import EmotionSample
 
         self._samples = [
-            EmotionSample(text=t, label=AG_LABELS[li], label_idx=int(li),
-                          dataset="agnews")
+            EmotionSample(text=t, label=AG_LABELS[li], label_idx=int(li), dataset="agnews")
             for t, li in zip(texts, label_idxs)
         ]
 
@@ -220,13 +224,24 @@ def stage_train(seed: int = SEED, keep_checkpoints: bool = False) -> None:
     np.save(out_dir / "val_labels.npy", val_labels)
     np.save(out_dir / "test_logits.npy", test_logits)
     np.save(out_dir / "test_labels.npy", test_labels)
-    (out_dir / "meta.json").write_text(json.dumps({
-        "temperature": float(scaler.temperature),
-        "train_minutes": round((time.time() - t0) / 60, 1),
-        "n_train": len(wr["train"]), "n_val": len(wr["val"]),
-        "n_test": len(wr["test"]), "seed": seed, "split_seed": SEED,
-        "model": "roberta-base", "epochs": 2, "batch_size": 32, "lr": 2e-5,
-    }, indent=2))
+    (out_dir / "meta.json").write_text(
+        json.dumps(
+            {
+                "temperature": float(scaler.temperature),
+                "train_minutes": round((time.time() - t0) / 60, 1),
+                "n_train": len(wr["train"]),
+                "n_val": len(wr["val"]),
+                "n_test": len(wr["test"]),
+                "seed": seed,
+                "split_seed": SEED,
+                "model": "roberta-base",
+                "epochs": 2,
+                "batch_size": 32,
+                "lr": 2e-5,
+            },
+            indent=2,
+        )
+    )
 
     # HF checkpoints are ~1.4 GB per epoch and are not needed once the logits
     # on the frozen splits are cached.
@@ -240,18 +255,21 @@ def stage_train(seed: int = SEED, keep_checkpoints: bool = False) -> None:
 # ---------------------------------------------------------------------------
 def ollama_chat(model: str, system: str, user: str, *, timeout: float = 120.0) -> str:
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-    payload = json.dumps({
-        "model": model,
-        "think": False,
-        "stream": False,
-        "options": {"temperature": 0.0, "num_predict": 32},
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-    }).encode()
+    payload = json.dumps(
+        {
+            "model": model,
+            "think": False,
+            "stream": False,
+            "options": {"temperature": 0.0, "num_predict": 32},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+    ).encode()
     req = urllib.request.Request(
-        f"{host}/api/chat", data=payload,
+        f"{host}/api/chat",
+        data=payload,
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -267,8 +285,13 @@ def classify_one(idx: int, text: str) -> Dict:
         try:
             raw = ollama_chat(MODEL_LLM, SYSTEM_PROMPT, user)
             pred, ok = parse_topic_response(raw)
-            return {"idx": idx, "raw": raw, "pred": pred, "parse_ok": ok,
-                    "elapsed_s": time.time() - t0}
+            return {
+                "idx": idx,
+                "raw": raw,
+                "pred": pred,
+                "parse_ok": ok,
+                "elapsed_s": time.time() - t0,
+            }
         except Exception as e:  # noqa: BLE001 — retry any transport error
             last = e
             time.sleep(2.0 * (attempt + 1))
@@ -313,15 +336,20 @@ def stage_llm(limit: int | None, concurrency: int) -> None:
     acc = accuracy_score(gold_n, preds)
     fail = 1 - float(np.mean([done[i]["parse_ok"] for i in range(n)]))
     payload = {
-        "config": {"dataset": "ag_news", "n_samples": n, "n_shot": 0,
-                   "seed": SEED, "model": MODEL_LLM, "concurrency": concurrency},
+        "config": {
+            "dataset": "ag_news",
+            "n_samples": n,
+            "n_shot": 0,
+            "seed": SEED,
+            "model": MODEL_LLM,
+            "concurrency": concurrency,
+        },
         "predictions": preds,
         "gold_labels": gold_n,
         "macro_f1": round(float(macro), 6),
         "accuracy": round(float(acc), 6),
         "parse_failure_rate": round(fail, 4),
-        "avg_time_per_sample_s": round(
-            float(np.mean([done[i]["elapsed_s"] for i in range(n)])), 4),
+        "avg_time_per_sample_s": round(float(np.mean([done[i]["elapsed_s"] for i in range(n)])), 4),
         "total_time_s": round(time.time() - t0, 1),
     }
     (WORK / LLM_CACHE_NAME).write_text(json.dumps(payload, ensure_ascii=False))
@@ -337,8 +365,9 @@ def _load_llm_predictions(test_labels: np.ndarray) -> tuple[np.ndarray, Dict]:
     llm = json.loads(agnews_artifact(LLM_CACHE_NAME).read_text())
     name_to_idx = {lbl: i for i, lbl in enumerate(AG_LABELS)}
     llm_pred = np.array([name_to_idx[p] for p in llm["predictions"]], dtype=int)
-    assert len(llm_pred) == len(test_labels), \
+    assert len(llm_pred) == len(test_labels), (
         f"LLM cache n={len(llm_pred)} != test n={len(test_labels)}"
+    )
     gold_llm = np.array([name_to_idx[g] for g in llm["gold_labels"]], dtype=int)
     assert (gold_llm == test_labels).all(), "gold labels misaligned"
     return llm_pred, llm
@@ -374,24 +403,26 @@ def _analyze_seed(seed: int, llm_pred: np.ndarray | None = None) -> Dict:
         c_disc = int(((e == 0) & (v == 1)).sum())
         hybrid = enc_pred.copy()
         hybrid[fwd] = llm_pred[fwd]
-        rows.append({
-            "seed": seed,
-            "budget": b,
-            "n_fwd": n_fwd,
-            "enc_acc_on_slice": round(float(e.mean()), 4),
-            "llm_acc_on_slice": round(float(v.mean()), 4),
-            "delta": round(float(v.mean() - e.mean()), 4),
-            "mcnemar_b": b_disc,
-            "mcnemar_c": c_disc,
-            "p_exact": float(exact_mcnemar(b_disc, c_disc)),
-            "hybrid_full_macro_f1": round(
-                float(f1_score(test_labels, hybrid, average="macro")), 4),
-        })
+        rows.append(
+            {
+                "seed": seed,
+                "budget": b,
+                "n_fwd": n_fwd,
+                "enc_acc_on_slice": round(float(e.mean()), 4),
+                "llm_acc_on_slice": round(float(v.mean()), 4),
+                "delta": round(float(v.mean() - e.mean()), 4),
+                "mcnemar_b": b_disc,
+                "mcnemar_c": c_disc,
+                "p_exact": float(exact_mcnemar(b_disc, c_disc)),
+                "hybrid_full_macro_f1": round(
+                    float(f1_score(test_labels, hybrid, average="macro")), 4
+                ),
+            }
+        )
     return {
         "seed": seed,
         "temperature": T,
-        "encoder_full_macro_f1": round(
-            float(f1_score(test_labels, enc_pred, average="macro")), 4),
+        "encoder_full_macro_f1": round(float(f1_score(test_labels, enc_pred, average="macro")), 4),
         "encoder_full_accuracy": round(float(enc_correct.mean()), 4),
         "margin_gate_sweep": rows,
     }
@@ -410,22 +441,26 @@ def stage_analyze(seeds: tuple[int, ...] = TRAIN_SEEDS) -> None:
 
     def agg(values: List[float]) -> Dict[str, float]:
         arr = np.asarray(values, dtype=float)
-        return {"mean": round(float(arr.mean()), 4),
-                "std": round(float(arr.std(ddof=1)) if len(arr) > 1 else 0.0, 4)}
+        return {
+            "mean": round(float(arr.mean()), 4),
+            "std": round(float(arr.std(ddof=1)) if len(arr) > 1 else 0.0, 4),
+        }
 
     aggregated: List[Dict] = []
     for i, b in enumerate(BUDGETS):
         cell = [d["margin_gate_sweep"][i] for d in per_seed]
-        aggregated.append({
-            "budget": b,
-            "n_fwd": cell[0]["n_fwd"],
-            "n_seeds": len(cell),
-            "enc_acc_on_slice": agg([r["enc_acc_on_slice"] for r in cell]),
-            "llm_acc_on_slice": agg([r["llm_acc_on_slice"] for r in cell]),
-            "delta": agg([r["delta"] for r in cell]),
-            "max_p_exact": max(r["p_exact"] for r in cell),
-            "hybrid_full_macro_f1": agg([r["hybrid_full_macro_f1"] for r in cell]),
-        })
+        aggregated.append(
+            {
+                "budget": b,
+                "n_fwd": cell[0]["n_fwd"],
+                "n_seeds": len(cell),
+                "enc_acc_on_slice": agg([r["enc_acc_on_slice"] for r in cell]),
+                "llm_acc_on_slice": agg([r["llm_acc_on_slice"] for r in cell]),
+                "delta": agg([r["delta"] for r in cell]),
+                "max_p_exact": max(r["p_exact"] for r in cell),
+                "hybrid_full_macro_f1": agg([r["hybrid_full_macro_f1"] for r in cell]),
+            }
+        )
 
     seed42 = next((d for d in per_seed if d["seed"] == SEED), per_seed[0])
     out = {
@@ -449,8 +484,7 @@ def stage_analyze(seeds: tuple[int, ...] = TRAIN_SEEDS) -> None:
         "per_seed": per_seed,
         # kept for continuity with the first released version, which reported seed 42
         "margin_gate_sweep": [
-            {k: v for k, v in r.items() if k != "seed"}
-            for r in seed42["margin_gate_sweep"]
+            {k: v for k, v in r.items() if k != "seed"} for r in seed42["margin_gate_sweep"]
         ],
     }
     OUT_JSON.write_text(json.dumps(out, indent=2))
@@ -463,25 +497,36 @@ def stage_analyze(seeds: tuple[int, ...] = TRAIN_SEEDS) -> None:
     print(f"wrote {OUT_JSON}\nwrote {OUT_CSV}")
 
     enc = out["encoder"]["full_macro_f1"]
-    print(f"\nencoder full macro-F1 = {enc['mean']:.4f}+-{enc['std']:.4f} "
-          f"({len(per_seed)} seeds), LLM full macro-F1 = {llm['macro_f1']:.4f}")
+    print(
+        f"\nencoder full macro-F1 = {enc['mean']:.4f}+-{enc['std']:.4f} "
+        f"({len(per_seed)} seeds), LLM full macro-F1 = {llm['macro_f1']:.4f}"
+    )
     for r in aggregated:
-        print(f"  B={r['budget']:.2f} enc={r['enc_acc_on_slice']['mean']:.3f} "
-              f"llm={r['llm_acc_on_slice']['mean']:.3f} "
-              f"d={r['delta']['mean']:+.4f}+-{r['delta']['std']:.4f} "
-              f"max_p={r['max_p_exact']:.4g} "
-              f"hybridF1={r['hybrid_full_macro_f1']['mean']:.4f}"
-              f"+-{r['hybrid_full_macro_f1']['std']:.4f}")
+        print(
+            f"  B={r['budget']:.2f} enc={r['enc_acc_on_slice']['mean']:.3f} "
+            f"llm={r['llm_acc_on_slice']['mean']:.3f} "
+            f"d={r['delta']['mean']:+.4f}+-{r['delta']['std']:.4f} "
+            f"max_p={r['max_p_exact']:.4g} "
+            f"hybridF1={r['hybrid_full_macro_f1']['mean']:.4f}"
+            f"+-{r['hybrid_full_macro_f1']['std']:.4f}"
+        )
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--stage", choices=["train", "llm", "analyze", "all"],
-                   default="all")
-    p.add_argument("--seed", type=int, action="append", default=None,
-                   help="encoder seed(s); repeatable. Default: 42 43 44")
-    p.add_argument("--keep-checkpoints", action="store_true",
-                   help="do not delete HF checkpoints after caching logits")
+    p.add_argument("--stage", choices=["train", "llm", "analyze", "all"], default="all")
+    p.add_argument(
+        "--seed",
+        type=int,
+        action="append",
+        default=None,
+        help="encoder seed(s); repeatable. Default: 42 43 44",
+    )
+    p.add_argument(
+        "--keep-checkpoints",
+        action="store_true",
+        help="do not delete HF checkpoints after caching logits",
+    )
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--concurrency", type=int, default=8)
     args = p.parse_args()

@@ -48,15 +48,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger(__name__)
 
 # ── Constants ──────────────────────────────────────────────────────────────────
-RESULTS_DIR  = Path("data/results")
+RESULTS_DIR = Path("data/results")
 RAW_LOGS_DIR = Path("experiments")
-CKPT_DIR     = Path("experiments/single_model_roberta")
-MODEL_NAME   = "roberta-base"
-MAX_LEN      = 128
-DEVICE       = "mps"
-LABEL_NAMES  = EKMAN_LABELS
+CKPT_DIR = Path("experiments/single_model_roberta")
+MODEL_NAME = "roberta-base"
+MAX_LEN = 128
+DEVICE = "mps"
+LABEL_NAMES = EKMAN_LABELS
 
-LLM_MODEL    = "qwen3.5:4b"
+LLM_MODEL = "qwen3.5:4b"
 LLM_API_BASE = "http://localhost:11434/v1"
 LLM_N_SAMPLE = 500
 
@@ -110,18 +110,20 @@ def make_eval_fn(probs_raw, probs_cal, labels, scaler):
         θ = config.confidence_threshold
         fast_mask = confs >= θ
 
-        f1_accepted = float(
-            sk_f1(labels[fast_mask], preds[fast_mask], average="macro", zero_division=0)
-        ) if fast_mask.sum() > 0 else 0.0
+        f1_accepted = (
+            float(sk_f1(labels[fast_mask], preds[fast_mask], average="macro", zero_division=0))
+            if fast_mask.sum() > 0
+            else 0.0
+        )
         f1_all = float(sk_f1(labels, preds, average="macro", zero_division=0))
 
-        _, cov5,  _ = _coverage_at_risk(confs, errors, 0.05)
+        _, cov5, _ = _coverage_at_risk(confs, errors, 0.05)
         _, cov10, _ = _coverage_at_risk(confs, errors, 0.10)
 
-        ver_rate  = float((~fast_mask).mean())
+        ver_rate = float((~fast_mask).mean())
         base_cost = COST_MODEL.get(config.classifier_model, 1.0)
-        est_cost  = COST_MODEL["estimator"]
-        ver_cost  = 0.0
+        est_cost = COST_MODEL["estimator"]
+        ver_cost = 0.0
         if config.verifier_type is not None:
             ver_cost = COST_MODEL.get(f"verifier_{config.verifier_type}", 3.0) * ver_rate
         avg_cost = base_cost + est_cost + ver_cost
@@ -145,8 +147,7 @@ def main(skip_llm: bool = False) -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
 
     # ── Load checkpoint ────────────────────────────────────────────────────────
-    checkpoints = sorted(CKPT_DIR.glob("checkpoint-*"),
-                         key=lambda p: int(p.name.split("-")[-1]))
+    checkpoints = sorted(CKPT_DIR.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
     if not checkpoints:
         raise FileNotFoundError(
             f"No checkpoint found in {CKPT_DIR}. Run train_baseline_a.py first."
@@ -155,14 +156,18 @@ def main(skip_llm: bool = False) -> None:
     log.info(f"Loading checkpoint: {best_ckpt}")
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-    model = AutoModelForSequenceClassification.from_pretrained(
-        best_ckpt, num_labels=len(LABEL_NAMES), ignore_mismatched_sizes=True
-    ).to(DEVICE).eval()
+    model = (
+        AutoModelForSequenceClassification.from_pretrained(
+            best_ckpt, num_labels=len(LABEL_NAMES), ignore_mismatched_sizes=True
+        )
+        .to(DEVICE)
+        .eval()
+    )
 
     # ── Load datasets & compute logits ────────────────────────────────────────
     log.info("Loading GoEmotions...")
-    ge_val  = DatasetWrapper("goemotions", split="validation", target_taxonomy="ekman")
-    ge_test = DatasetWrapper("goemotions", split="test",       target_taxonomy="ekman")
+    ge_val = DatasetWrapper("goemotions", split="validation", target_taxonomy="ekman")
+    ge_test = DatasetWrapper("goemotions", split="test", target_taxonomy="ekman")
     log.info(f"  val={len(ge_val):,}  test={len(ge_test):,}")
 
     log.info("Computing validation logits...")
@@ -174,8 +179,8 @@ def main(skip_llm: bool = False) -> None:
     scaler = TemperatureScaler().fit(logits_val, labels_val)
     log.info(f"Temperature T = {scaler.temperature:.4f}")
 
-    probs_val_raw  = softmax(logits_val)
-    probs_val_cal  = scaler.calibrate(logits_val)
+    probs_val_raw = softmax(logits_val)
+    probs_val_cal = scaler.calibrate(logits_val)
     probs_test_raw = softmax(logits_test)
     probs_test_cal = scaler.calibrate(logits_test)
 
@@ -184,12 +189,24 @@ def main(skip_llm: bool = False) -> None:
 
     space = ConfigSpace(allow_llm_verifier=False, classifier_models=["roberta-base"])
     seed_configs = [
-        GraphConfig(confidence_threshold=0.7, confidence_method="max_prob",
-                    verifier_type="second_encoder", use_temperature_scaling=True),
-        GraphConfig(confidence_threshold=0.8, confidence_method="entropy",
-                    verifier_type=None, use_temperature_scaling=True),
-        GraphConfig(confidence_threshold=0.9, confidence_method="margin",
-                    verifier_type="second_encoder", use_temperature_scaling=True),
+        GraphConfig(
+            confidence_threshold=0.7,
+            confidence_method="max_prob",
+            verifier_type="second_encoder",
+            use_temperature_scaling=True,
+        ),
+        GraphConfig(
+            confidence_threshold=0.8,
+            confidence_method="entropy",
+            verifier_type=None,
+            use_temperature_scaling=True,
+        ),
+        GraphConfig(
+            confidence_threshold=0.9,
+            confidence_method="margin",
+            verifier_type="second_encoder",
+            use_temperature_scaling=True,
+        ),
     ]
 
     search = EvolutionarySearch(
@@ -213,20 +230,32 @@ def main(skip_llm: bool = False) -> None:
 
     # ── Pareto front plots ─────────────────────────────────────────────────────
     all_inds = result.all_individuals
-    f1s    = [i.fitness.macro_f1_accepted     for i in all_inds]
-    costs  = [i.fitness.avg_cost              for i in all_inds]
-    cov5s  = [i.fitness.coverage_at_5pct_risk for i in all_inds]
-    pf1s   = [i.fitness.macro_f1_accepted     for i in result.pareto_front]
-    pcosts = [i.fitness.avg_cost              for i in result.pareto_front]
+    f1s = [i.fitness.macro_f1_accepted for i in all_inds]
+    costs = [i.fitness.avg_cost for i in all_inds]
+    cov5s = [i.fitness.coverage_at_5pct_risk for i in all_inds]
+    pf1s = [i.fitness.macro_f1_accepted for i in result.pareto_front]
+    pcosts = [i.fitness.avg_cost for i in result.pareto_front]
     pcov5s = [i.fitness.coverage_at_5pct_risk for i in result.pareto_front]
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
     axes[0].scatter(costs, f1s, alpha=0.4, s=30, label="All configs", color="steelblue")
-    axes[0].scatter(pcosts, pf1s, s=80, color="red",
-                    label=f"Pareto front (n={len(result.pareto_front)})", zorder=5)
-    axes[0].scatter([result.best_scalar.fitness.avg_cost],
-                    [result.best_scalar.fitness.macro_f1_accepted],
-                    s=150, color="gold", marker="*", label="Best scalar", zorder=6)
+    axes[0].scatter(
+        pcosts,
+        pf1s,
+        s=80,
+        color="red",
+        label=f"Pareto front (n={len(result.pareto_front)})",
+        zorder=5,
+    )
+    axes[0].scatter(
+        [result.best_scalar.fitness.avg_cost],
+        [result.best_scalar.fitness.macro_f1_accepted],
+        s=150,
+        color="gold",
+        marker="*",
+        label="Best scalar",
+        zorder=6,
+    )
     axes[0].set_xlabel("Avg cost per sample")
     axes[0].set_ylabel("macro-F1 (accepted)")
     axes[0].set_title("Pareto front: Quality vs Cost")
@@ -234,9 +263,14 @@ def main(skip_llm: bool = False) -> None:
 
     axes[1].scatter(costs, cov5s, alpha=0.4, s=30, color="steelblue")
     axes[1].scatter(pcosts, pcov5s, s=80, color="red", zorder=5)
-    axes[1].scatter([result.best_scalar.fitness.avg_cost],
-                    [result.best_scalar.fitness.coverage_at_5pct_risk],
-                    s=150, color="gold", marker="*", zorder=6)
+    axes[1].scatter(
+        [result.best_scalar.fitness.avg_cost],
+        [result.best_scalar.fitness.coverage_at_5pct_risk],
+        s=150,
+        color="gold",
+        marker="*",
+        zorder=6,
+    )
     axes[1].set_xlabel("Avg cost per sample")
     axes[1].set_ylabel("Coverage @ 5% risk")
     axes[1].set_title("Pareto front: Coverage vs Cost")
@@ -246,7 +280,7 @@ def main(skip_llm: bool = False) -> None:
     log.info("Saved pareto_front.png")
 
     # Search convergence
-    gens  = [h["generation"] for h in result.history]
+    gens = [h["generation"] for h in result.history]
     bests = [h["best_scalar"] for h in result.history]
     plt.figure(figsize=(8, 4))
     plt.plot(gens, bests, marker="o")
@@ -259,16 +293,22 @@ def main(skip_llm: bool = False) -> None:
 
     # Pareto table CSV
     rows = []
-    for ind in sorted(result.pareto_front,
-                      key=lambda i: i.fitness.macro_f1_accepted, reverse=True):
+    for ind in sorted(result.pareto_front, key=lambda i: i.fitness.macro_f1_accepted, reverse=True):
         c, f = ind.config, ind.fitness
-        rows.append({
-            "method": c.confidence_method, "threshold": f"{c.confidence_threshold:.2f}",
-            "verifier": str(c.verifier_type), "temp_scale": c.use_temperature_scaling,
-            "F1_acc": f"{f.macro_f1_accepted:.4f}", "cov@5%": f"{f.coverage_at_5pct_risk:.4f}",
-            "cost": f"{f.avg_cost:.2f}", "scalar": f"{f.scalar:.4f}",
-        })
+        rows.append(
+            {
+                "method": c.confidence_method,
+                "threshold": f"{c.confidence_threshold:.2f}",
+                "verifier": str(c.verifier_type),
+                "temp_scale": c.use_temperature_scaling,
+                "F1_acc": f"{f.macro_f1_accepted:.4f}",
+                "cov@5%": f"{f.coverage_at_5pct_risk:.4f}",
+                "cost": f"{f.avg_cost:.2f}",
+                "scalar": f"{f.scalar:.4f}",
+            }
+        )
     import pandas as pd
+
     pd.DataFrame(rows).to_csv(RESULTS_DIR / "pareto_front.csv", index=False)
     log.info("Saved pareto_front.csv")
 
@@ -287,22 +327,26 @@ def main(skip_llm: bool = False) -> None:
     # Save best config
     best_cfg_path = RESULTS_DIR / "best_config.json"
     with open(best_cfg_path, "w") as fh:
-        json.dump({
-            "config": best_cfg.to_dict(),
-            "val_fitness": {
-                "macro_f1_accepted": result.best_scalar.fitness.macro_f1_accepted,
-                "coverage_at_5pct_risk": result.best_scalar.fitness.coverage_at_5pct_risk,
-                "avg_cost": result.best_scalar.fitness.avg_cost,
-                "scalar": result.best_scalar.fitness.scalar,
+        json.dump(
+            {
+                "config": best_cfg.to_dict(),
+                "val_fitness": {
+                    "macro_f1_accepted": result.best_scalar.fitness.macro_f1_accepted,
+                    "coverage_at_5pct_risk": result.best_scalar.fitness.coverage_at_5pct_risk,
+                    "avg_cost": result.best_scalar.fitness.avg_cost,
+                    "scalar": result.best_scalar.fitness.scalar,
+                },
+                "test_fitness": {
+                    "macro_f1_all": fit_test.macro_f1_all,
+                    "macro_f1_accepted": fit_test.macro_f1_accepted,
+                    "coverage_at_5pct_risk": fit_test.coverage_at_5pct_risk,
+                    "avg_cost": fit_test.avg_cost,
+                    "verifier_call_rate": fit_test.verifier_call_rate,
+                },
             },
-            "test_fitness": {
-                "macro_f1_all": fit_test.macro_f1_all,
-                "macro_f1_accepted": fit_test.macro_f1_accepted,
-                "coverage_at_5pct_risk": fit_test.coverage_at_5pct_risk,
-                "avg_cost": fit_test.avg_cost,
-                "verifier_call_rate": fit_test.verifier_call_rate,
-            },
-        }, fh, indent=2)
+            fh,
+            indent=2,
+        )
     log.info(f"Saved {best_cfg_path}")
 
     # ── LLM verifier eval (optional) ──────────────────────────────────────────
@@ -320,8 +364,10 @@ def main(skip_llm: bool = False) -> None:
     log.info(f"  Sampling {LLM_N_SAMPLE} for LLM eval...")
 
     rng = np.random.default_rng(42)
-    sample_idxs  = rng.choice(rejected_idxs, size=min(LLM_N_SAMPLE, len(rejected_idxs)), replace=False)
-    sample_texts  = [ge_test[int(i)].text for i in sample_idxs]
+    sample_idxs = rng.choice(
+        rejected_idxs, size=min(LLM_N_SAMPLE, len(rejected_idxs)), replace=False
+    )
+    sample_texts = [ge_test[int(i)].text for i in sample_idxs]
     sample_labels = labels_test[sample_idxs]
     roberta_preds = probs_test_raw[sample_idxs].argmax(axis=1)
 
@@ -356,22 +402,27 @@ def main(skip_llm: bool = False) -> None:
 
     save_path = RESULTS_DIR / "llm_verifier_results.json"
     with open(save_path, "w") as fh:
-        json.dump({
-            "model": LLM_MODEL,
-            "n_sampled": int(len(sample_texts)),
-            "theta": float(θ),
-            "f1_roberta_on_rejected": float(f1_roberta),
-            "f1_llm_on_rejected": float(f1_llm),
-            "delta_f1": float(f1_llm - f1_roberta),
-            "elapsed_s": float(elapsed),
-            "s_per_sample": float(elapsed / len(sample_texts)),
-        }, fh, indent=2)
+        json.dump(
+            {
+                "model": LLM_MODEL,
+                "n_sampled": int(len(sample_texts)),
+                "theta": float(θ),
+                "f1_roberta_on_rejected": float(f1_roberta),
+                "f1_llm_on_rejected": float(f1_llm),
+                "delta_f1": float(f1_llm - f1_roberta),
+                "elapsed_s": float(elapsed),
+                "s_per_sample": float(elapsed / len(sample_texts)),
+            },
+            fh,
+            indent=2,
+        )
     log.info(f"Saved {save_path}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--skip-llm", action="store_true",
-                        help="Skip LLM verifier evaluation (no Ollama needed)")
+    parser.add_argument(
+        "--skip-llm", action="store_true", help="Skip LLM verifier evaluation (no Ollama needed)"
+    )
     args = parser.parse_args()
     main(skip_llm=args.skip_llm)
