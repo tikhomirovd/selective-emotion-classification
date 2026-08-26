@@ -1,9 +1,11 @@
 """
-Rebuttal E1 — alternative escalation gates for the selective router.
+Alternative escalation gates for the selective router.
+Produces the paper's "Alternative Escalation Gates" appendix.
 
-Reviewer gF8J: "other escalation strategies — disagreement estimation,
-uncertainty decomposition, representation-space novelty, or learned
-routing — may generate substantially different forwarded subsets."
+Confidence is one way to decide what to forward, and a sceptical reading of
+the main result is that it is simply the wrong one: disagreement estimation,
+representation-space novelty or a learned router might forward a genuinely
+different subset, one where the verifier does help.
 
 This script re-scores every cached compact-LLM verifier under SIX gates on
 the GoEmotions test split, at matched forwarding budgets, with zero new LLM
@@ -29,10 +31,10 @@ Inputs: cached encoder logits and embeddings per seed (93 MB, fetched by
 scripts/fetch_encoder_cache.py), per-seed test_per_sample.json dumps, the
 committed verifier prediction caches, and the Gemma cache when present.
 
-Output: data/results/rebuttal_alt_gates.{json,csv}
+Output: data/results/escalation_gates.{json,csv}
 
 Usage:
-    uv run python scripts/rebuttal_alt_gates.py
+    uv run python scripts/escalation_gates.py
 """
 
 from __future__ import annotations
@@ -65,8 +67,8 @@ KNN_K = 10
 N_BOOT = 5000
 RNG = np.random.default_rng(20260709)
 GEMMA_CACHE = ladder_cache("gemma3_4b_ge_v6_n5427_s42.json")
-OUT_JSON = REPO / "data/results/rebuttal_alt_gates.json"
-OUT_CSV = REPO / "data/results/rebuttal_alt_gates.csv"
+OUT_JSON = REPO / "data/results/escalation_gates.json"
+OUT_CSV = REPO / "data/results/escalation_gates.csv"
 
 
 def softmax(logits: np.ndarray) -> np.ndarray:

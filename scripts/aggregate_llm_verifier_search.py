@@ -2,8 +2,8 @@
 Aggregate the LLM-verifier-in-search runs into reviewer-facing tables.
 
 This script consumes per-seed `best_config.json` produced by
-`run_automaslite_multiseed.py` with `--allow-llm-verifier ...`. Unlike
-`aggregate_automaslite_multiseed.py`, it inspects the full Pareto front
+`run_multiseed.py` with `--allow-llm-verifier ...`. Unlike
+`aggregate_multiseed.py`, it inspects the full Pareto front
 (not only the scalar-best configuration) and reports:
 
   - which verifier slots survive Pareto selection across seeds,

@@ -1,5 +1,6 @@
 """
-Rebuttal E6 - verifier size ladder (positive control for the word "compact").
+Verifier size ladder: a positive control for the word "compact".
+Feeds the paper's "Verifier Family and Scale" appendix and Section 5.
 
 The paper's largest verifier is 4B, so nothing in it shows that the boundary runs
 along model *size* rather than along the idea of verification behind an
@@ -7,19 +8,19 @@ uncertainty gate. This script walks one ladder of Qwen models under the identica
 e01 zero-shot protocol, changing only scale, and reports the rejected-slice delta
 at every rung.
 
-Protocol is imported, not copied, from rebuttal_gemma_verifier.py, so the prompt,
+Protocol is imported, not copied, from gemma_verifier.py, so the prompt,
 the decoding settings and the parser are provably the same as for the 4B rungs.
 
 Outputs:
   experiments/rebuttal_cache/<slug>_ge_v6_n5427_s42.json  (e01 schema + api_meta)
   experiments/rebuttal_cache/<slug>_ge_v6_raw.jsonl       (resumable line dump)
-  data/results/rebuttal_size_ladder.{json,csv}            (ladder summary)
+  data/results/size_ladder.{json,csv}            (ladder summary)
 
 Usage:
-    uv run python scripts/rebuttal_size_ladder.py run --model qwen3.5-9b --limit 50
-    uv run python scripts/rebuttal_size_ladder.py run --model qwen3.5-9b
-    uv run python scripts/rebuttal_size_ladder.py analyze --model qwen3.5-4b --model gemma3-4b
-    uv run python scripts/rebuttal_size_ladder.py analyze --all
+    uv run python scripts/size_ladder.py run --model qwen3.5-9b --limit 50
+    uv run python scripts/size_ladder.py run --model qwen3.5-9b
+    uv run python scripts/size_ladder.py analyze --model qwen3.5-4b --model gemma3-4b
+    uv run python scripts/size_ladder.py analyze --all
 """
 
 from __future__ import annotations
@@ -58,25 +59,25 @@ from selective_routing.paths import (
 )
 
 # The protocol itself. Imported so that it cannot drift from the 4B runs.
-from rebuttal_gemma_verifier import (
+from gemma_verifier import (
     SYSTEM_PROMPT_E01,
     build_user_prompt,
     parse_ekman_response,
 )
-from rebuttal_new_task import (
+from agnews_transfer import (
     AG_LABELS,
     CATEGORIES_LINE as AG_CATEGORIES_LINE,
     SYSTEM_PROMPT as AG_SYSTEM_PROMPT,
     parse_topic_response,
 )
-from rebuttal_alt_gates import SeedData
+from escalation_gates import SeedData
 from rejected_slice_stats import _exact_mcnemar, _per_seed_rejected, _stouffer_combine
 
 # Live runs write here; reads go through ladder_cache(), which prefers a local
 # experiments/ run and falls back to the committed data/cache/ladder/ snapshot.
 CACHE_WRITE_ROOT = EXPERIMENTS_ROOT / "rebuttal_cache"
-OUT_JSON = REPO / "data/results/rebuttal_size_ladder.json"
-OUT_CSV = REPO / "data/results/rebuttal_size_ladder.csv"
+OUT_JSON = REPO / "data/results/size_ladder.json"
+OUT_CSV = REPO / "data/results/size_ladder.csv"
 SPLITS_DIR = REPO / "data/splits"
 TAXONOMY_PROBE_SPLIT = SPLITS_DIR / "ge_taxonomy_probe_2000.json"
 TAXONOMY_PROBE_N = 2000
@@ -169,7 +170,7 @@ class TaskSpec:
         if self.name == "agnews":
             from datasets import load_dataset
 
-            split = json.loads((SPLITS_DIR / "agnews_rebuttal_seed42.json").read_text())
+            split = json.loads((SPLITS_DIR / "agnews_seed42.json").read_text())
             ds = load_dataset("fancyzhx/ag_news")["test"]
             idx = split["test"]
             texts = [ds[int(i)]["text"] for i in idx]
@@ -778,7 +779,7 @@ def run_rung(
             "concurrency": concurrency,
             "scored_labels": scored,
             "source_indices": src_idx,
-            "note": "rebuttal E6: verifier size ladder, e01 protocol replica",
+            "note": "verifier size ladder, zero-shot protocol replica",
         },
         "predictions": preds,
         "gold_labels": gold_n,
@@ -890,7 +891,7 @@ def load_rung_predictions(spec: RungSpec) -> Tuple[np.ndarray, Dict]:
 def paired_bootstrap_ci(
     enc_correct: np.ndarray, ver_correct: np.ndarray, rng: np.random.Generator
 ) -> Tuple[float, float, float]:
-    """Paired bootstrap CI, vectorized as in rebuttal_alt_gates.
+    """Paired bootstrap CI, vectorized as in escalation_gates.
 
     Encoder and verifier share the resample indices, which is what makes the
     interval paired. Unlike rejected_slice_stats._paired_bootstrap_ci this takes
@@ -1166,7 +1167,7 @@ def standalone_report(task_name: str, variant: str) -> None:
             f"acc={r['accuracy']:.4f} off_taxonomy={r['off_taxonomy_pred_rate']:.3f}{flag}"
         )
 
-    out = REPO / f"data/results/rebuttal_ladder_{task_name}_{variant}.json"
+    out = REPO / f"data/results/ladder_{task_name}_{variant}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps(

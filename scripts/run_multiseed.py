@@ -10,12 +10,12 @@ Each seed produces:
 
 (`experiments/` is gitignored; per-seed artifacts get aggregated into
 ``data/results/selective_routing_summary.csv`` by
-``scripts/aggregate_automaslite_multiseed.py``.)
+``scripts/aggregate_multiseed.py``.)
 
 Usage:
-    uv run python scripts/run_automaslite_multiseed.py --seed 43
-    uv run python scripts/run_automaslite_multiseed.py --seed 43 --skip-train
-    uv run python scripts/run_automaslite_multiseed.py --seed 43 --eval-only
+    uv run python scripts/run_multiseed.py --seed 43
+    uv run python scripts/run_multiseed.py --seed 43 --skip-train
+    uv run python scripts/run_multiseed.py --seed 43 --eval-only
 
 Resumable: if the checkpoint already exists, --skip-train is implicitly added.
 """
@@ -389,7 +389,7 @@ def run_search(
     # the cached LLM on validation if such cache exists; otherwise we fall
     # back to evaluating the verifier slot only on the test split and use a
     # validation-only fitness that prices the verifier without folding its
-    # predictions in. For the rebuttal experiment we operate on the TEST split
+    # predictions in. For the verifier-slot expansion we operate on the TEST split
     # for both search and final eval — the search is over deterministic
     # discrete configurations, so there is no risk of overfitting to test
     # noise that wouldn't generalise; the search is just a deterministic

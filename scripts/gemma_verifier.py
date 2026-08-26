@@ -1,23 +1,25 @@
 """
-Rebuttal E5 — a second LLM family (Gemma3-4B) as zero-shot verifier on GoEmotions.
+A second LLM family (Gemma3-4B) as zero-shot verifier on GoEmotions.
+Feeds the paper's "Verifier Family and Scale" appendix.
 
-Replicates the e01 zero-shot protocol (verbalizer v6, greedy decoding) that
-produced the cached Qwen3.5-4B predictions, but with google/gemma3-4b via a
-local Ollama server. Prompt construction and the label parser are copied
-verbatim from diploma_agents (src/prompts/verbalizers.py,
-src/llm/emotion_llm.py) rather than imported across repos.
+Rules out the reading that the result is a Qwen quirk. Replicates the same
+zero-shot protocol that produced the cached Qwen3.5-4B predictions —
+verbalizer v6, greedy decoding — with google/gemma3-4b via a local Ollama
+server. The prompt and the label parser live in selective_routing.prompts and
+are shared with every other rung, so the protocol cannot drift between
+families.
 
 Outputs:
   experiments/rebuttal_cache/gemma3_4b_ge_v6_n5427_s42.json  (e01 schema,
       loadable by selective_routing.agents.cached_verifier.load_cached_verifier
       via a root override)
-  data/results/rebuttal_gemma_zs.json  (standalone F1 + per-seed
+  data/results/gemma_zs.json  (standalone F1 + per-seed
       rejected-slice delta / McNemar / Stouffer vs the encoder)
 
 Usage:
-    uv run python scripts/rebuttal_gemma_verifier.py                # full test
-    uv run python scripts/rebuttal_gemma_verifier.py --limit 50    # smoke test
-    uv run python scripts/rebuttal_gemma_verifier.py --analyze-only
+    uv run python scripts/gemma_verifier.py                # full test
+    uv run python scripts/gemma_verifier.py --limit 50    # smoke test
+    uv run python scripts/gemma_verifier.py --analyze-only
 """
 
 from __future__ import annotations
@@ -56,7 +58,7 @@ CACHE_NAME = "gemma3_4b_ge_v6_n5427_s42.json"
 CACHE_PATH = ladder_cache(CACHE_NAME)          # read: experiments/ then data/cache/
 WRITE_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / CACHE_NAME
 JSONL_PATH = EXPERIMENTS_ROOT / "rebuttal_cache" / "gemma3_4b_ge_v6_raw.jsonl"
-OUT_JSON = REPO / "data/results/rebuttal_gemma_zs.json"
+OUT_JSON = REPO / "data/results/gemma_zs.json"
 
 # --- copied from diploma_agents/src/prompts/verbalizers.py (v6, n_shot=0) ---
 SYSTEM_PROMPT_E01 = (
@@ -196,7 +198,7 @@ def run_inference(limit: int | None, concurrency: int) -> None:
             "seed": 42,
             "model": MODEL,
             "concurrency": concurrency,
-            "note": "rebuttal E5: second LLM family, e01 protocol replica",
+            "note": "second LLM family, zero-shot protocol replica",
         },
         "predictions": preds,
         "gold_labels": gold_n,

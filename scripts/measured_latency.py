@@ -1,10 +1,16 @@
 """
-Rebuttal E3 — measured wall-clock latency for every system in Table 1.
+Measured wall-clock latency for every system in Table 1.
+Produces the paper's "Measured Deployment Latency" appendix.
 
-Reviewer gF8J: "the optimization still relies on an abstract cost proxy
-rather than measured deployment costs." This script replaces the proxy with
-measurements on the same machine that produced all paper results (Apple
-Silicon, MPS for encoders, Ollama for LLMs):
+The search optimises an abstract cost proxy — encoder-forward equivalents.
+This script replaces the proxy with measurements taken on the same machine
+that produced the paper results (Apple Silicon, MPS for encoders, Ollama for
+LLMs):
+
+NOTE: unlike every other analysis here, this one times a live model and so
+its numbers depend on the hardware it runs on. It is deliberately excluded
+from the offline reproduction set; re-running it on different hardware will
+and should produce different absolute latencies.
 
   - encoder: fresh timing of RoBERTa-base forward passes (bs=1 median and
     bs=32 amortized) over 500 GoEmotions test examples;
@@ -16,10 +22,10 @@ Unit note: the e01/e25/e26/e27/e28 runners recorded avg_time_per_sample_s in
 the e05 LoRA eval recorded genuine seconds. We normalise with an explicit
 rule (value > 100 -> divide by 1000) and record which rule fired per file.
 
-Output: data/results/rebuttal_measured_latency.{json,csv}
+Output: data/results/measured_latency.{json,csv}
 
 Usage:
-    uv run python scripts/rebuttal_measured_latency.py
+    uv run python scripts/measured_latency.py
 """
 
 from __future__ import annotations
@@ -45,8 +51,8 @@ from selective_routing.paths import REPO_ROOT, ladder_cache, relpath
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
 MAX_LEN = 128
 N_TIMING = 500
-OUT_JSON = REPO / "data/results/rebuttal_measured_latency.json"
-OUT_CSV = REPO / "data/results/rebuttal_measured_latency.csv"
+OUT_JSON = REPO / "data/results/measured_latency.json"
+OUT_CSV = REPO / "data/results/measured_latency.csv"
 
 
 def _normalise_seconds(value: float) -> tuple[float, str]:

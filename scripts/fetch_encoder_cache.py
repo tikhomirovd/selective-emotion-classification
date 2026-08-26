@@ -14,7 +14,7 @@ so a truncated or tampered download fails loudly rather than silently changing
 a number.
 
 Alternatively, regenerate the same arrays from the training checkpoints with
-    uv run python scripts/rebuttal_cache_encoder_outputs.py
+    uv run python scripts/cache_encoder_outputs.py
 
 Usage:
     uv run python scripts/fetch_encoder_cache.py
@@ -78,7 +78,7 @@ def download(url: str, dest: Path) -> None:
         raise SystemExit(
             f"download failed ({exc.code} {exc.reason}).\n"
             f"Fetch {url} by hand and extract it into {DEST}, or regenerate the "
-            "arrays with scripts/rebuttal_cache_encoder_outputs.py."
+            "arrays with scripts/cache_encoder_outputs.py."
         ) from exc
 
 

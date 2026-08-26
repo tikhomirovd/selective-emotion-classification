@@ -1,7 +1,7 @@
 """
 Cached verifier predictions for in-search evaluation.
 
-For the EMNLP rebuttal, we need to plug genuine LLM verifier outputs into the
+Plugging genuine LLM verifier outputs into the
 NSGA-II Pareto search rather than only pricing the verifier slot. Running
 Qwen3.5-4B (or its LoRA-tuned variant, or a multi-agent pipeline) live during
 the search is infeasible — a single search uses ~300 config evaluations on the

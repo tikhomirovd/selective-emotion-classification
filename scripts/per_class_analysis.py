@@ -1,4 +1,5 @@
-"""Per-class error analysis on the rejected slice for rebuttal.
+"""Per-class error analysis on the rejected slice.
+Produces the paper's "Per-Class Analysis" appendix.
 
 Produces:
   1. Class distribution on accepted vs rejected slices
@@ -8,7 +9,7 @@ Produces:
   5. Per-class corrections/corruptions the verifier applies to the encoder
 
 Usage:
-    uv run python scripts/rebuttal_per_class_analysis.py
+    uv run python scripts/per_class_analysis.py
 """
 
 from __future__ import annotations
@@ -262,7 +263,7 @@ def main() -> None:
             print(f"{name:<12} {c['n']:>6} {c['corrected']:>10} "
                   f"{c['corrupted']:>10} {c['net']:>+6}")
 
-    out_path = REPO / "data" / "results" / "rebuttal_per_class_analysis.json"
+    out_path = REPO / "data" / "results" / "per_class_analysis.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     def _convert(obj: object) -> object:

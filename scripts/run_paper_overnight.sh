@@ -31,8 +31,8 @@
 #
 # Stop (resumable on next run):
 #   pkill -f run_paper_overnight.sh
-#   pkill -f run_automaslite_multiseed.py
-#   pkill -f exp13_conformal_eval.py
+#   pkill -f run_multiseed.py
+#   pkill -f conformal_eval.py
 #   pkill -f train_baseline
 
 set -euo pipefail
@@ -78,11 +78,11 @@ for seed in "${AUTOMASLITE_SEEDS[@]}"; do
   log_file="${seed_dir}/run.log"
   mkdir -p "${seed_dir}"
   run_or_skip "AutoMAS-lite seed=${seed}" "${target}" \
-    bash -c "uv run python scripts/run_automaslite_multiseed.py --seed ${seed} > '${log_file}' 2>&1"
+    bash -c "uv run python scripts/run_multiseed.py --seed ${seed} > '${log_file}' 2>&1"
 done
 
 echo "[$(stamp)] aggregating AutoMAS-lite multi-seed artifacts..."
-uv run python scripts/aggregate_automaslite_multiseed.py || true
+uv run python scripts/aggregate_multiseed.py || true
 
 # -- Pipeline B: multi-seed conformal --------------------------------------
 for seed in "${CONFORMAL_SEEDS[@]}"; do
@@ -96,7 +96,7 @@ for seed in "${CONFORMAL_SEEDS[@]}"; do
       continue
     fi
     echo "=== [$(stamp)] START conformal seed=${seed} ${ds} ==="
-    uv run python scripts/exp13_conformal_eval.py \
+    uv run python scripts/conformal_eval.py \
       --datasets "${ds}" --seed "${seed}" > "${log_file}" 2>&1
     # exp13 writes flat files into experiments/e13/; move into per-seed dir.
     for ext in csv json; do
@@ -115,6 +115,6 @@ echo "[$(stamp)] aggregating conformal multi-seed artifacts..."
 uv run python scripts/aggregate_conformal_multiseed.py || true
 
 echo "[$(stamp)] regenerating paper figures..."
-uv run python scripts/make_paper_figures.py || true
+uv run python scripts/make_figures.py || true
 
 echo "=== [$(stamp)] paper overnight runner finished cleanly ==="

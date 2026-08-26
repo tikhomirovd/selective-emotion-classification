@@ -5,7 +5,7 @@
 # script can be re-pointed without modifying the RoBERTa results.
 #
 # Idempotent: per-seed steps are skipped if their checkpoint or best_config
-# already exist (matching run_automaslite_multiseed.py's resumable behaviour).
+# already exist (matching run_multiseed.py's resumable behaviour).
 #
 # Wall-clock estimate: ~30-60 min training per seed on Apple-Silicon MPS,
 # plus ~5 min for the NSGA-II search. Total ~2-3 h.
@@ -22,7 +22,7 @@ for SEED in "${SEEDS[@]}"; do
     echo "============================================================"
     echo "[$(date '+%H:%M:%S')] seed=${SEED}: training + search (${MODEL_NAME})"
     echo "============================================================"
-    uv run python scripts/run_automaslite_multiseed.py \
+    uv run python scripts/run_multiseed.py \
         --seed "${SEED}" \
         --root "${ROOT}" \
         --model-name "${MODEL_NAME}"
@@ -34,7 +34,7 @@ done
 echo "============================================================"
 echo "[$(date '+%H:%M:%S')] aggregating multi-seed DeBERTa results"
 echo "============================================================"
-uv run python scripts/aggregate_automaslite_multiseed.py \
+uv run python scripts/aggregate_multiseed.py \
     --root "${ROOT}" \
     --root "data/cache/runs/multiseed_deberta" \
     --suffix "_deberta"

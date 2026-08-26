@@ -1,11 +1,11 @@
 """
-E13 — Conformal selective prediction on emotion classification.
+Conformal selective prediction on emotion classification.
 
 Adds a split-conformal / class-conditional conformal layer on top of the
-fine-tuned RoBERTa-base (or XLM-RoBERTa-CEDR) logits used by AutoMAS-lite,
+fine-tuned RoBERTa-base (or XLM-RoBERTa-CEDR) logits used by the router,
 and reports coverage / risk / F1_accepted / set-size / per-class coverage.
 
-The point of this experiment: AutoMAS-lite achieves Cov@5%risk = 0 on
+The point of this experiment: the confidence-gated router achieves Cov@5%risk = 0 on
 EmpatheticDialogues (see data/results/transfer_ed_results.json). Conformal
 gives a *formal* coverage guarantee on the held-out test set as long as
 calibration data is exchangeable with test data. Class-conditional
@@ -30,10 +30,10 @@ Outputs (under experiments/e13/):
   - splits/{ge,ed,cedr}_calib_seed{S}.json — frozen calibration indices
 
 Usage:
-  uv run python scripts/exp13_conformal_eval.py                # default: GE+ED
-  uv run python scripts/exp13_conformal_eval.py --datasets ge ed cedr
-  uv run python scripts/exp13_conformal_eval.py --alphas 0.05 0.10 0.20
-  uv run python scripts/exp13_conformal_eval.py --freeze-only  # only re-dump splits
+  uv run python scripts/conformal_eval.py                # default: GE+ED
+  uv run python scripts/conformal_eval.py --datasets ge ed cedr
+  uv run python scripts/conformal_eval.py --alphas 0.05 0.10 0.20
+  uv run python scripts/conformal_eval.py --freeze-only  # only re-dump splits
 """
 
 from __future__ import annotations

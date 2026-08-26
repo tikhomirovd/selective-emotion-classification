@@ -1,10 +1,11 @@
 """
-Rebuttal Step 0 — cache encoder logits and CLS embeddings for all seeds.
+Cache encoder logits and CLS embeddings for all seeds.
 
-Downstream rebuttal experiments (alternative escalation gates, forwarded-slice
-characterization) need full probability vectors and representation-space
-embeddings, which the paper pipeline never persisted (only argmax + a scalar
-confidence in test_per_sample.json). This script re-runs the frozen RoBERTa
+The appendix analyses that score examples in representation space —
+alternative escalation gates, forwarded-slice characterization — need full
+probability vectors and CLS embeddings, which the main pipeline never
+persisted (only argmax plus a scalar confidence in test_per_sample.json).
+This script re-runs the frozen RoBERTa
 checkpoints over the GoEmotions validation / test splits plus a stratified
 10k train subsample and caches:
 
@@ -21,8 +22,8 @@ experiments/multiseed/seed{S}_llm_all/test_per_sample.json — this guarantees
 index alignment with the cached LLM verifier predictions.
 
 Usage:
-    uv run python scripts/rebuttal_cache_encoder_outputs.py
-    uv run python scripts/rebuttal_cache_encoder_outputs.py --seeds 42
+    uv run python scripts/cache_encoder_outputs.py
+    uv run python scripts/cache_encoder_outputs.py --seeds 42
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from selective_routing.calibration.temperature_scale import TemperatureScaler
 from selective_routing.data_utils import DatasetWrapper, TokenizedDataset
-from exp13_conformal_eval import stratified_subsample
+from conformal_eval import stratified_subsample
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("rebuttal_cache")
@@ -147,7 +148,7 @@ def run_seed(seed: int, batch_size: int) -> None:
         np.save(out_dir / f"{name}_labels.npy", labels.astype(np.int64))
         splits[name] = int(len(labels))
 
-    # Temperature on validation (same protocol as run_automaslite_multiseed).
+    # Temperature on validation (same protocol as run_multiseed).
     logits_val = np.load(out_dir / "val_logits.npy")
     labels_val = np.load(out_dir / "val_labels.npy")
     scaler = TemperatureScaler().fit(logits_val, labels_val)

@@ -1,9 +1,10 @@
 """
-Rebuttal E2 — what characterizes the forwarded (rejected) slice?
+What characterizes the forwarded (rejected) slice?
+Produces the paper's "Characterizing the Forwarded Slice" appendix.
 
-Reviewer gF8J: "are these primarily ambiguous emotions, annotation errors,
-minority classes, or distributional outliers? Without such analysis, the
-mechanism remains plausible rather than demonstrated."
+The selection-effect explanation stays plausible rather than demonstrated
+until we can say what the forwarded examples actually are: ambiguous
+emotions, annotation noise, minority classes, or distributional outliers.
 
 We join the GoEmotions test split to the *raw* GoEmotions release (multiple
 raters per example, joined on the example `id`) and measure, per example:
@@ -23,10 +24,10 @@ verifier fail on the same genuinely ambiguous examples.
 
 Inputs: HF go_emotions raw + simplified, Step 0 caches, test_per_sample.json,
 cached verifier predictions. Output:
-  data/results/rebuttal_slice_characterization.{json,csv}
+  data/results/slice_characterization.{json,csv}
 
 Usage:
-    uv run python scripts/rebuttal_slice_characterization.py
+    uv run python scripts/slice_characterization.py
 """
 
 from __future__ import annotations
@@ -51,8 +52,8 @@ from selective_routing.paths import encoder_cache, run_artifact
 
 SEEDS = (42, 43, 44)
 KNN_K = 10
-OUT_JSON = REPO / "data/results/rebuttal_slice_characterization.json"
-OUT_CSV = REPO / "data/results/rebuttal_slice_characterization.csv"
+OUT_JSON = REPO / "data/results/slice_characterization.json"
+OUT_CSV = REPO / "data/results/slice_characterization.csv"
 
 GE_EMOTIONS = list(GOEMOTIONS_TO_EKMAN.keys())  # 28 fine-grained columns
 MINORITY_EKMAN = {"anger", "disgust", "fear", "sadness", "surprise"}  # non-{joy,neutral}

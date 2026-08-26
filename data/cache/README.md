@@ -49,7 +49,7 @@ The download is verified file-by-file against `encoder/MANIFEST.json`, which
 *is* committed. To rebuild the arrays from the training checkpoints instead:
 
 ```bash
-uv run python scripts/rebuttal_cache_encoder_outputs.py
+uv run python scripts/cache_encoder_outputs.py
 ```
 
 ## What is deliberately absent

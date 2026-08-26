@@ -30,7 +30,7 @@ echo '{"ratios": [' > "$RATIO_JSON_TMP"
 first=1
 for r in "${RATIOS[@]}"; do
   echo "=== cost ratio = ${r} ==="
-  uv run python scripts/run_automaslite_multiseed.py \
+  uv run python scripts/run_multiseed.py \
     --seed "$SEED" \
     --eval-only \
     --out-suffix "_cost${r}" \

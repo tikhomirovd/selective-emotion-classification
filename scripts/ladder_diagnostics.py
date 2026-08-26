@@ -1,7 +1,7 @@
 """
-Rebuttal E6b - is the flat size ladder a capability ceiling or a label convention?
+Is the flat size ladder a capability ceiling or a label convention?
 
-The size ladder (rebuttal_size_ladder.py) found that scaling a zero-shot verifier
+The size ladder (size_ladder.py) found that scaling a zero-shot verifier
 from 4B to a closed frontier model does not improve accuracy on the forwarded
 slice of GoEmotions. Read naively that says large LLMs cannot recognise emotion.
 This script tests that reading and rejects it, using only cached predictions:
@@ -21,10 +21,10 @@ This script tests that reading and rejects it, using only cached predictions:
      convention is not what creates the gap.
 
 Output:
-  data/results/rebuttal_ladder_diagnostics.json
+  data/results/ladder_diagnostics.json
 
 Usage:
-    uv run python scripts/rebuttal_ladder_diagnostics.py
+    uv run python scripts/ladder_diagnostics.py
 """
 
 from __future__ import annotations
@@ -43,9 +43,9 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from selective_routing.agents.label_mapper import EKMAN_LABELS, GOEMOTIONS_TO_EKMAN
-from rebuttal_size_ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
+from size_ladder import LADDER, LADDER_ORDER, LEGACY_4B_CACHE, TASKS
 
-OUT_JSON = REPO / "data/results/rebuttal_ladder_diagnostics.json"
+OUT_JSON = REPO / "data/results/ladder_diagnostics.json"
 
 
 def load_task_predictions(task: str, variant: str = "v6") -> Dict[str, Dict]:

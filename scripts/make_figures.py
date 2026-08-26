@@ -1,33 +1,48 @@
-"""Figures supporting the EMNLP rebuttal: LLM verifier inside the search.
+"""Render every figure in the paper from committed result tables.
 
-Produces three PDFs in paper/figures/:
+Six figures go into paper/figures/; the five the manuscript includes are
+marked. All inputs are committed under data/results/, so this runs offline in
+a few seconds with no GPU and no model server.
 
-  pareto_verifiers.pdf
-      Pareto front across seeds with verifier-slot identity annotated.
-      Tells the reviewer which (if any) LLM verifier survives Pareto
-      selection.
+  pareto_verifiers.pdf        [Appendix Fig. 2]
+      Pareto front across seeds with verifier-slot identity annotated: which
+      verifier, if any, survives Pareto selection.
 
-  rebuttal_rejected_slice.pdf
-      Verifier macro-F1 on the rejected slice vs. encoder macro-F1 on the
-      same slice, averaged across seeds. Shows the *selection effect* the
-      reviewer's concern depends on: even strong standalone verifiers (LoRA
-      Qwen) cannot beat the encoder on the rejected slice, because the
-      encoder rejects exactly the samples LLMs also struggle with.
+  risk_coverage_curve.pdf     [Fig. 1]
+      Accepted error rate vs. acceptance rate on GoEmotions, with the deployed
+      operating point and the retroactive 5%-risk point marked, so the
+      validation/test gap is visible. DeBERTa overlaid as a robustness check.
 
-  rebuttal_cost_ratio.pdf
-      Pareto-share of LLM-slot configurations as a function of the
-      encoder-to-LLM cost ratio (the A3 sensitivity sweep).
+  agreement_bins.pdf          [Fig. 3]
+      Encoder and verifier accuracy on the forwarded slice, binned by
+      annotator plurality agreement. Both are governed by the same variable:
+      how much the human annotators agreed with each other.
 
-  agreement_bins.pdf
-      Accuracy of the encoder and of two verifiers on the forwarded slice,
-      binned by annotator plurality agreement. Reads from
-      data/results/rebuttal_slice_characterization.csv rather than the search
-      aggregate, and shows that encoder and verifier accuracy are governed by
-      the same variable: how much the human annotators agreed.
+  size_ladder.pdf             [Fig. 4]
+      Rejected-slice delta per rung, 4B through a closed frontier model.
 
-Run AFTER `aggregate_llm_verifier_search.py` has produced
-`data/results/llm_verifier_search_aggregate.json`.
+  ladder_crosstask.pdf        [Fig. 5]
+      The same ladder on four tasks. GoEmotions is flat where the others rise.
+
+  rejected_slice.pdf
+      Verifier macro-F1 on the rejected slice against the encoder's own, per
+      seed. The selection effect in one picture: even a verifier that is
+      strong standalone (LoRA-Qwen) cannot beat the encoder here, because the
+      encoder rejects the examples LLMs also find hard. The paper states this
+      as Table 2 rather than a figure.
+
+  cost_ratio.pdf
+      Pareto share of LLM-slot configurations against the encoder-to-LLM cost
+      ratio. The paper quotes the numbers in Section 4 without the plot.
+
+Run after aggregate_llm_verifier_search.py has produced
+data/results/llm_verifier_search_aggregate.json.
+
+Usage:
+    uv run python scripts/make_figures.py
+    uv run python scripts/make_figures.py --only size_ladder --only agreement_bins
 """
+
 
 from __future__ import annotations
 
@@ -43,7 +58,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-REPO = Path(__file__).resolve().parent.parent
+from selective_routing.paths import REPO_ROOT as REPO
+from selective_routing.paths import run_artifact
+
 RESULTS_DIR = REPO / "data" / "results"
 FIG_DIR = REPO / "paper" / "figures"
 
@@ -381,7 +398,7 @@ def render_ladder_crosstask(results_dir: Path, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(5.4, 3.6))
     plotted = 0
     for key, label, color, marker in tasks:
-        path = results_dir / f"rebuttal_ladder_{key}_v6.json"
+        path = results_dir / f"ladder_{key}_v6.json"
         if not path.exists():
             print(f"skip cross-task {key}: {path} not found")
             continue
@@ -414,26 +431,149 @@ def render_ladder_crosstask(results_dir: Path, out: Path) -> None:
     print(f"wrote {out}")
 
 
+def render_aurc_curve(out: Path) -> None:
+    """Risk-coverage curve on GoEmotions from per-sample test outputs.
+
+    Sweeps the confidence threshold over the actually-deployed score and plots
+    accepted error rate vs. acceptance rate. Marks both the deployed
+    validation-selected operating point and the (retroactive) test-side
+    5%-risk point so the reader can see the validation/test gap. Uses seed 44
+    (margin, committed snapshot under data/results/multiseed/) as the
+    per-sample source.
+    """
+    seed = 44
+    per_sample_path = RESULTS_DIR / f"multiseed/seed{seed}/test_per_sample.json"
+    best_cfg_path = RESULTS_DIR / f"multiseed/seed{seed}/best_config.json"
+    if not per_sample_path.exists() or not best_cfg_path.exists():
+        print(f"missing per-sample data at {per_sample_path}; skipping AURC")
+        return
+
+    d = json.loads(per_sample_path.read_text())
+    cfg = json.loads(best_cfg_path.read_text())
+    labels = np.asarray(d["labels"])
+    preds = np.asarray(d["preds"])
+    confs = np.asarray(d["confidences"], dtype=float)
+    errors = (preds != labels).astype(float)
+    method = cfg["config"]["confidence_method"]
+    theta_op = float(cfg["config"]["confidence_threshold"])
+
+    # Dense threshold sweep
+    sorted_confs = np.sort(confs)
+    thresholds = np.unique(np.concatenate([
+        np.linspace(sorted_confs.min(), sorted_confs.max(), 200),
+        [theta_op],
+    ]))
+    acc_rates, err_rates = [], []
+    for theta in thresholds:
+        mask = confs >= theta
+        if mask.sum() == 0:
+            continue
+        acc_rates.append(float(mask.mean()))
+        err_rates.append(float(errors[mask].mean()))
+    acc_rates = np.asarray(acc_rates)
+    err_rates = np.asarray(err_rates)
+    order = np.argsort(acc_rates)
+    acc_rates = acc_rates[order]
+    err_rates = err_rates[order]
+
+    # validation-selected deployed operating point
+    op_mask = confs >= theta_op
+    op_acc = float(op_mask.mean())
+    op_err = float(errors[op_mask].mean()) if op_mask.sum() > 0 else 0.0
+
+    # retroactive test-side 5%-risk point: largest acceptance with err <= 0.05
+    valid = err_rates <= 0.05
+    if valid.any():
+        idx = np.argmax(acc_rates * valid)  # largest acc among valid
+        risk5_acc = float(acc_rates[idx])
+        risk5_err = float(err_rates[idx])
+    else:
+        risk5_acc = risk5_err = None
+
+    fig, ax = plt.subplots(figsize=(4.8, 3.2))
+    ax.plot(acc_rates, err_rates, color="#1f77b4", linewidth=1.6,
+            label=f"RoBERTa-base, {method} confidence")
+    ax.axhline(0.05, color="gray", linestyle="--", linewidth=0.8,
+               label="5% accepted-risk budget")
+    ax.scatter([op_acc], [op_err], marker="*", color="#d62728", s=140,
+               zorder=5, label=fr"Deployed gate ($\theta{{=}}{theta_op:.2f}$)")
+    if risk5_acc is not None:
+        ax.scatter([risk5_acc], [risk5_err], marker="o", color="#2ca02c", s=70,
+                   zorder=5, label=fr"Test-side 5%-risk point ($\mathrm{{Cov}}_{{5\%}}{{=}}{risk5_acc:.2f}$)")
+
+    # Overlay the DeBERTa robustness curve. Resolved through run_artifact so a
+    # clean clone draws the same figure as a machine with a local experiments/ tree.
+    for d_seed in (44, 43, 42):
+        d_per = run_artifact(f"multiseed_deberta/seed{d_seed}/test_per_sample.json")
+        if not d_per.exists():
+            continue
+        dd = json.loads(d_per.read_text())
+        d_labels = np.asarray(dd["labels"])
+        d_preds = np.asarray(dd["preds"])
+        d_confs = np.asarray(dd["confidences"], dtype=float)
+        d_errors = (d_preds != d_labels).astype(float)
+        d_thresh = np.linspace(d_confs.min(), d_confs.max(), 200)
+        d_acc, d_err = [], []
+        for theta in d_thresh:
+            m = d_confs >= theta
+            if m.sum() == 0:
+                continue
+            d_acc.append(float(m.mean()))
+            d_err.append(float(d_errors[m].mean()))
+        d_acc = np.asarray(d_acc)
+        d_err = np.asarray(d_err)
+        o = np.argsort(d_acc)
+        ax.plot(d_acc[o], d_err[o], color="#9467bd", linewidth=1.6, linestyle="-",
+                label=f"DeBERTa-v3-base (seed {d_seed})")
+        break  # one DeBERTa overlay is enough
+
+    ax.set_xlabel("Acceptance rate")
+    ax.set_ylabel("Error rate on accepted subset")
+    ax.set_title(f"Risk--coverage curve, GoEmotions test (seed {seed})")
+    ax.set_xlim(0, 1.0)
+    ax.set_ylim(0, max(0.4, float(err_rates.max()) * 1.05))
+    ax.grid(True, alpha=0.3)
+    ax.legend(loc="upper left", fontsize=8, framealpha=0.9)
+    fig.tight_layout()
+    fig.savefig(out, format="pdf", bbox_inches="tight")
+    plt.close(fig)
+    print(f"wrote {out} ({len(thresholds)} thresholds; deployed op acc={op_acc:.3f} err={op_err:.3f}; "
+          f"test-side 5%-risk acc={risk5_acc})")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+FIGURES = {
+    "pareto_verifiers": lambda a: render_pareto_verifiers(a.agg, a.out_dir / "pareto_verifiers.pdf"),
+    "risk_coverage_curve": lambda a: render_aurc_curve(a.out_dir / "risk_coverage_curve.pdf"),
+    "agreement_bins": lambda a: render_agreement_bins(a.slice_csv, a.out_dir / "agreement_bins.pdf"),
+    "size_ladder": lambda a: render_size_ladder(a.size_ladder_json, a.out_dir / "size_ladder.pdf"),
+    "ladder_crosstask": lambda a: render_ladder_crosstask(RESULTS_DIR, a.out_dir / "ladder_crosstask.pdf"),
+    "rejected_slice": lambda a: render_rejected_slice(a.agg, a.out_dir / "rejected_slice.pdf"),
+    "cost_ratio": lambda a: render_cost_ratio(a.cost_ratio_json, a.out_dir / "cost_ratio.pdf"),
+}
+
+
 def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--agg", type=Path,
                    default=RESULTS_DIR / "llm_verifier_search_aggregate.json")
     p.add_argument("--cost-ratio-json", type=Path,
                    default=RESULTS_DIR / "llm_verifier_cost_ratio_sweep.json")
     p.add_argument("--slice-csv", type=Path,
-                   default=RESULTS_DIR / "rebuttal_slice_characterization.csv")
+                   default=RESULTS_DIR / "slice_characterization.csv")
     p.add_argument("--size-ladder-json", type=Path,
-                   default=RESULTS_DIR / "rebuttal_size_ladder.json")
+                   default=RESULTS_DIR / "size_ladder.json")
     p.add_argument("--out-dir", type=Path, default=FIG_DIR)
+    p.add_argument("--only", action="append", choices=sorted(FIGURES), default=None,
+                   help="render just these figures; repeatable (default: all)")
     args = p.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    render_pareto_verifiers(args.agg, args.out_dir / "pareto_verifiers.pdf")
-    render_rejected_slice(args.agg, args.out_dir / "rebuttal_rejected_slice.pdf")
-    render_cost_ratio(args.cost_ratio_json, args.out_dir / "rebuttal_cost_ratio.pdf")
-    render_agreement_bins(args.slice_csv, args.out_dir / "agreement_bins.pdf")
-    render_size_ladder(args.size_ladder_json, args.out_dir / "size_ladder.pdf")
-    render_ladder_crosstask(RESULTS_DIR, args.out_dir / "ladder_crosstask.pdf")
+    for name in (args.only or list(FIGURES)):
+        FIGURES[name](args)
 
 
 if __name__ == "__main__":

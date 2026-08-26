@@ -1,9 +1,10 @@
 """
-Rebuttal E4 — the selection effect on a non-emotion closed-label task (AG News).
+The selection effect on a non-emotion closed-label task (AG News).
+Produces the paper's "A Non-Affective Closed-Label Task" appendix.
 
-Reviewer gF8J: "Demonstrating similar behaviour in another closed-label
-classification task would strengthen the argument that the phenomenon is
-methodological rather than domain-specific."
+If the same behaviour appears on another closed-label task, the phenomenon is
+methodological rather than a quirk of affect annotation. AG News is the
+control: four unambiguous topic classes, no annotator-disagreement problem.
 
 Protocol mirrors the paper's GoEmotions pipeline on AG News (4-class news
 topic classification):
@@ -15,7 +16,7 @@ topic classification):
   4. margin-gate budget sweep: encoder vs LLM accuracy on the forwarded
      slice, exact McNemar, hybrid full-test macro-F1.
 
-Splits are frozen once (data/splits/agnews_rebuttal_seed42.json) and shared by
+Splits are frozen once (data/splits/agnews_seed42.json) and shared by
 all encoder seeds, so only the fine-tuning randomness varies — exactly the
 three-seed protocol used on GoEmotions — and the cached LLM predictions on the
 frozen test subsample are reused across seeds. Encoder logits are cached, so
@@ -24,13 +25,13 @@ the analysis stage re-runs offline.
 Outputs:
   experiments/rebuttal_agnews/            (seed-42 logits, LLM cache)
   experiments/rebuttal_agnews/enc_seed*/  (logits of the additional seeds)
-  data/results/rebuttal_new_task_agnews.{json,csv}
+  data/results/agnews_transfer.{json,csv}
 
 Usage:
-    uv run python scripts/rebuttal_new_task.py --stage train --seed 43
-    uv run python scripts/rebuttal_new_task.py --stage llm [--limit 20]
-    uv run python scripts/rebuttal_new_task.py --stage analyze
-    uv run python scripts/rebuttal_new_task.py            # all stages, 3 seeds
+    uv run python scripts/agnews_transfer.py --stage train --seed 43
+    uv run python scripts/agnews_transfer.py --stage llm [--limit 20]
+    uv run python scripts/agnews_transfer.py --stage analyze
+    uv run python scripts/agnews_transfer.py            # all stages, 3 seeds
 """
 
 from __future__ import annotations
@@ -54,7 +55,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from selective_routing.paths import EXPERIMENTS_ROOT, agnews_artifact
-from exp13_conformal_eval import stratified_subsample
+from conformal_eval import stratified_subsample
 from rejected_slice_stats import _exact_mcnemar
 
 SEED = 42                      # split seed: frozen indices and the LLM cache
@@ -67,12 +68,12 @@ AG_LABELS = ["world", "sports", "business", "sci_tech"]
 # Live runs write into experiments/; reads fall back to the committed snapshot
 # under data/cache/agnews/ so the analysis stage works from a clean clone.
 WORK = EXPERIMENTS_ROOT / "rebuttal_agnews"
-SPLIT_PATH = REPO / "data/splits/agnews_rebuttal_seed42.json"
+SPLIT_PATH = REPO / "data/splits/agnews_seed42.json"
 LLM_CACHE_NAME = f"llm_zs_agnews_{MODEL_LLM.replace(':', '-').replace('.', '')}_n{N_TEST}_s{SEED}.json"
 LLM_CACHE = agnews_artifact(LLM_CACHE_NAME)
 LLM_JSONL = WORK / "llm_zs_agnews_raw.jsonl"
-OUT_JSON = REPO / "data/results/rebuttal_new_task_agnews.json"
-OUT_CSV = REPO / "data/results/rebuttal_new_task_agnews.csv"
+OUT_JSON = REPO / "data/results/agnews_transfer.json"
+OUT_CSV = REPO / "data/results/agnews_transfer.csv"
 BUDGETS = (0.05, 0.10, 0.20, 0.30, 0.50)
 
 
@@ -80,7 +81,7 @@ def encoder_dir(seed: int) -> Path:
     """Where the logits/temperature of one encoder seed live.
 
     Seed 42 was produced before the script was made multi-seed and keeps its
-    flat layout so its numbers stay byte-identical to the rebuttal artifact.
+    flat layout so its numbers stay byte-identical to the published artifact.
     """
     legacy = agnews_artifact("meta.json")
     if seed == SEED and legacy.exists():
@@ -134,7 +135,7 @@ def load_split() -> Dict[str, List[int]]:
     test_idx = stratified_subsample(test_labels, N_TEST, SEED)
 
     payload = {
-        "schema": "agnews_rebuttal_indices",
+        "schema": "agnews_split_indices",
         "dataset": "fancyzhx/ag_news",
         "seed": SEED,
         "train": [int(i) for i in train_idx],
@@ -476,7 +477,7 @@ def stage_analyze(seeds: tuple[int, ...] = TRAIN_SEEDS) -> None:
         },
         "aggregated": aggregated,
         "per_seed": per_seed,
-        # kept for continuity with the rebuttal response, which reported seed 42
+        # kept for continuity with the first released version, which reported seed 42
         "margin_gate_sweep": [
             {k: v for k, v in r.items() if k != "seed"}
             for r in seed42["margin_gate_sweep"]

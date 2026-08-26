@@ -3,7 +3,7 @@ Aggregate AutoMAS-lite multi-seed runs into mean/std/CI tables.
 
 Inputs (in order of preference, fresh local runs override committed):
     experiments/multiseed/seed<N>/best_config.json
-        (fresh runs from scripts/run_automaslite_multiseed.py)
+        (fresh runs from scripts/run_multiseed.py)
     data/results/multiseed/seed<N>/best_config.json
         (committed snapshot, used when nothing else is present)
     data/results/best_config.json
@@ -23,10 +23,10 @@ Outputs:
 The paired CSV uses bootstrap CI on per-sample correctness differences vs
 the plain RoBERTa-base baseline (accept-all classifier from the same seed).
 This requires ``test_per_sample.json`` next to ``best_config.json``
-(produced by run_automaslite_multiseed.py).
+(produced by run_multiseed.py).
 
 Usage:
-    uv run python scripts/aggregate_automaslite_multiseed.py
+    uv run python scripts/aggregate_multiseed.py
 """
 
 from __future__ import annotations
